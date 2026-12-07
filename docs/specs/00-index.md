@@ -23,7 +23,7 @@ Specs atômicas do MVP do **Sistema de Avaliação de Trabalhos Acadêmicos em S
 | 13 | [admin-works-crud](13-admin-works-crud.md) | CRUD de trabalhos com lista dinâmica de apresentadores. | 06, 08, 10 | [x] Concluída |
 | 14 | [admin-evaluators-crud](14-admin-evaluators-crud.md) | Cadastro, edição e desativação de avaliadores. | 03, 04 | [x] Concluída |
 | 15 | [admin-assignment-distribution](15-admin-assignment-distribution.md) | Distribuição por avaliador ou por trabalho, com bloqueio de vínculo já avaliado. | 07, 13, 14 | [x] Concluída |
-| 16 | [evaluator-my-works](16-evaluator-my-works.md) | Lista "Meus Trabalhos" mobile com status Pendente/Avaliado. | 08, 09 | [ ] Pendente |
+| 16 | [evaluator-my-works](16-evaluator-my-works.md) | Lista "Meus Trabalhos" mobile com status Pendente/Avaliado. | 08, 09 | [x] Concluída |
 | 17 | [evaluator-evaluation-form](17-evaluator-evaluation-form.md) | Formulário `/avaliar/{uuid}` com soma em tempo real e estados draft/closed/403. | 09, 12, 16 | [ ] Pendente |
 | 18 | [qr-code-individual](18-qr-code-individual.md) | QR Code SVG local por trabalho (visualizar e baixar). | 13, 17 | [ ] Pendente |
 | 19 | [qr-code-batch-print](19-qr-code-batch-print.md) | Página de impressão em lote com `break-inside-avoid`. | 18 | [ ] Pendente |

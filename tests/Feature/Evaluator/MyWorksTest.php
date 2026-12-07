@@ -1,0 +1,119 @@
+<?php
+
+namespace Tests\Feature\Evaluator;
+
+use App\Actions\Evaluations\SubmitEvaluation;
+use App\Livewire\Evaluator\MyWorks;
+use App\Models\Assignment;
+use App\Models\Criterion;
+use App\Models\Symposium;
+use App\Models\User;
+use App\Models\Work;
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Livewire\Livewire;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
+use Tests\TestCase;
+
+class MyWorksTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+        Role::firstOrCreate(['name' => 'evaluator', 'guard_name' => 'web']);
+    }
+
+    public function test_lists_only_the_evaluators_assigned_works_in_active_symposia(): void
+    {
+        $evaluator = User::factory()->evaluator()->create();
+        $otherEvaluator = User::factory()->evaluator()->create();
+        $active = Symposium::factory()->active()->create(['name' => 'Simpósio ativo', 'edition' => '2026']);
+        $draft = Symposium::factory()->create(['name' => 'Rascunho']);
+        $closed = Symposium::factory()->closed()->create(['name' => 'Encerrado']);
+        $mine = Work::factory()->for($active)->create(['code' => 'AT-01', 'title' => 'Trabalho atribuído']);
+        $other = Work::factory()->for($active)->create(['title' => 'Trabalho de outra banca']);
+        $draftWork = Work::factory()->for($draft)->create(['title' => 'Trabalho em rascunho']);
+        $closedWork = Work::factory()->for($closed)->create(['title' => 'Trabalho encerrado']);
+        Assignment::create(['work_id' => $mine->id, 'evaluator_id' => $evaluator->id]);
+        Assignment::create(['work_id' => $other->id, 'evaluator_id' => $otherEvaluator->id]);
+        Assignment::create(['work_id' => $draftWork->id, 'evaluator_id' => $evaluator->id]);
+        Assignment::create(['work_id' => $closedWork->id, 'evaluator_id' => $evaluator->id]);
+
+        Livewire::actingAs($evaluator)->test(MyWorks::class)
+            ->assertSee('Simpósio ativo')
+            ->assertSee('Trabalho atribuído')
+            ->assertSee('AT-01')
+            ->assertSee('Pendente')
+            ->assertDontSee('Trabalho de outra banca')
+            ->assertDontSee('Trabalho em rascunho')
+            ->assertDontSee('Trabalho encerrado')
+            ->assertSee('0 de 1 trabalhos avaliados');
+    }
+
+    public function test_shows_completed_score_groups_and_search_results(): void
+    {
+        $evaluator = User::factory()->evaluator()->create();
+        $symposium = Symposium::factory()->active()->create(['name' => 'Evento de Ciências', 'edition' => '2026']);
+        $criterion = Criterion::factory()->for($symposium)->create(['max_score' => '10.00']);
+        $work = Work::factory()->for($symposium)->create(['code' => 'BIO-10', 'title' => 'Pesquisa celular']);
+        $assignment = Assignment::create(['work_id' => $work->id, 'evaluator_id' => $evaluator->id]);
+        app(SubmitEvaluation::class)->handle($assignment, [$criterion->id => '9.25']);
+
+        Livewire::actingAs($evaluator)->test(MyWorks::class)
+            ->assertSee('Evento de Ciências')
+            ->assertSee('Avaliado — Nota 9,25')
+            ->assertSee('1 de 1 trabalhos avaliados')
+            ->set('search', 'BIO-10')
+            ->assertSee('Pesquisa celular')
+            ->set('search', 'sem correspondência')
+            ->assertSee('Nenhum trabalho encontrado')
+            ->assertDontSee('Pesquisa celular');
+    }
+
+    public function test_shows_empty_state_when_evaluator_has_no_active_assignments(): void
+    {
+        $evaluator = User::factory()->evaluator()->create();
+
+        Livewire::actingAs($evaluator)->test(MyWorks::class)
+            ->assertSee('Nenhum trabalho foi atribuído a você ainda')
+            ->assertSee('Procure a coordenação do simpósio');
+    }
+
+    public function test_query_count_does_not_grow_with_number_of_assignments(): void
+    {
+        $evaluator = User::factory()->evaluator()->create();
+        $symposium = Symposium::factory()->active()->create();
+        foreach (range(1, 5) as $number) {
+            $work = Work::factory()->for($symposium)->create(['code' => 'A-'.$number]);
+            Assignment::create(['work_id' => $work->id, 'evaluator_id' => $evaluator->id]);
+        }
+        $smallCount = $this->countQueriesFor($evaluator);
+
+        foreach (range(6, 50) as $number) {
+            $work = Work::factory()->for($symposium)->create(['code' => 'A-'.$number]);
+            Assignment::create(['work_id' => $work->id, 'evaluator_id' => $evaluator->id]);
+        }
+        $largeCount = $this->countQueriesFor($evaluator);
+
+        $this->assertSame($smallCount, $largeCount);
+    }
+
+    private function countQueriesFor(User $evaluator): int
+    {
+        $count = 0;
+        DB::listen(function (QueryExecuted $query) use (&$count): void {
+            if (str_contains($query->sql, 'assignments') || str_contains($query->sql, 'works') || str_contains($query->sql, 'presenters') || str_contains($query->sql, 'evaluations') || str_contains($query->sql, 'symposia')) {
+                $count++;
+            }
+        });
+
+        Livewire::actingAs($evaluator)->test(MyWorks::class);
+
+        return $count;
+    }
+}

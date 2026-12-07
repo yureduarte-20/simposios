@@ -9,6 +9,9 @@ Formato inspirado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 ## [Não lançado] - 2026-12-07
 
 ### Adicionado
+- **Meus Trabalhos do Avaliador (Spec 16 — RF07, UC05):** substituído o placeholder por `App\Livewire\Evaluator\MyWorks`, com trabalhos atribuídos ao usuário autenticado filtrados por simpósios ativos, agrupamento, busca, resumo pendente/avaliado, notas em `BigDecimal` e estado vazio. Eager loading de trabalho, simpósio, apresentadores e avaliação evita N+1; adicionados testes de escopo, busca, estado e contagem constante de consultas.
+
+### Adicionado
 - **Ciclo de vida de simpósios e travas de critérios (Spec 12 — RN01, RN04, UC01, UC06):** criadas as ações `ChangeSymposiumStatus`, a exceção `InvalidStatusTransitionException`, o serviço `CriteriaLock` e o componente Livewire `StatusActions`; ativação agora exige orçamento exato de `10,00`, encerramento aplica modo somente leitura e mutações estruturais de critérios compartilham lock transacional da linha do simpósio. Atualizados `routes/web.php`, `app/Livewire/Admin/Criteria/CriteriaManager.php` e `resources/views/admin/symposia/show.blade.php`.
 - **Administração de trabalhos e apresentadores (Spec 13 — RF03, UC02):** criadas as rotas scoped e páginas Blade/Livewire de listagem e edição; ações `SaveWork`/`DeleteWork` sincronizam apresentadores em transação, mantêm UUID imutável e impedem exclusão de trabalho avaliado. Adicionada cobertura de busca/filtro, validação de apresentador, código único e escopo.
 - **Administração de avaliadores (Spec 14 — RF04, UC03):** criadas telas e rotas para cadastro, edição e desativação/reativação por role Spatie; ação compartilhada `CreateUser` usada por `CreateEvaluator` e pelo comando `app:create-user`; e-mails normalizados/únicos e atribuições preservadas na desativação.

@@ -30,9 +30,9 @@ Substituir o placeholder de `/avaliador/trabalhos` pela lista real de trabalhos 
 - Leitor de QR Code embutido no app (a leitura usa a câmera nativa do celular).
 
 ## Critérios de Aceite
-- [ ] Avaliador vê somente seus trabalhos, agrupados por simpósio ativo.
-- [ ] Status muda de **Pendente** para **Avaliado — Nota 9,25** após existir avaliação.
-- [ ] Trabalhos de simpósios `draft`/`closed` e de outros avaliadores não aparecem.
-- [ ] Página sem atribuições exibe o estado vazio.
-- [ ] Teste garante número fixo de queries independentemente da quantidade de trabalhos (sem N+1).
-- [ ] Testes, Pint e `changlog.md` atualizados.
+- [x] Avaliador vê somente seus trabalhos, agrupados por simpósio ativo.
+- [x] Status muda de **Pendente** para **Avaliado — Nota 9,25** após existir avaliação.
+- [x] Trabalhos de simpósios `draft`/`closed` e de outros avaliadores não aparecem.
+- [x] Página sem atribuições exibe o estado vazio.
+- [x] Teste garante número fixo de queries independentemente da quantidade de trabalhos (sem N+1).
+- [x] Testes, Pint e `changlog.md` atualizados.
