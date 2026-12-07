@@ -32,8 +32,8 @@ Centralizar em uma Laravel Policy as regras de quem pode **ver** e **salvar** a 
 - Policies de entidades administrativas (o acesso admin já é garantido por `role:admin`).
 
 ## Critérios de Aceite
-- [ ] Avaliador atribuído e ativo: `view` permitido; `submit` permitido apenas com simpósio `active`.
-- [ ] Avaliador não atribuído: `view` e `submit` negados com a mensagem de **RN03**.
-- [ ] Avaliador inativo ou usuário apenas `admin`: negados.
-- [ ] `submit` em `draft`/`closed` negado com a mensagem correspondente.
-- [ ] Testes, Pint e `changlog.md` atualizados.
+- [x] Avaliador atribuído e ativo: `view` permitido; `submit` permitido apenas com simpósio `active`.
+- [x] Avaliador não atribuído: `view` e `submit` negados com a mensagem de **RN03**.
+- [x] Avaliador inativo ou usuário apenas `admin`: negados.
+- [x] `submit` em `draft`/`closed` negado com a mensagem correspondente.
+- [x] Testes, Pint e `changlog.md` atualizados.

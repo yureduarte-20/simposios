@@ -9,6 +9,10 @@ Formato inspirado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 ## [Não lançado] - 2026-12-07
 
 ### Adicionado
+- **Autorização / EvaluationPolicy (Spec 09 — RNF03, RN03, RN04):**
+  - Criada `App\Policies\EvaluationPolicy` (`app/Policies/EvaluationPolicy.php`) com os métodos `view()` (exige usuário ativo, role `evaluator` e atribuição em `assignments`) e `submit()` (exige `view` e simpósio com status `active`), retornando `Response::deny(...)` com mensagens amigáveis em português.
+  - Registradas as abilities `evaluation.view` e `evaluation.submit` no `Gate` em `app/Providers/AppServiceProvider.php`.
+  - Criada a suíte `tests/Feature/Policies/EvaluationPolicyTest.php`; atualizados `docs/specs/09-evaluation-authorization-policy.md` e `docs/specs/00-index.md`.
 - **Domínio / Avaliações e Submissão (Spec 08 — RN02, RN04, RNF02, RNF04):**
   - Criadas as migrations `database/migrations/2026_12_07_205500_create_evaluations_table.php` (`assignment_id` único, `total_score` `DECIMAL(4,2)`) e `database/migrations/2026_12_07_205600_create_evaluation_scores_table.php` (`unique(evaluation_id, criterion_id)`, `score` `DECIMAL(4,2)`) com constraints `CHECK` no PostgreSQL.
   - Criados os models `App\Models\Evaluation` e `App\Models\EvaluationScore` (casts `BigDecimalCast`), adicionada a relação `evaluation()` em `Assignment` e o método `hasEvaluations()` em `Symposium`, além das factories `EvaluationFactory` e `EvaluationScoreFactory`.
