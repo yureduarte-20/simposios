@@ -59,9 +59,9 @@ Criar a entidade `Criterion` vinculada ao simpósio e o serviço que controla o 
 - Reordenação via UI.
 
 ## Critérios de Aceite
-- [ ] Critérios `2.00 + 3.00 + 3.00 + 2.00` resultam em `isComplete() === true` e `remaining() == 0.00`.
-- [ ] Tentar alocar `0.01` além de `10.00` faz `canAllocate()` retornar `false` e a regra falhar com o saldo formatado em pt-BR.
-- [ ] Ao editar um critério, seu próprio valor é desconsiderado (`ignoreCriterionId`).
-- [ ] `max_score` é lido como `Brick\Math\BigDecimal` (escala 2) e persistido como `DECIMAL(4,2)`.
-- [ ] Excluir um simpósio remove seus critérios (cascade).
-- [ ] Testes, Pint e `changlog.md` atualizados.
+- [x] Critérios `2.00 + 3.00 + 3.00 + 2.00` resultam em `isComplete() === true` e `remaining() == 0.00`.
+- [x] Tentar alocar `0.01` além de `10.00` faz `canAllocate()` retornar `false` e a regra falhar com o saldo formatado em pt-BR.
+- [x] Ao editar um critério, seu próprio valor é desconsiderado (`ignoreCriterionId`).
+- [x] `max_score` é lido como `Brick\Math\BigDecimal` (escala 2) e persistido como `DECIMAL(4,2)`.
+- [x] Excluir um simpósio remove seus critérios (cascade).
+- [x] Testes, Pint e `changlog.md` atualizados.

@@ -9,6 +9,11 @@ Formato inspirado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 ## [Não lançado] - 2026-12-07
 
 ### Adicionado
+- **Domínio / Critérios e Orçamento (Spec 05 — RF02, RN01, RNF04):**
+  - Criada a migration `database/migrations/2026_12_07_202500_create_criteria_table.php` com `max_score` (`DECIMAL(4,2)`), `display_order` e constraint `CHECK (max_score BETWEEN 0.01 AND 10.00)` no PostgreSQL.
+  - Criado o model `App\Models\Criterion` (`app/Models/Criterion.php`) usando `BigDecimalCast`, a factory `Database\Factories\CriterionFactory` e adicionada a relação ordenada `criteria()` em `App\Models\Symposium`.
+  - Criados o serviço `App\Services\Criteria\CriteriaBudget` (`allocated`, `remaining`, `canAllocate`, `isComplete`, `nextDisplayOrder` operando em `Brick\Math\BigDecimal`) e a regra de validação `App\Rules\WithinCriteriaBudget`.
+  - Criadas as suítes `tests/Unit/Services/CriteriaBudgetTest.php` e `tests/Feature/Domain/CriterionModelTest.php`; atualizados `docs/specs/05-criteria-domain-and-budget.md` e `docs/specs/00-index.md`.
 - **UI Kit / Componentes Blade (Spec 04):**
   - Criados os componentes `resources/views/components/page-header.blade.php`, `badge.blade.php` (variantes `neutral`, `brand`, `accent`, `success`, `danger`), `empty-state.blade.php` e `flash.blade.php`.
   - Criada suíte de testes `tests/Feature/Components/UiKitTest.php` validando a renderização dos componentes e estados de erro.

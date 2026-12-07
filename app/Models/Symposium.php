@@ -7,6 +7,7 @@ use Database\Factories\SymposiumFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Symposium extends Model
 {
@@ -37,6 +38,16 @@ class Symposium extends Model
             'end_date' => 'date',
             'status' => SymposiumStatus::class,
         ];
+    }
+
+    /**
+     * @return HasMany<Criterion, $this>
+     */
+    public function criteria(): HasMany
+    {
+        return $this->hasMany(Criterion::class)
+            ->orderBy('display_order')
+            ->orderBy('id');
     }
 
     /**
