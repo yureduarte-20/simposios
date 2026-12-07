@@ -54,9 +54,9 @@ Criar as entidades `Work` (com `uuid` imutável usado no QR Code) e `Presenter` 
 - Atribuições a avaliadores (spec 07) e geração de QR Code (spec 18).
 
 ## Critérios de Aceite
-- [ ] Criar um `Work` sem `uuid` gera UUID v4 válido e único.
-- [ ] Atualizar `title`/`code` mantém o `uuid` original; tentativa de alterar `uuid` é ignorada/rejeitada.
-- [ ] `code` duplicado no mesmo simpósio viola a unique; o mesmo `code` em simpósios diferentes é permitido.
-- [ ] `mainPresenter` e `presenter_names` retornam o principal primeiro.
-- [ ] Excluir trabalho remove apresentadores; excluir simpósio remove trabalhos.
-- [ ] Testes, Pint e `changlog.md` atualizados.
+- [x] Criar um `Work` sem `uuid` gera UUID v4 válido e único.
+- [x] Atualizar `title`/`code` mantém o `uuid` original; tentativa de alterar `uuid` é ignorada/rejeitada.
+- [x] `code` duplicado no mesmo simpósio viola a unique; o mesmo `code` em simpósios diferentes é permitido.
+- [x] `mainPresenter` e `presenter_names` retornam o principal primeiro.
+- [x] Excluir trabalho remove apresentadores; excluir simpósio remove trabalhos.
+- [x] Testes, Pint e `changlog.md` atualizados.

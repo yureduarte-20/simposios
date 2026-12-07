@@ -51,6 +51,14 @@ class Symposium extends Model
     }
 
     /**
+     * @return HasMany<Work, $this>
+     */
+    public function works(): HasMany
+    {
+        return $this->hasMany(Work::class);
+    }
+
+    /**
      * @param  Builder<Symposium>  $query
      * @return Builder<Symposium>
      */

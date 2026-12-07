@@ -9,6 +9,10 @@ Formato inspirado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 ## [Não lançado] - 2026-12-07
 
 ### Adicionado
+- **Domínio / Trabalhos e Apresentadores (Spec 06 — RF03, UC02):**
+  - Criadas as migrations `database/migrations/2026_12_07_203500_create_works_table.php` (`uuid` único, `unique(symposium_id, code)`) e `database/migrations/2026_12_07_203600_create_presenters_table.php`.
+  - Criados os models `App\Models\Work` (geração automática e imutabilidade do `uuid`, relações `symposium()`, `presenters()`, `mainPresenter()` e accessor `presenter_names`) e `App\Models\Presenter`, além da relação `works()` em `App\Models\Symposium` e das factories `WorkFactory` (criando apresentador principal padrão) e `PresenterFactory`.
+  - Criada a suíte `tests/Feature/Domain/WorkModelTest.php`; atualizados `docs/specs/06-works-and-presenters-domain.md` e `docs/specs/00-index.md`.
 - **Domínio / Critérios e Orçamento (Spec 05 — RF02, RN01, RNF04):**
   - Criada a migration `database/migrations/2026_12_07_202500_create_criteria_table.php` com `max_score` (`DECIMAL(4,2)`), `display_order` e constraint `CHECK (max_score BETWEEN 0.01 AND 10.00)` no PostgreSQL.
   - Criado o model `App\Models\Criterion` (`app/Models/Criterion.php`) usando `BigDecimalCast`, a factory `Database\Factories\CriterionFactory` e adicionada a relação ordenada `criteria()` em `App\Models\Symposium`.

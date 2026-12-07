@@ -1,0 +1,86 @@
+<?php
+
+namespace App\Models;
+
+use Database\Factories\WorkFactory;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Str;
+
+class Work extends Model
+{
+    /** @use HasFactory<WorkFactory> */
+    use HasFactory;
+
+    protected $table = 'works';
+
+    protected $fillable = [
+        'symposium_id',
+        'code',
+        'title',
+        'thematic_area',
+    ];
+
+    protected static function booted(): void
+    {
+        static::creating(function (Work $work): void {
+            if (empty($work->uuid)) {
+                $work->uuid = (string) Str::uuid();
+            }
+        });
+
+        static::updating(function (Work $work): void {
+            if ($work->isDirty('uuid')) {
+                $work->uuid = (string) $work->getOriginal('uuid');
+            }
+        });
+    }
+
+    /**
+     * @return BelongsTo<Symposium, $this>
+     */
+    public function symposium(): BelongsTo
+    {
+        return $this->belongsTo(Symposium::class);
+    }
+
+    /**
+     * @return HasMany<Presenter, $this>
+     */
+    public function presenters(): HasMany
+    {
+        return $this->hasMany(Presenter::class)
+            ->orderByDesc('is_main')
+            ->orderBy('id');
+    }
+
+    /**
+     * @return HasOne<Presenter, $this>
+     */
+    public function mainPresenter(): HasOne
+    {
+        return $this->hasOne(Presenter::class)
+            ->where('is_main', true);
+    }
+
+    /**
+     * @return Attribute<string, never>
+     */
+    protected function presenterNames(): Attribute
+    {
+        return Attribute::get(function (): string {
+            $presenters = $this->relationLoaded('presenters')
+                ? $this->presenters->sortBy([
+                    ['is_main', 'desc'],
+                    ['id', 'asc'],
+                ])
+                : $this->presenters()->get();
+
+            return $presenters->pluck('name')->implode(', ');
+        });
+    }
+}
