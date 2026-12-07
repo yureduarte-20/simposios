@@ -9,6 +9,10 @@ Formato inspirado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 ## [Não lançado] - 2026-12-07
 
 ### Adicionado
+- **Administração / Critérios de Avaliação (Spec 11 — RF02, RN01, UC01):**
+  - Registrada a rota `GET /admin/simposios/{symposium}/criterios` (`admin.symposia.criteria.index`) em `routes/web.php` apontando para `App\Http\Controllers\Admin\CriterionController`, ativando automaticamente a aba **Critérios** em `symposium-tabs.blade.php`.
+  - Criado o componente Livewire `App\Livewire\Admin\Criteria\CriteriaManager` (`app/Livewire/Admin/Criteria/CriteriaManager.php` e `resources/views/livewire/admin/criteria/criteria-manager.blade.php`) com indicador de orçamento até `10,00` (sem `float`), CRUD inline validado por `WithinCriteriaBudget`, reordenação (`move`), confirmação de exclusão e modo somente leitura para simpósios `closed`.
+  - Criada a view `resources/views/admin/criteria/index.blade.php` e a suíte `tests/Feature/Admin/CriteriaManagementTest.php`; atualizados `docs/specs/11-admin-criteria-management.md` e `docs/specs/00-index.md`.
 - **Administração / Simpósios (Spec 10 — RF01, UC01):**
   - Registradas as rotas `/admin/simposios`, `/admin/simposios/novo`, `/admin/simposios/{symposium}` e `/admin/simposios/{symposium}/editar` em `routes/web.php` apontando para `App\Http\Controllers\Admin\SymposiumController` (sem Livewire full-page).
   - Criados os componentes Livewire `App\Livewire\Admin\Symposia\SymposiumTable` (busca por nome/edição, filtro por status, ordenação por `start_date desc`, paginação e estado vazio) e `App\Livewire\Admin\Symposia\SymposiumForm` (criação em `draft`, edição e bloqueio somente leitura para simpósios `closed`).

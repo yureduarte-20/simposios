@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\CriterionController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\SymposiumController;
 use App\Http\Controllers\AuthController;
@@ -27,6 +28,7 @@ Route::middleware(['auth', 'active', 'role:admin'])
         Route::get('/simposios/novo', [SymposiumController::class, 'create'])->name('symposia.create');
         Route::get('/simposios/{symposium}', [SymposiumController::class, 'show'])->name('symposia.show');
         Route::get('/simposios/{symposium}/editar', [SymposiumController::class, 'edit'])->name('symposia.edit');
+        Route::get('/simposios/{symposium}/criterios', [CriterionController::class, 'index'])->name('symposia.criteria.index');
     });
 
 Route::middleware(['auth', 'active', 'role:evaluator'])

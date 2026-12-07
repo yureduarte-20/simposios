@@ -36,9 +36,9 @@ Permitir ao administrador cadastrar, editar, reordenar e remover critérios de u
 - Exibição dos critérios ao avaliador (spec 17).
 
 ## Critérios de Aceite
-- [ ] Cadastrar `2,00`, `3,00`, `3,00`, `2,00` atualiza o indicador até *"10,00 / 10,00 — Restam 0,00 pontos"*.
-- [ ] Cadastrar critério que ultrapasse `10,00` é bloqueado com *"A soma dos critérios não pode ultrapassar 10,00. Saldo disponível: X,XX."*
-- [ ] Editar um critério recalcula o saldo desconsiderando seu valor anterior.
-- [ ] Reordenação persiste `display_order` e reflete na listagem.
-- [ ] Rota inacessível para avaliadores (`403`); critérios de outro simpósio não são manipuláveis (scoped binding/consulta restrita).
-- [ ] Testes, Pint e `changlog.md` atualizados.
+- [x] Cadastrar `2,00`, `3,00`, `3,00`, `2,00` atualiza o indicador até *"10,00 / 10,00 — Restam 0,00 pontos"*.
+- [x] Cadastrar critério que ultrapasse `10,00` é bloqueado com *"A soma dos critérios não pode ultrapassar 10,00. Saldo disponível: X,XX."*
+- [x] Editar um critério recalcula o saldo desconsiderando seu valor anterior.
+- [x] Reordenação persiste `display_order` e reflete na listagem.
+- [x] Rota inacessível para avaliadores (`403`); critérios de outro simpósio não são manipuláveis (scoped binding/consulta restrita).
+- [x] Testes, Pint e `changlog.md` atualizados.
