@@ -9,6 +9,11 @@ Formato inspirado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 ## [Não lançado] - 2026-12-07
 
 ### Adicionado
+- **Administração / Simpósios (Spec 10 — RF01, UC01):**
+  - Registradas as rotas `/admin/simposios`, `/admin/simposios/novo`, `/admin/simposios/{symposium}` e `/admin/simposios/{symposium}/editar` em `routes/web.php` apontando para `App\Http\Controllers\Admin\SymposiumController` (sem Livewire full-page).
+  - Criados os componentes Livewire `App\Livewire\Admin\Symposia\SymposiumTable` (busca por nome/edição, filtro por status, ordenação por `start_date desc`, paginação e estado vazio) e `App\Livewire\Admin\Symposia\SymposiumForm` (criação em `draft`, edição e bloqueio somente leitura para simpósios `closed`).
+  - Criados `resources/views/components/symposium-tabs.blade.php` e as views `resources/views/admin/symposia/{index,create,edit,show}.blade.php`, adicionado `badgeVariant()` em `App\Enums\SymposiumStatus` e `<x-flash />` em `resources/views/layouts/app.blade.php`.
+  - Criada a suíte `tests/Feature/Admin/SymposiumManagementTest.php`; atualizados `docs/specs/10-admin-symposia-crud.md` e `docs/specs/00-index.md`.
 - **Autorização / EvaluationPolicy (Spec 09 — RNF03, RN03, RN04):**
   - Criada `App\Policies\EvaluationPolicy` (`app/Policies/EvaluationPolicy.php`) com os métodos `view()` (exige usuário ativo, role `evaluator` e atribuição em `assignments`) e `submit()` (exige `view` e simpósio com status `active`), retornando `Response::deny(...)` com mensagens amigáveis em português.
   - Registradas as abilities `evaluation.view` e `evaluation.submit` no `Gate` em `app/Providers/AppServiceProvider.php`.

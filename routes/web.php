@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\SymposiumController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Evaluator\WorkController;
 use App\Http\Controllers\HomeController;
@@ -21,6 +22,11 @@ Route::middleware(['auth', 'active', 'role:admin'])
     ->name('admin.')
     ->group(function (): void {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+        Route::get('/simposios', [SymposiumController::class, 'index'])->name('symposia.index');
+        Route::get('/simposios/novo', [SymposiumController::class, 'create'])->name('symposia.create');
+        Route::get('/simposios/{symposium}', [SymposiumController::class, 'show'])->name('symposia.show');
+        Route::get('/simposios/{symposium}/editar', [SymposiumController::class, 'edit'])->name('symposia.edit');
     });
 
 Route::middleware(['auth', 'active', 'role:evaluator'])

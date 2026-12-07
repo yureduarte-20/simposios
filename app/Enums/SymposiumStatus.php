@@ -26,4 +26,13 @@ enum SymposiumStatus: string
     {
         return $this === self::Closed;
     }
+
+    public function badgeVariant(): string
+    {
+        return match ($this) {
+            self::Draft => 'neutral',
+            self::Active => 'success',
+            self::Closed => 'brand',
+        };
+    }
 }

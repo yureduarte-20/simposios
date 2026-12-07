@@ -17,7 +17,7 @@ Specs atômicas do MVP do **Sistema de Avaliação de Trabalhos Acadêmicos em S
 | 07 | [assignments-domain](07-assignments-domain.md) | Tabela N:N trabalho × avaliador com unicidade. | 03, 06 | [x] Concluída |
 | 08 | [evaluations-domain-and-submission](08-evaluations-domain-and-submission.md) | Models de avaliação/notas e ação transacional `SubmitEvaluation`. | 01, 05, 07 | [x] Concluída |
 | 09 | [evaluation-authorization-policy](09-evaluation-authorization-policy.md) | `EvaluationPolicy` (`view`/`submit`) com mensagens amigáveis de negação. | 03, 07, 08 | [x] Concluída |
-| 10 | [admin-symposia-crud](10-admin-symposia-crud.md) | Listagem, cadastro, edição e página-hub do simpósio. | 02, 04 | [ ] Pendente |
+| 10 | [admin-symposia-crud](10-admin-symposia-crud.md) | Listagem, cadastro, edição e página-hub do simpósio. | 02, 04 | [x] Concluída |
 | 11 | [admin-criteria-management](11-admin-criteria-management.md) | Gestão de critérios com barra de saldo até 10,00 e reordenação. | 05, 10 | [ ] Pendente |
 | 12 | [symposium-status-and-integrity-locks](12-symposium-status-and-integrity-locks.md) | Ativar (soma = 10,00), encerrar e travar critérios após ativação/avaliações. | 08, 11 | [ ] Pendente |
 | 13 | [admin-works-crud](13-admin-works-crud.md) | CRUD de trabalhos com lista dinâmica de apresentadores. | 06, 08, 10 | [ ] Pendente |

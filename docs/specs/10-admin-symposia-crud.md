@@ -38,9 +38,9 @@ Entregar ao administrador o CRUD de simpósios (exceto exclusão) e a página de
 - Painel de progresso (spec 21).
 
 ## Critérios de Aceite
-- [ ] Admin lista, filtra por status, busca, cria, edita e visualiza simpósios.
-- [ ] Simpósio criado nasce `draft`; `end_date < start_date` é rejeitado com mensagem em pt-BR.
-- [ ] Simpósio `closed` não pode ser alterado via componente (teste chamando o método Livewire).
-- [ ] Avaliador recebe `403` em todas as rotas `/admin/simposios*`.
-- [ ] Nenhuma rota usa componente Livewire full-page (`php artisan route:list` mostra apenas controllers).
-- [ ] `npm run build`, testes, Pint e `changlog.md` atualizados.
+- [x] Admin lista, filtra por status, busca, cria, edita e visualiza simpósios.
+- [x] Simpósio criado nasce `draft`; `end_date < start_date` é rejeitado com mensagem em pt-BR.
+- [x] Simpósio `closed` não pode ser alterado via componente (teste chamando o método Livewire).
+- [x] Avaliador recebe `403` em todas as rotas `/admin/simposios*`.
+- [x] Nenhuma rota usa componente Livewire full-page (`php artisan route:list` mostra apenas controllers).
+- [x] `npm run build`, testes, Pint e `changlog.md` atualizados.
