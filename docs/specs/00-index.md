@@ -88,4 +88,4 @@ Pontos em que a documentação é omissa ou ambígua; as specs seguem a opção 
 5. **Critérios só mudam de estrutura em `draft`** (criar, alterar `max_score`, remover); em `active` apenas nome, descrição e ordem — consequência de "ativo exige soma 10,00" + RN01.
 6. **"Meus Trabalhos" mostra apenas simpósios `active`** (UC05); trabalhos de simpósios encerrados continuam acessíveis em modo leitura pela URL do QR Code.
 7. **Empate no ranking**: mesma posição para notas iguais, ordenação secundária por código e título.
-8. **QR Code em SVG** com `chillerlan/php-qrcode` (sem dependência de Imagick); PNG fica fora do MVP.
+8. **QR Code em SVG** com `simplesoftwareio/simple-qrcode`
