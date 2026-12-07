@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Str;
@@ -65,6 +66,23 @@ class Work extends Model
     {
         return $this->hasOne(Presenter::class)
             ->where('is_main', true);
+    }
+
+    /**
+     * @return HasMany<Assignment, $this>
+     */
+    public function assignments(): HasMany
+    {
+        return $this->hasMany(Assignment::class);
+    }
+
+    /**
+     * @return BelongsToMany<User, $this>
+     */
+    public function evaluators(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'assignments', 'work_id', 'evaluator_id')
+            ->withTimestamps();
     }
 
     /**

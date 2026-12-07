@@ -14,7 +14,7 @@ Specs atômicas do MVP do **Sistema de Avaliação de Trabalhos Acadêmicos em S
 | 04 | [ui-kit-alignment](04-ui-kit-alignment.md) | Componentes Blade alinhados aos tokens visuais + `page-header`, `badge`, `empty-state`, `flash`. | Nenhuma | [x] Concluída |
 | 05 | [criteria-domain-and-budget](05-criteria-domain-and-budget.md) | Model `Criterion`, serviço de orçamento e regra do teto de 10,00. | 01, 02 | [x] Concluída |
 | 06 | [works-and-presenters-domain](06-works-and-presenters-domain.md) | Models `Work` (uuid imutável) e `Presenter` (principal + coapresentadores). | 02 | [x] Concluída |
-| 07 | [assignments-domain](07-assignments-domain.md) | Tabela N:N trabalho × avaliador com unicidade. | 03, 06 | [ ] Pendente |
+| 07 | [assignments-domain](07-assignments-domain.md) | Tabela N:N trabalho × avaliador com unicidade. | 03, 06 | [x] Concluída |
 | 08 | [evaluations-domain-and-submission](08-evaluations-domain-and-submission.md) | Models de avaliação/notas e ação transacional `SubmitEvaluation`. | 01, 05, 07 | [ ] Pendente |
 | 09 | [evaluation-authorization-policy](09-evaluation-authorization-policy.md) | `EvaluationPolicy` (`view`/`submit`) com mensagens amigáveis de negação. | 03, 07, 08 | [ ] Pendente |
 | 10 | [admin-symposia-crud](10-admin-symposia-crud.md) | Listagem, cadastro, edição e página-hub do simpósio. | 02, 04 | [ ] Pendente |

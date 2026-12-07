@@ -9,6 +9,10 @@ Formato inspirado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 ## [Não lançado] - 2026-12-07
 
 ### Adicionado
+- **Domínio / Distribuição de Trabalhos (Spec 07 — RF05, RN03, RN04):**
+  - Criada a migration `database/migrations/2026_12_07_204500_create_assignments_table.php` com `unique(['work_id', 'evaluator_id'])`, cascade na exclusão do trabalho e restrict na exclusão do avaliador.
+  - Criado o model `App\Models\Assignment` (`app/Models/Assignment.php`) com `work()`, `evaluator()`, scope `forEvaluator()` e helper `Assignment::exists()`, além das relações `assignments()`/`evaluators()` em `Work` e `assignments()`/`assignedWorks()` em `User`, e da factory `Database\Factories\AssignmentFactory`.
+  - Criada a suíte `tests/Feature/Domain/AssignmentModelTest.php`; atualizados `docs/specs/07-assignments-domain.md` e `docs/specs/00-index.md`.
 - **Domínio / Trabalhos e Apresentadores (Spec 06 — RF03, UC02):**
   - Criadas as migrations `database/migrations/2026_12_07_203500_create_works_table.php` (`uuid` único, `unique(symposium_id, code)`) e `database/migrations/2026_12_07_203600_create_presenters_table.php`.
   - Criados os models `App\Models\Work` (geração automática e imutabilidade do `uuid`, relações `symposium()`, `presenters()`, `mainPresenter()` e accessor `presenter_names`) e `App\Models\Presenter`, além da relação `works()` em `App\Models\Symposium` e das factories `WorkFactory` (criando apresentador principal padrão) e `PresenterFactory`.

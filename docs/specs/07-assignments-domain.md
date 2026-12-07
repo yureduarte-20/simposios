@@ -38,7 +38,7 @@ Criar a tabela de atribuições N:N entre trabalhos e avaliadores, que é a font
 - Avaliações (spec 08).
 
 ## Critérios de Aceite
-- [ ] Atribuição duplicada `(work_id, evaluator_id)` viola a unique.
-- [ ] `$work->evaluators` e `$user->assignedWorks` retornam os vínculos corretos.
-- [ ] Excluir um trabalho remove suas atribuições; excluir um usuário com atribuições é bloqueado pela FK.
-- [ ] Testes, Pint e `changlog.md` atualizados.
+- [x] Atribuição duplicada `(work_id, evaluator_id)` viola a unique.
+- [x] `$work->evaluators` e `$user->assignedWorks` retornam os vínculos corretos.
+- [x] Excluir um trabalho remove suas atribuições; excluir um usuário com atribuições é bloqueado pela FK.
+- [x] Testes, Pint e `changlog.md` atualizados.

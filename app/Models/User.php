@@ -6,6 +6,8 @@ namespace App\Models;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
@@ -75,5 +77,22 @@ class User extends Authenticatable
     public function scopeEvaluators(Builder $query): Builder
     {
         return $query->role('evaluator');
+    }
+
+    /**
+     * @return HasMany<Assignment, $this>
+     */
+    public function assignments(): HasMany
+    {
+        return $this->hasMany(Assignment::class, 'evaluator_id');
+    }
+
+    /**
+     * @return BelongsToMany<Work, $this>
+     */
+    public function assignedWorks(): BelongsToMany
+    {
+        return $this->belongsToMany(Work::class, 'assignments', 'evaluator_id', 'work_id')
+            ->withTimestamps();
     }
 }
