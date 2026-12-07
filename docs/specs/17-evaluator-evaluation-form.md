@@ -30,7 +30,7 @@ Entregar a tela mobile-first em que o avaliador, após escanear o QR Code, lanç
 - **Cabeçalho:** nome do simpósio, código/título, apresentador(es).
 - **Campo por critério:** rótulo *"Coerência (0,00 a 2,00)"*, descrição opcional, `input` com `inputmode="decimal"`, `text-base`, `min-h-12`, aceitando vírgula.
 - **Observações** (`comments`, opcional).
-- **Total em tempo real:** rodapé fixo *"Total: 8,50 / 10,00"* calculado no cliente com Alpine em centésimos inteiros (sem requisição a cada tecla — **RNF01**); destaque de erro quando um campo excede o máximo.
+- **Total em tempo real:** rodapé fixo *"Total: 8,50 / 10,00"* calculado no navegador com Alpine sem `float` (em inteiros de 2 casas no JS, sem requisição a cada tecla — **RNF01**), enquanto toda validação e persistência no backend usa `Brick\Math\BigDecimal`; destaque de erro quando um campo excede o máximo.
 - **Salvar:** `Gate::authorize('evaluation.submit')` + `SubmitEvaluation`; erros de validação destacados por campo (**FA03**); sucesso exibe *"Avaliação registrada com sucesso! Nota: X,XX / 10,00"* e botão **Meus Trabalhos**.
 - **Reavaliação (FA04):** formulário pré-preenchido com as notas anteriores.
 - **`closed` (FA05):** notas em somente leitura, sem botão salvar.

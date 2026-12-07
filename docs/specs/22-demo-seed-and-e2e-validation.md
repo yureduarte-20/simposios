@@ -21,7 +21,7 @@ Garantir que o ciclo completo do simpósio (UC01 → UC06) funcione integrado, c
 
 ### Checklist de revisão transversal
 - Nenhuma rota com Livewire full-page; nenhuma coluna `role` em `users`.
-- Nenhum `float` em cálculo de notas (`grep` por `(float)`, `floatval`, `round(` em `app/`).
+- Nenhum `float` em cálculo de notas (`grep` por `(float)`, `floatval`, `round(` em `app/`; uso consistente de `Brick\Math\BigDecimal`).
 - Todas as rotas `/admin/*` com `role:admin` e `/avaliador/*`, `/avaliar/*` com `role:evaluator` e `active`.
 - Páginas do avaliador validadas em viewport 375px (alvos ≥ 44px, `text-base` nos inputs).
 

@@ -27,7 +27,7 @@ Permitir ao administrador cadastrar, editar, reordenar e remover critérios de u
 - `tests/Feature/Admin/CriteriaManagementTest.php`
 
 ### Regras
-- Toda soma/validação usa `Score`/`CriteriaBudget` (nunca `float`).
+- Toda soma/validação usa `Brick\Math\BigDecimal`, `Decimal` e `CriteriaBudget` (nunca `float`).
 - Simpósio `closed`: componente em somente leitura.
 - As travas por status `active` e por existência de avaliações serão adicionadas na spec 12 — esta spec deve isolar as operações (`save`, `delete`, `move`) em métodos únicos para receber essas guardas.
 

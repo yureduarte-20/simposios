@@ -8,8 +8,8 @@ Specs atômicas do MVP do **Sistema de Avaliação de Trabalhos Acadêmicos em S
 
 | # | Spec | Resumo | Depende de | Status |
 | :-: | :--- | :--- | :--- | :--- |
-| 01 | [score-arithmetic](01-score-arithmetic.md) | Value object `Score` em centésimos e cast `DECIMAL(4,2)` sem float. | Nenhuma | [ ] Pendente |
-| 02 | [symposium-domain](02-symposium-domain.md) | Tabela/model `Symposium` e enum de status `draft/active/closed`. | Nenhuma | [ ] Pendente |
+| 01 | [score-arithmetic](01-score-arithmetic.md) | Padronização decimal com `Brick\Math\BigDecimal`, helper pt-BR `Decimal` e `BigDecimalCast`. | Nenhuma | [x] Concluída |
+| 02 | [symposium-domain](02-symposium-domain.md) | Tabela/model `Symposium` e enum de status `draft/active/closed`. | Nenhuma | [x] Concluída |
 | 03 | [user-active-status](03-user-active-status.md) | Coluna `is_active`, bloqueio de login e middleware para contas inativas. | Nenhuma | [ ] Pendente |
 | 04 | [ui-kit-alignment](04-ui-kit-alignment.md) | Componentes Blade alinhados aos tokens visuais + `page-header`, `badge`, `empty-state`, `flash`. | Nenhuma | [ ] Pendente |
 | 05 | [criteria-domain-and-budget](05-criteria-domain-and-budget.md) | Model `Criterion`, serviço de orçamento e regra do teto de 10,00. | 01, 02 | [ ] Pendente |
@@ -35,7 +35,7 @@ Specs atômicas do MVP do **Sistema de Avaliação de Trabalhos Acadêmicos em S
 
 ```mermaid
 flowchart LR
-    S01[01 Score] --> S05[05 Critérios]
+    S01[01 BigDecimal] --> S05[05 Critérios]
     S02[02 Simpósio] --> S05
     S02 --> S06[06 Trabalhos]
     S03[03 Usuário ativo] --> S07[07 Atribuições]
@@ -74,7 +74,7 @@ flowchart LR
 ## Regras válidas para todas as specs
 - Arquitetura `Rota → Controller → View Blade → Livewire embutido`; nada de Livewire full-page em rotas.
 - Papéis apenas via `spatie/laravel-permission`; nunca coluna `role` em `users`.
-- Notas sempre via `Score` (centésimos) e `DECIMAL(4,2)`; nunca `float`.
+- Notas e limites sempre representados como `Brick\Math\BigDecimal` (escala 2, via `BigDecimalCast` e helper `Decimal`) no PHP e `DECIMAL(4,2)` no banco; nunca `float`.
 - Cada spec termina com testes passando, `pint --test` limpo, `npm run build` (quando houver UI) e **entrada em `changlog.md`**.
 - Comandos executados no container: `docker exec simposio-ufopa-app ...`.
 

@@ -42,7 +42,7 @@ Rota (routes/web.php) -> Controller (app/Http/Controllers) -> View Blade (resour
 3. **Componentes Livewire embutidos:** A interatividade reativa (formulários, tabelas filtráveis, lançamento de notas em tempo real) vive em componentes Livewire (`App\Livewire\...`) renderizados dentro das views Blade através da tag `<livewire:pasta.componente />`.
 4. **Precisão e Integridade:**
    - Persistência de avaliações deve ocorrer dentro de `DB::transaction()` (**RNF02**).
-   - Cálculos de notas e limites de critérios devem evitar ponto flutuante (`FLOAT`), usando `DECIMAL(4,2)` no banco e aritmética decimal/centavos ou `bcmath` no PHP (**RNF04**).
+   - Cálculos de notas e limites de critérios devem evitar ponto flutuante (`FLOAT`), usando `DECIMAL(4,2)` no banco e **`Brick\Math\BigDecimal`** (`brick/math`, com `App\Casts\BigDecimalCast` e `App\Support\Decimal`) no PHP (**RNF04**).
 
 ---
 

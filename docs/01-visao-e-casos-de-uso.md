@@ -153,7 +153,7 @@ Para garantir a entrega em 48 horas, as seguintes funcionalidades estão explici
 *   **RNF01 — Performance e Confiabilidade Mobile:** A página `/avaliar/{uuid}` deve ser leve, carregar rapidamente em redes 4G instáveis e não depender de scripts pesados.
 *   **RNF02 — Transacionalidade:** O salvamento de uma avaliação (cabeçalho da avaliação + notas individuais de cada critério) deve ocorrer dentro de uma transação de banco de dados (`DB::transaction`), garantindo que nenhuma avaliação seja salva pela metade.
 *   **RNF03 — Isolamento de Rotas e Policies:** Todas as rotas administrativas devem estar protegidas por middleware de verificação de papel (`role:admin`). Todas as ações de avaliação devem ser validadas via Laravel Policy (`EvaluationPolicy`).
-*   **RNF04 — Precisão Numérica:** Todas as somas e validações de `10.00` devem evitar imprecisão de ponto flutuante (usar aritmética decimal/centavos ou `bcmath` no PHP e `DECIMAL(4,2)` no banco).
+*   **RNF04 — Precisão Numérica:** Todas as somas e validações de `10.00` devem evitar imprecisão de ponto flutuante (representar e calcular valores decimais com `Brick\Math\BigDecimal` via pacote `brick/math` no PHP e `DECIMAL(4,2)` no banco).
 *   **RNF05 — Impressão Limpa:** A tela de impressão de QR Codes em lote deve ocultar menus, barras laterais e botões usando classes de impressão (`print:hidden`) e evitar quebra de página no meio de um cartão de QR Code (`break-inside-avoid`).
 
 ---

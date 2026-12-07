@@ -1,0 +1,59 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\SymposiumStatus;
+use Database\Factories\SymposiumFactory;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class Symposium extends Model
+{
+    /** @use HasFactory<SymposiumFactory> */
+    use HasFactory;
+
+    protected $table = 'symposia';
+
+    protected $fillable = [
+        'name',
+        'edition',
+        'start_date',
+        'end_date',
+        'description',
+    ];
+
+    protected $attributes = [
+        'status' => SymposiumStatus::Draft->value,
+    ];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'start_date' => 'date',
+            'end_date' => 'date',
+            'status' => SymposiumStatus::class,
+        ];
+    }
+
+    /**
+     * @param  Builder<Symposium>  $query
+     * @return Builder<Symposium>
+     */
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->withStatus(SymposiumStatus::Active);
+    }
+
+    /**
+     * @param  Builder<Symposium>  $query
+     * @return Builder<Symposium>
+     */
+    public function scopeWithStatus(Builder $query, SymposiumStatus $status): Builder
+    {
+        return $query->where('status', $status->value);
+    }
+}

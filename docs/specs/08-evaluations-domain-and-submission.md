@@ -4,7 +4,7 @@
 Criar as entidades `Evaluation` e `EvaluationScore` e a ação transacional que valida e persiste (ou atualiza) a avaliação de um avaliador para um trabalho (**RN02**, **RN04**, **RNF02**, **RNF04**).
 
 ## Dependências
-- 01 — Aritmética de Notas
+- 01 — Aritmética de Notas com `Brick\Math\BigDecimal`
 - 05 — Domínio de Critérios
 - 07 — Domínio de Distribuição
 
@@ -42,7 +42,7 @@ Criar as entidades `Evaluation` e `EvaluationScore` e a ação transacional que 
 | `timestamps` | | |
 
 - `unique(evaluation_id, criterion_id)`. `CHECK` constraints apenas em `pgsql`.
-- Casts `total_score` e `score` → `ScoreCast`.
+- Casts `total_score` e `score` → `BigDecimalCast::class` (`Brick\Math\BigDecimal`).
 
 ### Ação `App\Actions\Evaluations\SubmitEvaluation`
 ```php
@@ -51,8 +51,8 @@ public function handle(Assignment $assignment, array $scores, ?string $comments)
 ```
 1. Recarrega o simpósio do trabalho; se `! $status->acceptsEvaluations()` → `EvaluationNotAllowedException` (`draft`: *"Este simpósio ainda não foi aberto para avaliações."*; `closed`: *"Este simpósio está encerrado e não aceita alterações."*).
 2. Exige nota para **todos** os critérios do simpósio, sem critérios extras/de outro simpósio → `ValidationException` com chaves `scores.{criterion_id}`.
-3. Para cada nota: `Score::isValidString`, até 2 casas, `0.00 ≤ nota ≤ criterion.max_score` (mensagem: *"A nota de {critério} deve estar entre 0,00 e X,XX."* — **UC04 / FA03**).
-4. `total = Score::sum(...)`; garante `total ≤ 10.00`.
+3. Para cada nota: `Decimal::isValid()` / `Decimal::parse()`, até 2 casas, `0.00 ≤ nota ≤ criterion.max_score` via `BigDecimal` (mensagem: *"A nota de {critério} deve estar entre 0,00 e X,XX."* — **UC04 / FA03**).
+4. `total = Decimal::sum(...)` (`BigDecimal`); garante `total->isLessThanOrEqualTo(Decimal::maxScore())`.
 5. Dentro de `DB::transaction()`: `updateOrCreate` da avaliação pelo `assignment_id`, `upsert` das notas e cálculo de `total_score` no PHP.
 6. Retorna a avaliação com `scores` carregados.
 

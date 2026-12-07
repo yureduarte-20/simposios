@@ -8,7 +8,26 @@ Formato inspirado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 
 ## [Não lançado] - 2026-12-07
 
+### Alterado
+- **Padrão Decimal com `Brick\Math\BigDecimal` (Spec 01 — RNF04, RN01, RN02, RN06):**
+  - Declarado `brick/math` (`^0.14.8`) como dependência direta em `composer.json`.
+  - Substituído o wrapper customizado por uso direto de `Brick\Math\BigDecimal` com o cast Eloquent `App\Casts\BigDecimalCast` (`app/Casts/BigDecimalCast.php`) e o utilitário estático `App\Support\Decimal` (`app/Support/Decimal.php`) para parsing/formatação pt-BR e agregações seguras (`sum`, `average` com `RoundingMode::HalfUp`).
+  - Substituídos os testes unitários por `tests/Unit/Support/DecimalTest.php` e `tests/Unit/Casts/BigDecimalCastTest.php`.
+  - Atualizada toda a documentação do projeto (`AGENTS.md`, `docs/01-visao-e-casos-de-uso.md`, `docs/specs/00-index.md`, `01-score-arithmetic.md`, `05-criteria-domain-and-budget.md`, `08-evaluations-domain-and-submission.md`, `11-admin-criteria-management.md`, `17-evaluator-evaluation-form.md`, `20-results-consolidation-service.md` e `22-demo-seed-and-e2e-validation.md`) para refletir `Brick\Math\BigDecimal`.
+
+### Removido
+- Removidas as classes `App\Support\Score` (`app/Support/Score.php`), `App\Casts\ScoreCast` (`app/Casts/ScoreCast.php`) e seus testes `ScoreTest.php` e `ScoreCastTest.php` em favor de `Brick\Math\BigDecimal`.
+
 ### Adicionado
+- **Domínio / Simpósios (Spec 02 — RF01, RN04):**
+  - Criado o enum `App\Enums\SymposiumStatus` (`app/Enums/SymposiumStatus.php`) com os casos `Draft`, `Active` e `Closed` e helpers `label()`, `acceptsEvaluations()` e `isReadOnly()`.
+  - Criada a migration `database/migrations/2026_12_07_195500_create_symposia_table.php` com `CHECK` constraints no PostgreSQL (`end_date >= start_date` e valores permitidos de `status`).
+  - Criados o model `App\Models\Symposium` (`app/Models/Symposium.php`) com proteção de `status` contra mass assignment e scopes `active()`/`withStatus()`, e a factory `Database\Factories\SymposiumFactory` (`database/factories/SymposiumFactory.php`).
+  - Criados os testes `tests/Unit/Enums/SymposiumStatusTest.php` e `tests/Feature/Domain/SymposiumModelTest.php`; marcados os critérios de aceite de `docs/specs/02-symposium-domain.md` e status concluído em `docs/specs/00-index.md`.
+- **Domínio / Aritmética de Notas (Spec 01 — RNF04, RN01, RN02, RN06):**
+  - Criado o value object imutável `App\Support\Score` (`app/Support/Score.php`) operando exclusivamente em centésimos inteiros (sem `float`), com parsing (`fromString`, `isValidString`), operações (`add`, `subtract`, `sum`, `average` com arredondamento *half-up* e `null` para lista vazia), comparações e formatação (`toDecimalString`, `format` pt-BR).
+  - Criado o cast Eloquent `App\Casts\ScoreCast` (`app/Casts/ScoreCast.php`) para conversão bidirecional segura entre `DECIMAL(4,2)` e `Score`.
+  - Criados os testes unitários `tests/Unit/Support/ScoreTest.php` e `tests/Unit/Casts/ScoreCastTest.php` e marcada a spec `01` como concluída em `docs/specs/00-index.md`.
 - **Planejamento Técnico (`docs/specs`):**
   - Criadas 22 especificações técnicas atômicas ordenadas por dependência (`docs/specs/01-score-arithmetic.md` a `docs/specs/22-demo-seed-and-e2e-validation.md`) cobrindo domínio (notas sem float, simpósios, critérios, trabalhos, atribuições, avaliações, policy), telas administrativas (simpósios, critérios, status, trabalhos, avaliadores, distribuição, QR Codes, ranking), fluxo do avaliador (Meus Trabalhos e formulário `/avaliar/{uuid}`) e validação ponta a ponta.
   - Criado `docs/specs/00-index.md` com ordem de execução, dependências, status, grafo de dependências e decisões de arquitetura pendentes de aprovação.

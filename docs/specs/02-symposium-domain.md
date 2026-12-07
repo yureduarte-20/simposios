@@ -52,9 +52,9 @@ Nenhuma.
 - Critérios, trabalhos e qualquer relacionamento.
 
 ## Critérios de Aceite
-- [ ] `php artisan migrate:fresh` cria `symposia` em PostgreSQL com os `CHECK` constraints; testes em SQLite passam.
-- [ ] Novo simpósio sem status explícito é persistido como `SymposiumStatus::Draft`.
-- [ ] `Symposium::create([... 'status' => 'active'])` **não** altera o status (mass assignment protegido).
-- [ ] `label()`, `acceptsEvaluations()` e `isReadOnly()` retornam os valores especificados para os três casos.
-- [ ] `Symposium::active()->get()` retorna apenas simpósios ativos.
-- [ ] Testes, Pint e `changlog.md` atualizados.
+- [x] `php artisan migrate:fresh` cria `symposia` em PostgreSQL com os `CHECK` constraints; testes em SQLite passam.
+- [x] Novo simpósio sem status explícito é persistido como `SymposiumStatus::Draft`.
+- [x] `Symposium::create([... 'status' => 'active'])` **não** altera o status (mass assignment protegido).
+- [x] `label()`, `acceptsEvaluations()` e `isReadOnly()` retornam os valores especificados para os três casos.
+- [x] `Symposium::active()->get()` retorna apenas simpósios ativos.
+- [x] Testes, Pint e `changlog.md` atualizados.
