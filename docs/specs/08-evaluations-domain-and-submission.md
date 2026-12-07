@@ -62,10 +62,10 @@ public function handle(Assignment $assignment, array $scores, ?string $comments)
 - Cálculo de médias e ranking (spec 20).
 
 ## Critérios de Aceite
-- [ ] Submissão válida cria 1 avaliação e N notas com `total_score` exato (ex.: `1.75 + 2.50 + 3.00 + 2.00 = 9.25`).
-- [ ] Segunda submissão para o mesmo `assignment` **atualiza** (não duplica) avaliação e notas (**FA04**).
-- [ ] Nota acima do `max_score`, negativa, com 3 casas ou critério faltante gera `ValidationException` e **nada** é persistido.
-- [ ] Simpósio `draft` ou `closed` lança `EvaluationNotAllowedException`.
-- [ ] Falha simulada no meio do salvamento não deixa avaliação parcial (rollback comprovado em teste).
-- [ ] `Symposium::hasEvaluations()` reflete corretamente a existência de avaliações.
-- [ ] Testes, Pint e `changlog.md` atualizados.
+- [x] Submissão válida cria 1 avaliação e N notas com `total_score` exato (ex.: `1.75 + 2.50 + 3.00 + 2.00 = 9.25`).
+- [x] Segunda submissão para o mesmo `assignment` **atualiza** (não duplica) avaliação e notas (**FA04**).
+- [x] Nota acima do `max_score`, negativa, com 3 casas ou critério faltante gera `ValidationException` e **nada** é persistido.
+- [x] Simpósio `draft` ou `closed` lança `EvaluationNotAllowedException`.
+- [x] Falha simulada no meio do salvamento não deixa avaliação parcial (rollback comprovado em teste).
+- [x] `Symposium::hasEvaluations()` reflete corretamente a existência de avaliações.
+- [x] Testes, Pint e `changlog.md` atualizados.

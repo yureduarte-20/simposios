@@ -58,6 +58,13 @@ class Symposium extends Model
         return $this->hasMany(Work::class);
     }
 
+    public function hasEvaluations(): bool
+    {
+        return Evaluation::query()
+            ->whereHas('assignment.work', fn (Builder $query) => $query->where('symposium_id', $this->id))
+            ->exists();
+    }
+
     /**
      * @param  Builder<Symposium>  $query
      * @return Builder<Symposium>

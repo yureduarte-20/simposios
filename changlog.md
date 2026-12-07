@@ -9,6 +9,11 @@ Formato inspirado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 ## [Não lançado] - 2026-12-07
 
 ### Adicionado
+- **Domínio / Avaliações e Submissão (Spec 08 — RN02, RN04, RNF02, RNF04):**
+  - Criadas as migrations `database/migrations/2026_12_07_205500_create_evaluations_table.php` (`assignment_id` único, `total_score` `DECIMAL(4,2)`) e `database/migrations/2026_12_07_205600_create_evaluation_scores_table.php` (`unique(evaluation_id, criterion_id)`, `score` `DECIMAL(4,2)`) com constraints `CHECK` no PostgreSQL.
+  - Criados os models `App\Models\Evaluation` e `App\Models\EvaluationScore` (casts `BigDecimalCast`), adicionada a relação `evaluation()` em `Assignment` e o método `hasEvaluations()` em `Symposium`, além das factories `EvaluationFactory` e `EvaluationScoreFactory`.
+  - Criada a exceção `App\Exceptions\EvaluationNotAllowedException` e a ação transacional `App\Actions\Evaluations\SubmitEvaluation` validando todos os critérios do simpósio em `Brick\Math\BigDecimal` e persistindo/atualizando avaliação e notas em `DB::transaction()`.
+  - Criada a suíte `tests/Feature/Actions/SubmitEvaluationTest.php`; atualizados `docs/specs/08-evaluations-domain-and-submission.md` e `docs/specs/00-index.md`.
 - **Domínio / Distribuição de Trabalhos (Spec 07 — RF05, RN03, RN04):**
   - Criada a migration `database/migrations/2026_12_07_204500_create_assignments_table.php` com `unique(['work_id', 'evaluator_id'])`, cascade na exclusão do trabalho e restrict na exclusão do avaliador.
   - Criado o model `App\Models\Assignment` (`app/Models/Assignment.php`) com `work()`, `evaluator()`, scope `forEvaluator()` e helper `Assignment::exists()`, além das relações `assignments()`/`evaluators()` em `Work` e `assignments()`/`assignedWorks()` em `User`, e da factory `Database\Factories\AssignmentFactory`.
