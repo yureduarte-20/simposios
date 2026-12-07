@@ -9,6 +9,9 @@ Formato inspirado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 ## [Não lançado] - 2026-12-07
 
 ### Adicionado
+- **Planejamento Técnico (`docs/specs`):**
+  - Criadas 22 especificações técnicas atômicas ordenadas por dependência (`docs/specs/01-score-arithmetic.md` a `docs/specs/22-demo-seed-and-e2e-validation.md`) cobrindo domínio (notas sem float, simpósios, critérios, trabalhos, atribuições, avaliações, policy), telas administrativas (simpósios, critérios, status, trabalhos, avaliadores, distribuição, QR Codes, ranking), fluxo do avaliador (Meus Trabalhos e formulário `/avaliar/{uuid}`) e validação ponta a ponta.
+  - Criado `docs/specs/00-index.md` com ordem de execução, dependências, status, grafo de dependências e decisões de arquitetura pendentes de aprovação.
 - **Layout e Navegação (`sidebar`):**
   - Personalizado o componente `resources/views/components/sidebar.blade.php` para o contexto do Sistema de Avaliação de Simpósios com tokens do design system (`bg-canvas`, `bg-surface`, `bg-brand-*`, `text-ink`, `font-display`), navegação condicional por papel via `@role('admin')` (`Painel`, `Simpósios`, `Avaliadores`) e `@role('evaluator')` (`Meus Trabalhos` e orientação de QR Code), suporte a impressão (`print:hidden`) e formulário funcional de logout (`POST /logout`).
   - Atualizado `resources/views/components/application-logo.blade.php` com o emblema geométrico de QR Code acadêmico, `app/View/Components/AppLayout.php` e `resources/views/layouts/app.blade.php` com suporte à prop `$title`, além dos ajustes de tokens em `resources/views/components/dropdown.blade.php` e `resources/views/components/dropdown-link.blade.php`.
