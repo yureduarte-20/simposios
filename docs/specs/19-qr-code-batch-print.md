@@ -29,8 +29,8 @@ Oferecer uma página otimizada para impressão com os QR Codes de todos os traba
 - Personalização de layout/tamanho do cartão pelo usuário.
 
 ## Critérios de Aceite
-- [ ] Página lista um cartão por trabalho do simpósio (e nenhum de outro simpósio).
-- [ ] Cada cartão contém código, título, apresentador principal e o SVG do QR Code.
-- [ ] HTML contém `break-inside-avoid` nos cartões e `print:hidden` na barra de ações.
-- [ ] Rota inacessível para avaliadores.
-- [ ] Testes, Pint e `changlog.md` atualizados.
+- [x] Página lista um cartão por trabalho do simpósio (e nenhum de outro simpósio).
+- [x] Cada cartão contém código, título, apresentador principal e o SVG do QR Code.
+- [x] HTML contém `break-inside-avoid` nos cartões e `print:hidden` na barra de ações.
+- [x] Rota inacessível para avaliadores.
+- [x] Testes, Pint e `changlog.md` atualizados.
