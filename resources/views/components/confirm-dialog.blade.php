@@ -1,4 +1,4 @@
-@props(['name', 'show' => false, 'maxWidth' => '2xl', 'id' => '_' . md5(Str::random())])
+@props(['name' => 'confirm-dialog', 'show' => false, 'maxWidth' => '2xl', 'id' => '_' . md5(Str::random())])
 
 @php
     $maxWidth = [
