@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EvaluatorController;
 use App\Http\Controllers\Admin\SymposiumController;
 use App\Http\Controllers\Admin\WorkController;
+use App\Http\Controllers\Admin\WorkQrCodeController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Evaluator\EvaluationController;
 use App\Http\Controllers\Evaluator\WorkController as EvaluatorWorkController;
@@ -36,6 +37,8 @@ Route::middleware(['auth', 'active', 'role:admin'])
         Route::get('/simposios/{symposium}/trabalhos', [WorkController::class, 'index'])->name('symposia.works.index');
         Route::get('/simposios/{symposium}/trabalhos/novo', [WorkController::class, 'create'])->name('symposia.works.create');
         Route::get('/simposios/{symposium}/trabalhos/{work}/editar', [WorkController::class, 'edit'])->scopeBindings()->name('symposia.works.edit');
+        Route::get('/simposios/{symposium}/trabalhos/{work}/qrcode', [WorkQrCodeController::class, 'show'])->scopeBindings()->name('symposia.works.qrcode');
+        Route::get('/simposios/{symposium}/trabalhos/{work}/qrcode.svg', [WorkQrCodeController::class, 'download'])->scopeBindings()->name('symposia.works.qrcode.download');
         Route::get('/simposios/{symposium}/distribuicao', [AssignmentController::class, 'index'])->name('symposia.assignments.index');
         Route::get('/avaliadores', [EvaluatorController::class, 'index'])->name('evaluators.index');
         Route::get('/avaliadores/novo', [EvaluatorController::class, 'create'])->name('evaluators.create');

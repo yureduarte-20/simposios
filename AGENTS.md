@@ -75,6 +75,7 @@ Rota (routes/web.php) -> Controller (app/Http/Controllers) -> View Blade (resour
   - **Avaliador (`evaluator`) e Login:** Estritamente **Mobile-First**, otimizado para uso com uma mão no celular após escanear QR Code (`text-base` em inputs para evitar zoom automático no iOS, alvos de toque confortáveis >= 44px, campos numéricos com `inputmode="decimal"`).
   - **Administrador (`admin`):** Otimizado para desktop/tablet com tabelas, filtros e impressão limpa (`print:hidden` e `break-inside-avoid` nos cartões de QR Code — **RNF05**).
 - **Idioma da Interface:** Português do Brasil (`pt-BR`) com copy direto, voz ativa e mensagens de erro acionáveis.
+- **URL pública para QR Codes:** configure `APP_URL` com o endereço HTTPS público que avaliadores usarão no evento. Os QR Codes codificam URLs absolutas `/avaliar/{uuid}` geradas com `route('evaluation.show', $work)`; valide essa variável no ambiente de produção antes de imprimir os cartões.
 
 ---
 

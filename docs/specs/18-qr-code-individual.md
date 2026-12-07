@@ -10,7 +10,7 @@ Gerar localmente (sem APIs externas) o QR Code de cada trabalho apontando para a
 ## Escopo Técnico
 
 ### Dependência Composer
-- `chillerlan/php-qrcode` (gera SVG puro em PHP, sem exigir Imagick). Instalar via `docker exec simposio-ufopa-app composer require chillerlan/php-qrcode`.
+- `simplesoftwareio/simple-qrcode` (gera SVG local sem exigir Imagick).
 
 ### Rotas
 | Método | URI | Nome | Controller |
@@ -38,9 +38,9 @@ Gerar localmente (sem APIs externas) o QR Code de cada trabalho apontando para a
 - Formato PNG (o RF06 aceita SVG **ou** PNG; SVG atende sem dependências nativas).
 
 ## Critérios de Aceite
-- [ ] `WorkQrCodeGenerator::url()` retorna `{APP_URL}/avaliar/{uuid}`.
-- [ ] Download retorna SVG válido com os headers especificados.
-- [ ] Editar o trabalho não altera a URL codificada.
-- [ ] Rotas inacessíveis para avaliadores; trabalho de outro simpósio → `404`.
-- [ ] Nenhuma chamada HTTP externa na geração (verificado com `Http::preventStrayRequests()`).
-- [ ] Testes, Pint e `changlog.md` atualizados.
+- [x] `WorkQrCodeGenerator::url()` retorna `{APP_URL}/avaliar/{uuid}`.
+- [x] Download retorna SVG válido com os headers especificados.
+- [x] Editar o trabalho não altera a URL codificada.
+- [x] Rotas inacessíveis para avaliadores; trabalho de outro simpósio → `404`.
+- [x] Nenhuma chamada HTTP externa na geração (verificado com `Http::preventStrayRequests()`).
+- [x] Testes, Pint e `changlog.md` atualizados.

@@ -9,6 +9,7 @@ Formato inspirado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 ## [Não lançado] - 2026-12-07
 
 ### Adicionado
+- **QR Code individual de trabalho (Spec 18 — RF06, UC02):** adicionada a dependência `simplesoftwareio/simple-qrcode` e o serviço `WorkQrCodeGenerator`, que codifica a rota absoluta `evaluation.show` com UUID em SVG local. Criados endpoints scoped de visualização/download com headers de anexo, link por trabalho e documentação de `APP_URL`; testes cobrem conteúdo SVG, isolamento e ausência de HTTP externo.
 - **Formulário de avaliação por QR Code (Spec 17 — RF07, RN02–RN05, UC04):** criada a rota `GET /avaliar/{work:uuid}` (`evaluation.show`), protegida por autenticação, atividade da conta e role `evaluator`; adicionados `EvaluationController` e `EvaluationForm` com autorização renovada em cada renderização/submissão, integração com `SubmitEvaluation`, edição sem duplicidade, notas em centésimos no Alpine e estados draft/active/closed. Atualizadas a página 403, a rota dos cartões em Meus Trabalhos e os testes de intended, autorização, validação e renderização.
 - **Meus Trabalhos do Avaliador (Spec 16 — RF07, UC05):** substituído o placeholder por `App\Livewire\Evaluator\MyWorks`, com trabalhos atribuídos ao usuário autenticado filtrados por simpósios ativos, agrupamento, busca, resumo pendente/avaliado, notas em `BigDecimal` e estado vazio. Eager loading de trabalho, simpósio, apresentadores e avaliação evita N+1; adicionados testes de escopo, busca, estado e contagem constante de consultas.
 
