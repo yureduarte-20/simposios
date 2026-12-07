@@ -30,9 +30,9 @@ Calcular, em uma camada de serviço testável e independente de UI, o progresso 
 - Exportação CSV/PDF.
 
 ## Critérios de Aceite
-- [ ] Trabalho com totais `7,00`, `8,00`, `8,00` tem nota final `7,67`.
-- [ ] Trabalho sem avaliação tem `finalScore === null` e aparece após os avaliados.
-- [ ] `receivedCount/expectedCount` e `completionPercent` corretos em cenário com atribuições parciais.
-- [ ] Progresso por avaliador conta pendentes e concluídos corretamente.
-- [ ] Número de queries constante para 5 ou 50 trabalhos.
-- [ ] Testes, Pint e `changlog.md` atualizados.
+- [x] Trabalho com totais `7,00`, `8,00`, `8,00` tem nota final `7,67`.
+- [x] Trabalho sem avaliação tem `finalScore === null` e aparece após os avaliados.
+- [x] `receivedCount/expectedCount` e `completionPercent` corretos em cenário com atribuições parciais.
+- [x] Progresso por avaliador conta pendentes e concluídos corretamente.
+- [x] Número de queries constante para 5 ou 50 trabalhos.
+- [x] Testes, Pint e `changlog.md` atualizados.
