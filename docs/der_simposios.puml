@@ -1,0 +1,121 @@
+@startuml der_simposios
+title DER - Sistema de Avaliação de Trabalhos Acadêmicos em Simpósios
+
+hide circle
+hide methods
+skinparam nodesep 70
+skinparam ranksep 70
+
+entity "users" as users {
+  * id : BIGINT <<PK>>
+  --
+  * name : VARCHAR(255)
+  * email : VARCHAR(255) <<UK>>
+  * password : VARCHAR(255)
+  * role : ENUM('admin','evaluator')
+  * is_active : BOOLEAN = true
+  remember_token : VARCHAR(100)
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "symposia" as symposia {
+  * id : BIGINT <<PK>>
+  --
+  * name : VARCHAR(255)
+  * edition : VARCHAR(50)
+  * start_date : DATE
+  * end_date : DATE
+  description : TEXT
+  * status : ENUM('draft','active','closed') = 'draft'
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+  ..
+  CHECK end_date >= start_date
+}
+
+entity "criteria" as criteria {
+  * id : BIGINT <<PK>>
+  --
+  * symposium_id : BIGINT <<FK>>
+  * name : VARCHAR(150)
+  description : TEXT
+  * max_score : DECIMAL(4,2)
+  * display_order : SMALLINT
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+  ..
+  CHECK max_score BETWEEN 0.01 AND 10.00
+}
+
+entity "works" as works {
+  * id : BIGINT <<PK>>
+  --
+  * symposium_id : BIGINT <<FK>>
+  * uuid : UUID <<UK>>
+  code : VARCHAR(30)
+  * title : VARCHAR(500)
+  thematic_area : VARCHAR(150)
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+  ..
+  UNIQUE (symposium_id, code)
+}
+
+entity "presenters" as presenters {
+  * id : BIGINT <<PK>>
+  --
+  * work_id : BIGINT <<FK>>
+  * name : VARCHAR(255)
+  email : VARCHAR(255)
+  institution : VARCHAR(255)
+  * is_main : BOOLEAN = false
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "assignments" as assignments {
+  * id : BIGINT <<PK>>
+  --
+  * work_id : BIGINT <<FK>>
+  * evaluator_id : BIGINT <<FK users.id>>
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+  ..
+  UNIQUE (work_id, evaluator_id)
+}
+
+entity "evaluations" as evaluations {
+  * id : BIGINT <<PK>>
+  --
+  * assignment_id : BIGINT <<FK>> <<UK>>
+  * total_score : DECIMAL(4,2)
+  comments : TEXT
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+  ..
+  CHECK total_score BETWEEN 0.00 AND 10.00
+}
+
+entity "evaluation_scores" as scores {
+  * id : BIGINT <<PK>>
+  --
+  * evaluation_id : BIGINT <<FK>>
+  * criterion_id : BIGINT <<FK>>
+  * score : DECIMAL(4,2)
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+  ..
+  UNIQUE (evaluation_id, criterion_id)
+  CHECK score BETWEEN 0.00 AND 10.00
+}
+
+symposia ||--o{ criteria : define
+symposia ||--o{ works : reúne
+works ||--|{ presenters : "é apresentado por"
+works ||--o{ assignments : "é distribuído em"
+users ||--o{ assignments : "recebe (evaluator)"
+assignments ||--o| evaluations : gera
+evaluations ||--|{ scores : detalha
+criteria ||--o{ scores : "é pontuado em"
+@enduml

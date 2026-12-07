@@ -1,0 +1,67 @@
+
+services:
+  app:
+    build:
+      args:
+        user: ${USER}
+        uid: 1000
+      context: ./
+      dockerfile: ./docker-compose/app/Dockerfile
+    image: yuredockerpro22/php-laravel
+    container_name: simposio-ufopa-app
+    restart: unless-stopped
+    working_dir: /var/www/
+    volumes:
+      - ./:/var/www
+    environment:
+      - TZ=America/Santarem
+      - DOCKER_BUILDKIT=0
+    networks:
+      - simposio-ufopa
+
+  schedule:
+    image: yuredockerpro22/php-laravel
+    container_name: simposio-ufopa-schedule
+    restart: unless-stopped
+    depends_on:
+      - app
+    working_dir: /var/www/
+    command: ["php", "artisan", "schedule:work"]
+    volumes:
+      - ./:/var/www
+    environment:
+      - TZ=America/Santarem
+    networks:
+      - simposio-ufopa
+    
+  queue:
+    image: yuredockerpro22/php-laravel
+    container_name: simposio-ufopa-queue
+    restart: unless-stopped
+    depends_on:
+      - app
+    working_dir: /var/www/
+    command: ["php", "artisan", "queue:work", "--tries=3", "--timeout=60", "--sleep=3", "--verbose"]
+    volumes:
+      - ./:/var/www
+    environment:
+      - TZ=America/Santarem
+    networks:
+      - simposio-ufopa
+  nginx:
+    image: nginx:alpine
+    container_name: simposio-ufopa-nginx
+    restart: unless-stopped
+    expose:
+      - 80
+    volumes:
+      - ./:/var/www
+      - ./docker-compose/nginx:/etc/nginx/conf.d/
+    environment:
+      - TZ=America/Santarem
+    networks:
+      - simposio-ufopa
+
+networks:
+  simposio-ufopa:  
+    driver: bridge

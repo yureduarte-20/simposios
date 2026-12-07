@@ -1,0 +1,97 @@
+
+services:
+  app:
+    build:
+      args:
+        user: ${USER}
+        uid: 1000
+      context: ./
+      dockerfile: ./docker-compose/app/Dockerfile
+    image: yuredockerpro22/php-laravel
+    container_name: simposio-ufopa-app
+    restart: unless-stopped
+    working_dir: /var/www/
+    volumes:
+      - ./:/var/www
+    environment:
+      - TZ=America/Santarem
+      - DOCKER_BUILDKIT=0
+    networks:
+      - simposio-ufopa
+    # --- LIMITES DE RECURSOS ---
+    deploy:
+      resources:
+        limits:
+          cpus: '1'  
+          memory: 1G    # Máximo de RAM que o container pode usar
+        reservations:
+          memory: 512M    # Garante que o container tenha ao menos isso reservado
+
+  nginx:
+    image: nginx:alpine
+    container_name: simposio-ufopa
+    restart: unless-stopped
+    expose:
+      - 80
+    volumes:
+      - ./:/var/www
+      - ./docker-compose/nginx:/etc/nginx/conf.d/
+    environment:
+      - TZ=America/Santarem
+    networks:
+      - simposio-ufopa
+    # --- LIMITES DE RECURSOS ---
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'     # Nginx é muito leve, 25% é suficiente
+          memory: 128M
+
+  # Scheduler — runs `php artisan schedule:work` so cron-defined tasks
+  # fire every minute without needing a host cron entry.
+  schedule:
+    image: yuredockerpro22/php-laravel
+    container_name: simposio-ufopa-schedule
+    restart: unless-stopped
+    depends_on:
+      - app
+    working_dir: /var/www/
+    command: ["php", "artisan", "schedule:work"]
+    volumes:
+      - ./:/var/www
+    environment:
+      - TZ=America/Santarem
+    networks:
+      - simposio-ufopa
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 512M
+
+  # Queue worker — processes jobs dispatched to QUEUE_CONNECTION.
+  # `--tries=3` gives one retry before failing; `--sleep=3` reduces idle CPU.
+  queue:
+    image: yuredockerpro22/php-laravel
+    container_name: simposio-ufopa-queue
+    restart: unless-stopped
+    depends_on:
+      - app
+    working_dir: /var/www/
+    command: ["php", "artisan", "queue:work", "--tries=3", "--timeout=60", "--sleep=3", "--verbose"]
+    volumes:
+      - ./:/var/www
+    environment:
+      - TZ=America/Santarem
+    networks:
+      - simposio-ufopa
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 512M
+
+networks:
+  simposio-ufopa:
+    external: true
+    name: npm
