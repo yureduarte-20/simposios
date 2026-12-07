@@ -38,6 +38,8 @@
 
             <x-symposium-tabs :symposium="$symposium" active="overview" />
 
+            <livewire:admin.symposia.status-actions :symposium="$symposium" />
+
             <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
                 <div class="rounded-xl border border-card-line bg-card p-6 shadow-xs lg:col-span-2">
                     <h3 class="font-display text-lg font-semibold text-ink">

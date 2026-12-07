@@ -9,6 +9,13 @@ Formato inspirado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 ## [Não lançado] - 2026-12-07
 
 ### Adicionado
+- **Ciclo de vida de simpósios e travas de critérios (Spec 12 — RN01, RN04, UC01, UC06):** criadas as ações `ChangeSymposiumStatus`, a exceção `InvalidStatusTransitionException`, o serviço `CriteriaLock` e o componente Livewire `StatusActions`; ativação agora exige orçamento exato de `10,00`, encerramento aplica modo somente leitura e mutações estruturais de critérios compartilham lock transacional da linha do simpósio. Atualizados `routes/web.php`, `app/Livewire/Admin/Criteria/CriteriaManager.php` e `resources/views/admin/symposia/show.blade.php`.
+- **Administração de trabalhos e apresentadores (Spec 13 — RF03, UC02):** criadas as rotas scoped e páginas Blade/Livewire de listagem e edição; ações `SaveWork`/`DeleteWork` sincronizam apresentadores em transação, mantêm UUID imutável e impedem exclusão de trabalho avaliado. Adicionada cobertura de busca/filtro, validação de apresentador, código único e escopo.
+- **Administração de avaliadores (Spec 14 — RF04, UC03):** criadas telas e rotas para cadastro, edição e desativação/reativação por role Spatie; ação compartilhada `CreateUser` usada por `CreateEvaluator` e pelo comando `app:create-user`; e-mails normalizados/únicos e atribuições preservadas na desativação.
+- **Distribuição administrativa (Spec 15 — RF05, UC03, FA01):** criada a tela Livewire com modos por avaliador e por trabalho, busca e resumo de contagens; `SyncAssignments` valida escopo, papel/atividade e status, rejeita remoções de atribuições avaliadas e reverte a operação integralmente.
+- **Testes e documentação (Specs 12–15):** adicionadas suítes `ChangeSymposiumStatusTest`, `CriteriaLockTest`, `WorkManagementTest`, `EvaluatorManagementTest` e `AssignmentManagementTest`; atualizados `docs/specs/00-index.md` e critérios de aceite das specs 12–15; `phpunit.xml` define `APP_KEY` para testes.
+
+### Adicionado
 - **Administração / Critérios de Avaliação (Spec 11 — RF02, RN01, UC01):**
   - Registrada a rota `GET /admin/simposios/{symposium}/criterios` (`admin.symposia.criteria.index`) em `routes/web.php` apontando para `App\Http\Controllers\Admin\CriterionController`, ativando automaticamente a aba **Critérios** em `symposium-tabs.blade.php`.
   - Criado o componente Livewire `App\Livewire\Admin\Criteria\CriteriaManager` (`app/Livewire/Admin/Criteria/CriteriaManager.php` e `resources/views/livewire/admin/criteria/criteria-manager.blade.php`) com indicador de orçamento até `10,00` (sem `float`), CRUD inline validado por `WithinCriteriaBudget`, reordenação (`move`), confirmação de exclusão e modo somente leitura para simpósios `closed`.

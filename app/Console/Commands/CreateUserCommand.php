@@ -2,12 +2,11 @@
 
 namespace App\Console\Commands;
 
+use App\Actions\Users\CreateUser;
 use App\Models\User;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
-use Spatie\Permission\Models\Role;
 
 use function Laravel\Prompts\password;
 use function Laravel\Prompts\select;
@@ -132,23 +131,7 @@ class CreateUserCommand extends Command
             return self::FAILURE;
         }
 
-        $user = DB::transaction(function () use ($normalized): User {
-            Role::firstOrCreate([
-                'name' => $normalized['role'],
-                'guard_name' => 'web',
-            ]);
-
-            $user = User::create([
-                'name' => $normalized['name'],
-                'email' => $normalized['email'],
-                'password' => $normalized['password'],
-                'email_verified_at' => now(),
-            ]);
-
-            $user->assignRole($normalized['role']);
-
-            return $user;
-        });
+        $user = app(CreateUser::class)->handle($normalized, $normalized['role']);
 
         $this->info('Usuário criado com sucesso.');
         $this->table(

@@ -38,10 +38,10 @@ Permitir ao administrador cadastrar, listar, editar e desativar/reativar usuári
 - Exclusão física de usuários.
 
 ## Critérios de Aceite
-- [ ] Admin cria avaliador; ele faz login e é redirecionado para `/avaliador/trabalhos`.
-- [ ] E-mail duplicado (inclusive com maiúsculas) é rejeitado.
-- [ ] Editar sem preencher senha mantém a senha anterior.
-- [ ] Desativar impede login e encerra sessão ativa; reativar restaura o acesso.
-- [ ] Usuário `admin` não aparece na listagem nem é editável por `/admin/avaliadores/{id}/editar` (`404`).
-- [ ] Testes do comando `app:create-user` continuam passando após a refatoração.
-- [ ] Testes, Pint e `changlog.md` atualizados.
+- [x] Admin cria avaliador; ele faz login e é redirecionado para `/avaliador/trabalhos`.
+- [x] E-mail duplicado (inclusive com maiúsculas) é rejeitado.
+- [x] Editar sem preencher senha mantém a senha anterior.
+- [x] Desativar impede login e encerra sessão ativa; reativar restaura o acesso.
+- [x] Usuário `admin` não aparece na listagem nem é editável por `/admin/avaliadores/{id}/editar` (`404`).
+- [x] Testes do comando `app:create-user` continuam passando após a refatoração.
+- [x] Testes, Pint e `changlog.md` atualizados.

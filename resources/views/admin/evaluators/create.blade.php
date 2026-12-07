@@ -1,0 +1,1 @@
+<x-app-layout title="Novo avaliador"><x-sidebar title="Avaliadores"><div class="space-y-6"><x-page-header title="Novo avaliador" description="Cadastre um membro da banca avaliadora." /><livewire:admin.evaluators.evaluator-form /></div></x-sidebar></x-app-layout>

@@ -1,0 +1,1 @@
+<x-app-layout :title="'Novo trabalho — '.$symposium->name"><x-sidebar :title="$symposium->name"><div class="space-y-6"><x-page-header title="Novo trabalho" :description="$symposium->name" /><x-symposium-tabs :symposium="$symposium" active="works" /><livewire:admin.works.work-form :symposium="$symposium" /></div></x-sidebar></x-app-layout>

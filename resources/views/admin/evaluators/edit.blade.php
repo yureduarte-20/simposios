@@ -1,0 +1,1 @@
+<x-app-layout title="Editar avaliador"><x-sidebar title="Avaliadores"><div class="space-y-6"><x-page-header title="Editar avaliador" :description="$evaluator->name" /><livewire:admin.evaluators.evaluator-form :evaluator="$evaluator" /></div></x-sidebar></x-app-layout>

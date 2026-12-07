@@ -41,9 +41,9 @@ Permitir ao administrador atribuir trabalhos a avaliadores dentro de um simpósi
 - Notificação aos avaliadores.
 
 ## Critérios de Aceite
-- [ ] Atribuir 3 trabalhos a um avaliador cria 3 vínculos; desmarcar 1 sem avaliação remove o vínculo.
-- [ ] Modo por trabalho produz o mesmo resultado no banco que o modo por avaliador.
-- [ ] Tentar remover vínculo avaliado bloqueia a operação inteira e exibe a mensagem.
-- [ ] IDs de trabalho de outro simpósio ou de usuário não-avaliador são rejeitados.
-- [ ] Resumo exibe contagens corretas após salvar.
-- [ ] Testes, Pint e `changlog.md` atualizados.
+- [x] Atribuir 3 trabalhos a um avaliador cria 3 vínculos; desmarcar 1 sem avaliação remove o vínculo.
+- [x] Modo por trabalho produz o mesmo resultado no banco que o modo por avaliador.
+- [x] Tentar remover vínculo avaliado bloqueia a operação inteira e exibe a mensagem.
+- [x] IDs de trabalho de outro simpósio ou de usuário não-avaliador são rejeitados.
+- [x] Resumo exibe contagens corretas após salvar.
+- [x] Testes, Pint e `changlog.md` atualizados.

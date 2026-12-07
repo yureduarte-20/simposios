@@ -41,8 +41,8 @@ Controlar o ciclo de vida do simpósio (ativar e encerrar) e proteger critérios
 - Bloqueios no formulário de avaliação (spec 17, via policy da spec 09).
 
 ## Critérios de Aceite
-- [ ] Ativar com soma `9,99` ou `0,00` falha com a mensagem e o status permanece `draft`.
-- [ ] Ativar com soma `10,00` muda para `active`; encerrar muda para `closed`.
-- [ ] `closed → active`, `active → draft` e `draft → closed` são rejeitados.
-- [ ] Com simpósio `active` ou com avaliações, alterar `max_score`, criar ou remover critério é bloqueado; renomear é permitido (exceto em `closed`).
-- [ ] Testes, Pint e `changlog.md` atualizados.
+- [x] Ativar com soma `9,99` ou `0,00` falha com a mensagem e o status permanece `draft`.
+- [x] Ativar com soma `10,00` muda para `active`; encerrar muda para `closed`.
+- [x] `closed → active`, `active → draft` e `draft → closed` são rejeitados.
+- [x] Com simpósio `active` ou com avaliações, alterar `max_score`, criar ou remover critério é bloqueado; renomear é permitido (exceto em `closed`).
+- [x] Testes, Pint e `changlog.md` atualizados.

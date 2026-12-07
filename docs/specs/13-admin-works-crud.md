@@ -37,9 +37,9 @@ Permitir ao administrador cadastrar, listar, editar e remover trabalhos de um si
 - Importação de trabalhos por planilha.
 
 ## Critérios de Aceite
-- [ ] Admin cadastra trabalho com 2 apresentadores (1 principal) e o `uuid` é gerado.
-- [ ] Salvar sem apresentador, sem principal ou com 2 principais é rejeitado.
-- [ ] Código duplicado no mesmo simpósio é rejeitado; editar o título mantém o `uuid`.
-- [ ] Trabalho com avaliação não pode ser removido; trabalho sem avaliação é removido.
-- [ ] Trabalho de outro simpósio na URL retorna `404` (scoped binding).
-- [ ] Testes, Pint e `changlog.md` atualizados.
+- [x] Admin cadastra trabalho com 2 apresentadores (1 principal) e o `uuid` é gerado.
+- [x] Salvar sem apresentador, sem principal ou com 2 principais é rejeitado.
+- [x] Código duplicado no mesmo simpósio é rejeitado; editar o título mantém o `uuid`.
+- [x] Trabalho com avaliação não pode ser removido; trabalho sem avaliação é removido.
+- [x] Trabalho de outro simpósio na URL retorna `404` (scoped binding).
+- [x] Testes, Pint e `changlog.md` atualizados.

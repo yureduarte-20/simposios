@@ -1,10 +1,13 @@
 <?php
 
+use App\Http\Controllers\Admin\AssignmentController;
 use App\Http\Controllers\Admin\CriterionController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\EvaluatorController;
 use App\Http\Controllers\Admin\SymposiumController;
+use App\Http\Controllers\Admin\WorkController;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\Evaluator\WorkController;
+use App\Http\Controllers\Evaluator\WorkController as EvaluatorWorkController;
 use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
 
@@ -29,11 +32,18 @@ Route::middleware(['auth', 'active', 'role:admin'])
         Route::get('/simposios/{symposium}', [SymposiumController::class, 'show'])->name('symposia.show');
         Route::get('/simposios/{symposium}/editar', [SymposiumController::class, 'edit'])->name('symposia.edit');
         Route::get('/simposios/{symposium}/criterios', [CriterionController::class, 'index'])->name('symposia.criteria.index');
+        Route::get('/simposios/{symposium}/trabalhos', [WorkController::class, 'index'])->name('symposia.works.index');
+        Route::get('/simposios/{symposium}/trabalhos/novo', [WorkController::class, 'create'])->name('symposia.works.create');
+        Route::get('/simposios/{symposium}/trabalhos/{work}/editar', [WorkController::class, 'edit'])->scopeBindings()->name('symposia.works.edit');
+        Route::get('/simposios/{symposium}/distribuicao', [AssignmentController::class, 'index'])->name('symposia.assignments.index');
+        Route::get('/avaliadores', [EvaluatorController::class, 'index'])->name('evaluators.index');
+        Route::get('/avaliadores/novo', [EvaluatorController::class, 'create'])->name('evaluators.create');
+        Route::get('/avaliadores/{evaluator}/editar', [EvaluatorController::class, 'edit'])->name('evaluators.edit');
     });
 
 Route::middleware(['auth', 'active', 'role:evaluator'])
     ->prefix('avaliador')
     ->name('evaluator.')
     ->group(function (): void {
-        Route::get('/trabalhos', [WorkController::class, 'index'])->name('works.index');
+        Route::get('/trabalhos', [EvaluatorWorkController::class, 'index'])->name('works.index');
     });

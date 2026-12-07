@@ -19,10 +19,10 @@ Specs atômicas do MVP do **Sistema de Avaliação de Trabalhos Acadêmicos em S
 | 09 | [evaluation-authorization-policy](09-evaluation-authorization-policy.md) | `EvaluationPolicy` (`view`/`submit`) com mensagens amigáveis de negação. | 03, 07, 08 | [x] Concluída |
 | 10 | [admin-symposia-crud](10-admin-symposia-crud.md) | Listagem, cadastro, edição e página-hub do simpósio. | 02, 04 | [x] Concluída |
 | 11 | [admin-criteria-management](11-admin-criteria-management.md) | Gestão de critérios com barra de saldo até 10,00 e reordenação. | 05, 10 | [x] Concluída |
-| 12 | [symposium-status-and-integrity-locks](12-symposium-status-and-integrity-locks.md) | Ativar (soma = 10,00), encerrar e travar critérios após ativação/avaliações. | 08, 11 | [ ] Pendente |
-| 13 | [admin-works-crud](13-admin-works-crud.md) | CRUD de trabalhos com lista dinâmica de apresentadores. | 06, 08, 10 | [ ] Pendente |
-| 14 | [admin-evaluators-crud](14-admin-evaluators-crud.md) | Cadastro, edição e desativação de avaliadores. | 03, 04 | [ ] Pendente |
-| 15 | [admin-assignment-distribution](15-admin-assignment-distribution.md) | Distribuição por avaliador ou por trabalho, com bloqueio de vínculo já avaliado. | 07, 13, 14 | [ ] Pendente |
+| 12 | [symposium-status-and-integrity-locks](12-symposium-status-and-integrity-locks.md) | Ativar (soma = 10,00), encerrar e travar critérios após ativação/avaliações. | 08, 11 | [x] Concluída |
+| 13 | [admin-works-crud](13-admin-works-crud.md) | CRUD de trabalhos com lista dinâmica de apresentadores. | 06, 08, 10 | [x] Concluída |
+| 14 | [admin-evaluators-crud](14-admin-evaluators-crud.md) | Cadastro, edição e desativação de avaliadores. | 03, 04 | [x] Concluída |
+| 15 | [admin-assignment-distribution](15-admin-assignment-distribution.md) | Distribuição por avaliador ou por trabalho, com bloqueio de vínculo já avaliado. | 07, 13, 14 | [x] Concluída |
 | 16 | [evaluator-my-works](16-evaluator-my-works.md) | Lista "Meus Trabalhos" mobile com status Pendente/Avaliado. | 08, 09 | [ ] Pendente |
 | 17 | [evaluator-evaluation-form](17-evaluator-evaluation-form.md) | Formulário `/avaliar/{uuid}` com soma em tempo real e estados draft/closed/403. | 09, 12, 16 | [ ] Pendente |
 | 18 | [qr-code-individual](18-qr-code-individual.md) | QR Code SVG local por trabalho (visualizar e baixar). | 13, 17 | [ ] Pendente |

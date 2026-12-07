@@ -6,6 +6,7 @@ use App\Models\Criterion;
 use App\Models\Symposium;
 use App\Rules\WithinCriteriaBudget;
 use App\Services\Criteria\CriteriaBudget;
+use App\Services\Criteria\CriteriaLock;
 use App\Support\Decimal;
 use Brick\Math\RoundingMode;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -25,10 +26,23 @@ class CriteriaManager extends Component
 
     public string $max_score = '';
 
-    public function save(CriteriaBudget $budget): void
+    public function save(CriteriaBudget $budget, CriteriaLock $lock): void
     {
-        if ($this->symposium->status->isReadOnly()) {
+        $currentSymposium = Symposium::query()->findOrFail($this->symposium->id);
+        if (! $lock->canEditDetails($currentSymposium)) {
             $this->addError('form', 'Simpósios encerrados não permitem alterações nos critérios.');
+
+            return;
+        }
+
+        $currentCriterion = $this->editingId !== null
+            ? $currentSymposium->criteria()->findOrFail($this->editingId)
+            : null;
+        $scoreChanged = $currentCriterion === null
+            || ! Decimal::isValid($this->max_score)
+            || ! Decimal::parse($this->max_score)->isEqualTo($currentCriterion->max_score);
+        if ($scoreChanged && ! $lock->canChangeStructure($currentSymposium)) {
+            $this->addError('form', CriteriaLock::MESSAGE);
 
             return;
         }
@@ -49,22 +63,46 @@ class CriteriaManager extends Component
         $trimmedDescription = trim((string) ($validated['description'] ?? ''));
         $maxScore = Decimal::parse((string) $validated['max_score']);
 
-        $payload = [
-            'name' => trim($validated['name']),
-            'description' => $trimmedDescription === '' ? null : $trimmedDescription,
-            'max_score' => $maxScore,
-        ];
+        DB::transaction(function () use ($budget, $lock, $maxScore, $trimmedDescription, $validated): void {
+            $symposium = Symposium::query()->lockForUpdate()->findOrFail($this->symposium->id);
+            $criterion = $this->editingId !== null
+                ? $symposium->criteria()->findOrFail($this->editingId)
+                : null;
+            $structuralChange = $criterion === null || ! $maxScore->isEqualTo($criterion->max_score);
 
-        if ($this->editingId !== null) {
-            /** @var Criterion $criterion */
-            $criterion = $this->symposium->criteria()->findOrFail($this->editingId);
-            $criterion->update($payload);
-        } else {
-            $this->symposium->criteria()->create([
-                ...$payload,
-                'display_order' => $budget->nextDisplayOrder($this->symposium),
-            ]);
-        }
+            if (! $lock->canEditDetails($symposium)) {
+                $this->addError('form', 'Simpósios encerrados não permitem alterações nos critérios.');
+
+                return;
+            }
+
+            if ($structuralChange && ! $lock->canChangeStructure($symposium)) {
+                $this->addError('form', CriteriaLock::MESSAGE);
+
+                return;
+            }
+
+            if ($structuralChange && ! $budget->canAllocate($symposium, $maxScore, $criterion?->id)) {
+                $this->addError('max_score', 'A soma dos critérios não pode ultrapassar 10,00. Saldo disponível: '.Decimal::format($budget->remaining($symposium, $criterion?->id)).'.');
+
+                return;
+            }
+
+            $payload = [
+                'name' => trim($validated['name']),
+                'description' => $trimmedDescription === '' ? null : $trimmedDescription,
+                'max_score' => $maxScore,
+            ];
+
+            if ($criterion !== null) {
+                $criterion->update($payload);
+            } else {
+                $symposium->criteria()->create([
+                    ...$payload,
+                    'display_order' => $budget->nextDisplayOrder($symposium),
+                ]);
+            }
+        });
 
         $this->reset(['editingId', 'name', 'description', 'max_score']);
         $this->resetValidation();
@@ -94,17 +132,25 @@ class CriteriaManager extends Component
         $this->resetValidation();
     }
 
-    public function delete(int $criterionId): void
+    public function delete(int $criterionId, CriteriaLock $lock): void
     {
-        if ($this->symposium->status->isReadOnly()) {
-            $this->addError('form', 'Simpósios encerrados não permitem alterações nos critérios.');
+        $deletedName = null;
+        DB::transaction(function () use ($criterionId, $lock, &$deletedName): void {
+            $symposium = Symposium::query()->lockForUpdate()->findOrFail($this->symposium->id);
+            if (! $lock->canChangeStructure($symposium)) {
+                $this->addError('form', $symposium->status->isReadOnly() ? 'Simpósios encerrados não permitem alterações nos critérios.' : CriteriaLock::MESSAGE);
 
+                return;
+            }
+
+            $criterion = $symposium->criteria()->findOrFail($criterionId);
+            $deletedName = $criterion->name;
+            $criterion->delete();
+        });
+
+        if ($deletedName === null) {
             return;
         }
-
-        /** @var Criterion $criterion */
-        $criterion = $this->symposium->criteria()->findOrFail($criterionId);
-        $criterion->delete();
 
         if ($this->editingId === $criterionId) {
             $this->cancelEdit();
@@ -115,12 +161,17 @@ class CriteriaManager extends Component
 
     public function move(int $criterionId, string $direction): void
     {
-        if ($this->symposium->status->isReadOnly() || ! in_array($direction, ['up', 'down'], true)) {
+        $symposium = Symposium::query()->findOrFail($this->symposium->id);
+        if ($symposium->status->isReadOnly() || ! in_array($direction, ['up', 'down'], true)) {
             return;
         }
 
-        DB::transaction(function () use ($criterionId, $direction): void {
-            $criteria = $this->symposium->criteria()->get()->values();
+        DB::transaction(function () use ($symposium, $criterionId, $direction): void {
+            $symposium = Symposium::query()->lockForUpdate()->findOrFail($symposium->id);
+            if ($symposium->status->isReadOnly()) {
+                return;
+            }
+            $criteria = $symposium->criteria()->get()->values();
             $currentIndex = $criteria->search(fn (Criterion $item): bool => $item->id === $criterionId);
 
             if ($currentIndex === false) {
@@ -147,10 +198,11 @@ class CriteriaManager extends Component
 
     public function render(CriteriaBudget $budget): View
     {
-        $criteria = $this->symposium->criteria()->get();
-        $allocated = $budget->allocated($this->symposium);
-        $remaining = $budget->remaining($this->symposium);
-        $isComplete = $budget->isComplete($this->symposium);
+        $symposium = Symposium::query()->findOrFail($this->symposium->id);
+        $criteria = $symposium->criteria()->get();
+        $allocated = $budget->allocated($symposium);
+        $remaining = $budget->remaining($symposium);
+        $isComplete = $budget->isComplete($symposium);
         $progressPercent = min(
             100,
             max(0, $allocated->multipliedBy(10)->toScale(0, RoundingMode::Down)->toInt()),
@@ -162,7 +214,7 @@ class CriteriaManager extends Component
             'remaining' => $remaining,
             'isComplete' => $isComplete,
             'progressPercent' => $progressPercent,
-            'readOnly' => $this->symposium->status->isReadOnly(),
+            'readOnly' => $symposium->status->isReadOnly(),
         ]);
     }
 }
