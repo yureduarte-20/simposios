@@ -17,7 +17,7 @@
             Acesso não permitido
         </h1>
         <p class="mt-2 text-sm leading-relaxed text-ink-muted">
-            Seu perfil atual não possui permissão para acessar esta área do sistema.
+            {{ $exception->getMessage() ?: 'Seu perfil atual não possui permissão para acessar esta área do sistema.' }}
         </p>
 
         @php

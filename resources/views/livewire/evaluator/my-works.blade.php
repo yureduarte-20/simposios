@@ -45,7 +45,7 @@
                             @php($work = $assignment->work)
                             <li wire:key="my-work-{{ $assignment->id }}">
                                 <a
-                                    href="{{ url('/avaliar/'.$work->uuid) }}"
+                                    href="{{ route('evaluation.show', $work) }}"
                                     class="flex min-h-16 flex-col justify-center gap-2 py-3 focus-visible:rounded-md sm:flex-row sm:items-center sm:justify-between sm:gap-4"
                                 >
                                     <span class="min-w-0">

@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\EvaluatorController;
 use App\Http\Controllers\Admin\SymposiumController;
 use App\Http\Controllers\Admin\WorkController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Evaluator\EvaluationController;
 use App\Http\Controllers\Evaluator\WorkController as EvaluatorWorkController;
 use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
@@ -40,6 +41,10 @@ Route::middleware(['auth', 'active', 'role:admin'])
         Route::get('/avaliadores/novo', [EvaluatorController::class, 'create'])->name('evaluators.create');
         Route::get('/avaliadores/{evaluator}/editar', [EvaluatorController::class, 'edit'])->name('evaluators.edit');
     });
+
+Route::get('/avaliar/{work:uuid}', [EvaluationController::class, 'show'])
+    ->middleware(['auth', 'active', 'role:evaluator'])
+    ->name('evaluation.show');
 
 Route::middleware(['auth', 'active', 'role:evaluator'])
     ->prefix('avaliador')

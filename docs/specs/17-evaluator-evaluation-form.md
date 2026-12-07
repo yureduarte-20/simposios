@@ -43,11 +43,11 @@ Entregar a tela mobile-first em que o avaliador, após escanear o QR Code, lanç
 - Salvamento offline/rascunho local.
 
 ## Critérios de Aceite
-- [ ] Visitante em `/avaliar/{uuid}` → login → retorna ao mesmo `/avaliar/{uuid}`.
-- [ ] Avaliador atribuído em simpósio `active` salva notas válidas e vê a mensagem com a nota total.
-- [ ] Nota `2,5` em critério de máximo `2,00` é rejeitada e nada é salvo.
-- [ ] Reabrir mostra notas anteriores e salvar novamente atualiza (sem duplicar).
-- [ ] `closed`: somente leitura; `draft`: aviso sem formulário; não atribuído: `403` amigável com botão para "Meus Trabalhos".
-- [ ] Admin acessando `/avaliar/{uuid}` recebe `403`; UUID inexistente retorna `404`.
-- [ ] Inputs usam `inputmode="decimal"` e `text-base` (verificado em teste de renderização).
-- [ ] `npm run build`, testes, Pint e `changlog.md` atualizados.
+- [x] Visitante em `/avaliar/{uuid}` → login → retorna ao mesmo `/avaliar/{uuid}`.
+- [x] Avaliador atribuído em simpósio `active` salva notas válidas e vê a mensagem com a nota total.
+- [x] Nota `2,5` em critério de máximo `2,00` é rejeitada e nada é salvo.
+- [x] Reabrir mostra notas anteriores e salvar novamente atualiza (sem duplicar).
+- [x] `closed`: somente leitura; `draft`: aviso sem formulário; não atribuído: `403` amigável com botão para "Meus Trabalhos".
+- [x] Admin acessando `/avaliar/{uuid}` recebe `403`; UUID inexistente retorna `404`.
+- [x] Inputs usam `inputmode="decimal"` e `text-base` (verificado em teste de renderização).
+- [x] `npm run build`, testes, Pint e `changlog.md` atualizados.
