@@ -9,6 +9,11 @@ Formato inspirado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 ## [Não lançado] - 2026-12-07
 
 ### Adicionado
+- **Layout e Navegação (`sidebar`):**
+  - Personalizado o componente `resources/views/components/sidebar.blade.php` para o contexto do Sistema de Avaliação de Simpósios com tokens do design system (`bg-canvas`, `bg-surface`, `bg-brand-*`, `text-ink`, `font-display`), navegação condicional por papel via `@role('admin')` (`Painel`, `Simpósios`, `Avaliadores`) e `@role('evaluator')` (`Meus Trabalhos` e orientação de QR Code), suporte a impressão (`print:hidden`) e formulário funcional de logout (`POST /logout`).
+  - Atualizado `resources/views/components/application-logo.blade.php` com o emblema geométrico de QR Code acadêmico, `app/View/Components/AppLayout.php` e `resources/views/layouts/app.blade.php` com suporte à prop `$title`, além dos ajustes de tokens em `resources/views/components/dropdown.blade.php` e `resources/views/components/dropdown-link.blade.php`.
+  - Alinhadas `resources/views/admin/dashboard.blade.php` e `resources/views/evaluator/works/index.blade.php` (corrigindo o uso de `<x-app-layout>` e `<x-sidebar>`).
+  - Criada suíte `tests/Feature/Layout/SidebarTest.php` validando a exibição contextual da sidebar para `admin` e `evaluator`.
 - **Console / Gestão de Usuários:**
   - Criado o comando Artisan `app:create-user` em `app/Console/Commands/CreateUserCommand.php` com prompts interativos via `Laravel\Prompts` (`text`, `password` com confirmação e `select` para tipo de usuário entre `admin` e `evaluator`), suporte a execução via opções (`--name`, `--email`, `--password`, `--role`), validação completa, criação transacional (`DB::transaction`) e vinculação de papel via `spatie/laravel-permission` (`assignRole`).
   - Criada suíte `tests/Feature/Console/CreateUserCommandTest.php` cobrindo criação interativa com `select` para `admin` e `evaluator`, criação não interativa via opções e rejeição de papel inválido ou e-mail duplicado.

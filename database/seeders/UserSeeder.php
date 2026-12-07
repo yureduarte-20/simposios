@@ -12,27 +12,27 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
-        if(app()->isLocal()){
+        if (app()->isLocal()) {
             $admin = User::firstOrCreate(
-            ['email' => 'admin@simposio.local'],
-            [
-                'name' => 'Administrador do Simpósio',
-                'password' => 'password',
-                'email_verified_at' => now(),
-            ],
-        );
-        $admin->assignRole('admin');
+                ['email' => 'admin@simposio.local'],
+                [
+                    'name' => 'Administrador do Simpósio',
+                    'password' => 'password',
+                    'email_verified_at' => now(),
+                ],
+            );
+            $admin->assignRole('admin');
 
-        $evaluator = User::firstOrCreate(
-            ['email' => 'avaliador@simposio.local'],
-            [
-                'name' => 'Avaliador Exemplo',
-                'password' => 'password',
-                'email_verified_at' => now(),
-            ],
-        );
-        $evaluator->assignRole('evaluator');
+            $evaluator = User::firstOrCreate(
+                ['email' => 'avaliador@simposio.local'],
+                [
+                    'name' => 'Avaliador Exemplo',
+                    'password' => 'password',
+                    'email_verified_at' => now(),
+                ],
+            );
+            $evaluator->assignRole('evaluator');
         }
-        
+
     }
 }
