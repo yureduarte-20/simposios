@@ -6,49 +6,45 @@
     'icon' => null,
     'iconPosition' => 'left',
     'fullWidth' => false,
-    'label' => null
+    'label' => null,
 ])
+
 @php
-    // Mapeamento de cores para classes CSS
     $colorClasses = [
-        'primary' => 'bg-primary hover:bg-primary-hover text-primary-foreground',
-        'secondary' => 'bg-neutral-500 hover:bg-neutral-600 text-white',
-        'accent' => 'bg-accent hover:bg-accent-hover text-accent-foreground',
-        'success' => 'bg-success hover:bg-success-hover text-success-foreground',
-        'danger' => 'bg-danger hover:bg-danger-hover text-danger-foreground',
-        'warning' => 'bg-warning hover:bg-warning-hover text-warning-foreground',
-        'light' => 'bg-white hover:bg-gray-200 text-gray-800',
-        'dark' => 'bg-neutral-800 hover:bg-neutral-900 text-white dark:bg-dark-text dark:text-neutral-800',
+        'primary' => 'border-transparent bg-primary hover:bg-primary-hover text-primary-foreground',
+        'secondary' => 'border-line bg-surface hover:bg-canvas text-ink',
+        'accent' => 'border-transparent bg-accent-500 hover:bg-accent-600 text-white',
+        'success' => 'border-transparent bg-success hover:bg-brand-700 text-white',
+        'danger' => 'border-transparent bg-danger hover:bg-destructive-hover text-white',
+        'warning' => 'border-transparent bg-accent-600 hover:bg-accent-700 text-white',
+        'light' => 'border-line bg-surface hover:bg-canvas text-ink',
+        'dark' => 'border-transparent bg-ink hover:bg-ink/90 text-white',
     ];
 
-    // Mapeamento de tamanhos
     $sizeClasses = [
-        'small' => 'py-2 px-3 text-xs',
-        'medium' => 'py-3 px-4 text-sm',
-        'large' => 'py-4 px-5 text-base',
+        'small' => 'min-h-9 py-1.5 px-3 text-xs',
+        'medium' => 'min-h-11 py-2.5 px-4 text-sm',
+        'large' => 'min-h-12 py-3 px-5 text-base',
     ];
 
-    // Classes base
-    $baseClasses =
-        'inline-flex items-center gap-x-2 font-medium rounded-lg border border-transparent focus:outline-none disabled:opacity-50 disabled:pointer-events-none transition-colors duration-150';
-    if (!$icon)
-        $baseClasses .= ' justify-center ';
-    // Combina todas as classes
-    $classes = implode(' ', [
+    $baseClasses = 'inline-flex items-center justify-center gap-x-2 font-medium rounded-lg border focus:outline-none disabled:opacity-50 disabled:pointer-events-none transition-colors duration-150';
+
+    $classes = implode(' ', array_filter([
         $baseClasses,
         $colorClasses[$color] ?? $colorClasses['primary'],
         $sizeClasses[$size] ?? $sizeClasses['medium'],
-        $fullWidth ? 'w-full justify-center' : '',
-    ]);
+        $fullWidth ? 'w-full' : '',
+    ]));
 @endphp
+
 <button x-data type="{{ $type }}" {{ $disabled ? 'disabled' : '' }} {{ $attributes->merge(['class' => $classes]) }}>
     @if ($icon && $iconPosition === 'left')
-        <i class="w-4 h-4">{{ $icon }}</i>
+        <span class="size-4 shrink-0">{{ $icon }}</span>
     @endif
 
     {{ $label ?? $slot }}
 
     @if ($icon && $iconPosition === 'right')
-        <i class="w-4 h-4">{{ $icon }}</i>
+        <span class="size-4 shrink-0">{{ $icon }}</span>
     @endif
 </button>

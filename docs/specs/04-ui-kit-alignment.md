@@ -37,9 +37,9 @@ Nenhuma.
 - Novas dependências JS.
 
 ## Critérios de Aceite
-- [ ] `grep -rn "dark:" resources/views/components` não retorna ocorrências.
-- [ ] `x-input` com erro de validação exibe borda `border-danger` e mensagem com `role="alert"`.
-- [ ] `x-badge` renderiza as 5 variantes; `x-page-header` renderiza título, descrição e ações.
-- [ ] `x-flash` exibe mensagem de sessão `success` via toast.
-- [ ] Telas existentes (login, dashboard, meus trabalhos, sidebar) continuam renderizando sem erro.
-- [ ] `npm run build`, testes, Pint e `changlog.md` atualizados.
+- [x] `grep -rn "dark:" resources/views/components` não retorna ocorrências.
+- [x] `x-input` com erro de validação exibe borda `border-danger` e mensagem com `role="alert"`.
+- [x] `x-badge` renderiza as 5 variantes; `x-page-header` renderiza título, descrição e ações.
+- [x] `x-flash` exibe mensagem de sessão `success` via toast.
+- [x] Telas existentes (login, dashboard, meus trabalhos, sidebar) continuam renderizando sem erro.
+- [x] `npm run build`, testes, Pint e `changlog.md` atualizados.

@@ -10,8 +10,8 @@ Specs atômicas do MVP do **Sistema de Avaliação de Trabalhos Acadêmicos em S
 | :-: | :--- | :--- | :--- | :--- |
 | 01 | [score-arithmetic](01-score-arithmetic.md) | Padronização decimal com `Brick\Math\BigDecimal`, helper pt-BR `Decimal` e `BigDecimalCast`. | Nenhuma | [x] Concluída |
 | 02 | [symposium-domain](02-symposium-domain.md) | Tabela/model `Symposium` e enum de status `draft/active/closed`. | Nenhuma | [x] Concluída |
-| 03 | [user-active-status](03-user-active-status.md) | Coluna `is_active`, bloqueio de login e middleware para contas inativas. | Nenhuma | [ ] Pendente |
-| 04 | [ui-kit-alignment](04-ui-kit-alignment.md) | Componentes Blade alinhados aos tokens visuais + `page-header`, `badge`, `empty-state`, `flash`. | Nenhuma | [ ] Pendente |
+| 03 | [user-active-status](03-user-active-status.md) | Coluna `is_active`, bloqueio de login e middleware para contas inativas. | Nenhuma | [x] Concluída |
+| 04 | [ui-kit-alignment](04-ui-kit-alignment.md) | Componentes Blade alinhados aos tokens visuais + `page-header`, `badge`, `empty-state`, `flash`. | Nenhuma | [x] Concluída |
 | 05 | [criteria-domain-and-budget](05-criteria-domain-and-budget.md) | Model `Criterion`, serviço de orçamento e regra do teto de 10,00. | 01, 02 | [ ] Pendente |
 | 06 | [works-and-presenters-domain](06-works-and-presenters-domain.md) | Models `Work` (uuid imutável) e `Presenter` (principal + coapresentadores). | 02 | [ ] Pendente |
 | 07 | [assignments-domain](07-assignments-domain.md) | Tabela N:N trabalho × avaliador com unicidade. | 03, 06 | [ ] Pendente |

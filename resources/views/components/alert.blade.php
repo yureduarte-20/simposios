@@ -6,61 +6,61 @@
 ])
 
 @php
-    // Mapeamento de tipos para classes CSS
     $typeClasses = [
-        'dark' => 'bg-neutral-800 dark:bg-dark-text dark:text-neutral-800',
-        'secondary' => 'bg-neutral-500',
-        'info' => 'bg-info',
-        'success' => 'bg-success',
-        'danger' => 'bg-danger',
-        'warning' => 'bg-warning',
-        'light' => 'bg-white text-gray-600',
+        'info' => 'border-brand-200 bg-brand-50 text-brand-900',
+        'success' => 'border-brand-200 bg-success-soft text-success',
+        'warning' => 'border-accent-100 bg-accent-50 text-accent-700',
+        'danger' => 'border-danger/20 bg-danger-soft text-danger',
+        'neutral' => 'border-line bg-surface text-ink',
+        'secondary' => 'border-line bg-surface text-ink',
     ];
 
-    // Classes base comuns a todos os alertas
-    $baseClasses = 'mt-2 text-sm rounded-lg p-4 text-white flex items-start gap-2';
+    $defaultTitles = [
+        'info' => 'Informação',
+        'success' => 'Sucesso',
+        'warning' => 'Atenção',
+        'danger' => 'Erro',
+        'neutral' => 'Aviso',
+        'secondary' => 'Aviso',
+    ];
 
-    // Classes específicas do tipo
     $typeClass = $typeClasses[$type] ?? $typeClasses['info'];
-
-    // Classes para o ícone (se fornecido)
-    $iconClasses = 'h-5 w-5 flex-shrink-0';
-
-    // Título padrão baseado no tipo se não fornecido
-    $title = $title ?: ucfirst($type);
+    $resolvedTitle = $title === false
+        ? ''
+        : ($title !== '' ? $title : ($defaultTitles[$type] ?? 'Aviso'));
 @endphp
 
 <div
-        {{ $attributes->merge([
-            'class' => "$baseClasses $typeClass",
-            'role' => 'alert',
-            'tabindex' => '-1',
-            'aria-labelledby' => "alert-{$type}-label",
-        ]) }}
+    {{ $attributes->merge([
+        'class' => "mt-2 flex items-start gap-3 rounded-lg border p-4 text-sm {$typeClass}",
+        'role' => 'alert',
+        'tabindex' => '-1',
+        'aria-labelledby' => $resolvedTitle ? "alert-{$type}-label" : null,
+    ]) }}
 >
-    @if($icon)
-        <div class="{{ $iconClasses }}">
+    @if ($icon)
+        <div class="mt-0.5 size-5 shrink-0">
             {{ $icon }}
         </div>
     @endif
 
-    <div class="flex-1">
-        @if($title)
-            <span id="alert-{{ $type }}-label" class="font-bold block mb-1">{{ $title }}</span>
+    <div class="flex-1 leading-relaxed">
+        @if ($resolvedTitle)
+            <span id="alert-{{ $type }}-label" class="mb-1 block font-semibold">{{ $resolvedTitle }}</span>
         @endif
 
         {{ $slot }}
     </div>
 
-    @if($dismissible)
+    @if ($dismissible)
         <button
-                type="button"
-                class="ml-auto -mx-1.5 -my-1.5 p-1.5 rounded-lg focus:ring-2 focus:ring-current hover:bg-opacity-20 hover:bg-white"
-                aria-label="Fechar"
-                @click="$el.parentElement.remove()"
+            type="button"
+            class="-mx-1.5 -my-1.5 ms-auto inline-flex size-8 items-center justify-center rounded-lg text-current/70 transition-colors hover:bg-black/5 hover:text-current focus:outline-none"
+            aria-label="Fechar"
+            @click="$el.parentElement.remove()"
         >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18 18 6M6 6l12 12" />
             </svg>
         </button>
     @endif

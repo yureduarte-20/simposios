@@ -1,34 +1,29 @@
 @props([
     'label' => '',
     'id' => 'id_'.md5(\Illuminate\Support\Str::random()),
-    'icon' => null
+    'icon' => null,
 ])
 
 @php
-    $name = $attributes->wire('model')->value();
-    $name == false and $name = $attributes->get('name');
-    $required = $attributes->get('required');
-    $disabled = $attributes->get('disabled');
-    $readonly = $attributes->get('readonly');
-    // Verifica se há erros de validação para este campo
-    $hasError = $errors->has($name);
-    // Classes base do input
-    $inputClasses = 'py-2.5 sm:py-3 px-4 block w-full rounded-lg sm:text-sm dark:bg-dark-surface dark:text-dark-muted';
-    // Adiciona classes de borda com base na validação
+    $name = $attributes->wire('model')->value() ?: $attributes->get('name');
+    $required = (bool) $attributes->get('required');
+    $disabled = (bool) $attributes->get('disabled');
+    $readonly = (bool) $attributes->get('readonly');
+    $hasError = $name && $errors->has($name);
+
+    $inputClasses = 'min-h-11 py-2.5 px-4 block w-full rounded-lg border text-base text-ink placeholder:text-ink-muted/60 focus:outline-none disabled:pointer-events-none disabled:opacity-60';
     $inputClasses .= $hasError
-        ? ' border-danger focus:border-danger focus:ring-danger'
-        : ' border-neutral-200 focus:border-primary focus:ring-primary dark:border-dark-border';
-    // Adiciona classes para estado disabled/readonly
-    $inputClasses .= $disabled || $readonly ? ' bg-gray-100 dark:bg-neutral-700' : '';
+        ? ' pe-10 border-danger focus:border-danger focus:ring-danger'
+        : ' border-line focus:border-primary focus:ring-primary';
+    $inputClasses .= $disabled || $readonly ? ' bg-canvas text-ink-muted' : ' bg-surface';
 @endphp
 
 <div {{ $attributes->only('class') }}>
-
-    @if($label)
-        <label for="{{ $name }}" class="block text-sm font-medium mb-2 dark:text-white">
+    @if ($label)
+        <label for="{{ $id }}" class="mb-2 block text-sm font-medium text-ink">
             {{ $label }}
-            @if($required)
-                <span class="text-red-500">*</span>
+            @if ($required)
+                <span class="text-danger" aria-hidden="true">*</span>
             @endif
         </label>
     @endif
@@ -36,29 +31,33 @@
     <div class="relative">
         <input
             id="{{ $id }}"
-            {{$attributes->merge( [
-                'class'=> $inputClasses
-            ])}}
-            aria-describedby="{{ $name }}-error"
+            {{ $attributes->except('class')->merge(['class' => $inputClasses]) }}
+            @if ($hasError)
+                aria-invalid="true"
+                aria-describedby="{{ $id }}-error"
+            @endif
         >
-        @if($hasError)
-            <div class="absolute inset-y-0 end-0 flex items-center pointer-events-none pe-3">
-                <svg class="shrink-0 size-4 text-danger" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+
+        @if ($hasError)
+            <div class="pointer-events-none absolute inset-y-0 end-0 flex items-center pe-3">
+                <svg class="size-4 shrink-0 text-danger" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <circle cx="12" cy="12" r="10"></circle>
                     <line x1="12" x2="12" y1="8" y2="12"></line>
                     <line x1="12" x2="12.01" y1="16" y2="16"></line>
                 </svg>
             </div>
-
-        @elseif($icon)
-            <div class="absolute inset-y-0 end-0 flex items-center pointer-events-none pe-3">
-                <i class="shrink-0 size-4 text-gray-400" >{{$icon}}</i>
+        @elseif ($icon)
+            <div class="pointer-events-none absolute inset-y-0 end-0 flex items-center pe-3 text-ink-muted">
+                <span class="size-4 shrink-0">{{ $icon }}</span>
             </div>
         @endif
     </div>
-    @error($name)
-        <p class="text-xs text-danger mt-2" id="{{ $name }}-error">
-            {{ $message }}
-        </p>
-    @enderror
+
+    @if ($name)
+        @error($name)
+            <p class="mt-2 text-sm font-medium text-danger" id="{{ $id }}-error" role="alert">
+                {{ $message }}
+            </p>
+        @enderror
+    @endif
 </div>

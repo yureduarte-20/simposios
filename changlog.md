@@ -8,6 +8,23 @@ Formato inspirado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 
 ## [Não lançado] - 2026-12-07
 
+### Adicionado
+- **UI Kit / Componentes Blade (Spec 04):**
+  - Criados os componentes `resources/views/components/page-header.blade.php`, `badge.blade.php` (variantes `neutral`, `brand`, `accent`, `success`, `danger`), `empty-state.blade.php` e `flash.blade.php`.
+  - Criada suíte de testes `tests/Feature/Components/UiKitTest.php` validando a renderização dos componentes e estados de erro.
+  - Marcada a spec `04` como concluída em `docs/specs/00-index.md` e seus critérios em `docs/specs/04-ui-kit-alignment.md`.
+
+### Alterado
+- **Alinhamento Visual dos Componentes Existentes (Spec 04):**
+  - Removidas todas as classes legadas `dark:*` e textos em inglês dos componentes em `resources/views/components` (`input.blade.php`, `select/index.blade.php`, `select/native.blade.php`, `button/index.blade.php`, `button/outline.blade.php`, `alert.blade.php`, `toast.blade.php`, `confirm-dialog.blade.php`, `switch.blade.php`, `errors.blade.php`), aplicando os tokens de `resources/css/app.css`, atributos acessíveis (`role="alert"`, `aria-invalid`, `min-h-11`, `text-base`) e correções de markup/eventos.
+  - Atualizado `resources/js/custom-components.js` para usar as cores do design system no `toast` (`bg-ink`, `bg-brand-600`, `bg-accent-600`, `bg-danger`) sem classes `dark:*`.
+- **Domínio / Status de Usuários (Spec 03 — RF04):**
+  - Criada a migration `database/migrations/2026_12_07_201500_add_is_active_to_users_table.php` adicionando `is_active` (default `true`, indexado) em `users`.
+  - Atualizado `app/Models/User.php` com cast `is_active => boolean`, proteção contra mass assignment e scopes `active()` e `evaluators()`, além do estado `inactive()` em `database/factories/UserFactory.php`.
+  - Criado o middleware `app/Http/Middleware/EnsureUserIsActive.php`, registrado com alias `active` em `bootstrap/app.php` e aplicado às rotas protegidas de `/admin/*` e `/avaliador/*` em `routes/web.php`.
+  - Atualizado `app/Livewire/Auth/LoginForm.php` para bloquear login de usuários inativos (sem consumir tentativa extra do rate limiter) e exibir erros de sessão redirecionados pelo middleware.
+  - Criada a suíte `tests/Feature/Auth/InactiveUserTest.php` e atualizados os arquivos `docs/specs/03-user-active-status.md` e `docs/specs/00-index.md`.
+
 ### Alterado
 - **Padrão Decimal com `Brick\Math\BigDecimal` (Spec 01 — RNF04, RN01, RN02, RN06):**
   - Declarado `brick/math` (`^0.14.8`) como dependência direta em `composer.json`.

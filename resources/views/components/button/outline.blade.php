@@ -1,7 +1,7 @@
 @props([
     'type' => 'button',
-    'color' => 'primary', // primary, secondary, success, danger, warning, light, dark
-    'size' => 'medium', // small, medium, large
+    'color' => 'primary',
+    'size' => 'medium',
     'disabled' => false,
     'icon' => null,
     'iconPosition' => 'left',
@@ -9,54 +9,41 @@
 ])
 
 @php
-    // Mapeamento de cores para classes CSS (estilo outline)
     $colorClasses = [
-        'primary' =>
-            'border-primary text-primary hover:bg-primary/10 focus:ring-primary',
-        'secondary' =>
-            'border-neutral-500 text-neutral-500 hover:bg-neutral-500/10 focus:ring-neutral-500',
-        'accent' =>
-            'border-accent text-accent hover:bg-accent/10 focus:ring-accent',
-        'success' =>
-            'border-success text-success hover:bg-success/10 focus:ring-success',
-        'danger' =>
-            'border-danger text-danger hover:bg-danger/10 focus:ring-danger',
-        'warning' =>
-            'border-warning text-warning hover:bg-warning/10 focus:ring-warning',
-        'light' =>
-            'border-white text-white hover:bg-white/10',
-        'dark' =>
-            'border-neutral-800 text-neutral-800 dark:border-neutral-400 dark:text-dark-muted hover:bg-neutral-800/10 dark:hover:bg-neutral-400/10',
+        'primary' => 'border-primary text-primary hover:bg-primary/10 focus:ring-primary',
+        'secondary' => 'border-line text-ink-muted hover:bg-canvas hover:text-ink focus:ring-primary',
+        'accent' => 'border-accent-600 text-accent-600 hover:bg-accent-50 focus:ring-accent-500',
+        'success' => 'border-success text-success hover:bg-success-soft focus:ring-success',
+        'danger' => 'border-danger text-danger hover:bg-danger-soft focus:ring-danger',
+        'warning' => 'border-accent-600 text-accent-700 hover:bg-accent-50 focus:ring-accent-500',
+        'light' => 'border-white text-white hover:bg-white/10',
+        'dark' => 'border-ink text-ink hover:bg-ink/10 focus:ring-ink',
     ];
 
-    // Mapeamento de tamanhos (mesmo do componente anterior)
     $sizeClasses = [
-        'small' => 'py-2 px-3 text-xs',
-        'medium' => 'py-3 px-4 text-sm',
-        'large' => 'py-4 px-5 text-base',
+        'small' => 'min-h-9 py-1.5 px-3 text-xs',
+        'medium' => 'min-h-11 py-2.5 px-4 text-sm',
+        'large' => 'min-h-12 py-3 px-5 text-base',
     ];
 
-    // Classes base
-    $baseClasses =
-        'inline-flex items-center gap-x-2 font-medium rounded-lg focus:outline-none disabled:opacity-50 disabled:pointer-events-none transition-colors duration-150 bg-transparent';
+    $baseClasses = 'inline-flex items-center justify-center gap-x-2 font-medium rounded-lg border bg-transparent focus:outline-none disabled:opacity-50 disabled:pointer-events-none transition-colors duration-150';
 
-    // Combina todas as classes
-    $classes = implode(' ', [
+    $classes = implode(' ', array_filter([
         $baseClasses,
         $colorClasses[$color] ?? $colorClasses['primary'],
         $sizeClasses[$size] ?? $sizeClasses['medium'],
-        $fullWidth ? 'w-full justify-center' : '',
-    ]);
+        $fullWidth ? 'w-full' : '',
+    ]));
 @endphp
 
 <button type="{{ $type }}" {{ $disabled ? 'disabled' : '' }} {{ $attributes->merge(['class' => $classes]) }}>
     @if ($icon && $iconPosition === 'left')
-        <i class="w-4 h-4">{{ $icon }}</i>
+        <span class="size-4 shrink-0">{{ $icon }}</span>
     @endif
 
     {{ $slot }}
 
     @if ($icon && $iconPosition === 'right')
-        <i class="w-4 h-4">{{ $icon }}</i>
+        <span class="size-4 shrink-0">{{ $icon }}</span>
     @endif
 </button>

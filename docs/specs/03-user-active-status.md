@@ -28,9 +28,9 @@ Nenhuma (estende a autenticação e o `spatie/laravel-permission` já implementa
 - Alterações no comando `app:create-user` (usuários criados nascem ativos pelo default da coluna).
 
 ## Critérios de Aceite
-- [ ] Migration adiciona `is_active` com default `true`; usuários existentes permanecem ativos.
-- [ ] Login de usuário inativo falha com a mensagem especificada e o usuário permanece `guest`.
-- [ ] Usuário autenticado que é desativado é deslogado na próxima requisição a `/admin/*` ou `/avaliador/*`.
-- [ ] `User::evaluators()->active()` retorna somente avaliadores ativos.
-- [ ] Todos os testes existentes de autenticação continuam passando.
-- [ ] Testes, Pint e `changlog.md` atualizados.
+- [x] Migration adiciona `is_active` com default `true`; usuários existentes permanecem ativos.
+- [x] Login de usuário inativo falha com a mensagem especificada e o usuário permanece `guest`.
+- [x] Usuário autenticado que é desativado é deslogado na próxima requisição a `/admin/*` ou `/avaliador/*`.
+- [x] `User::evaluators()->active()` retorna somente avaliadores ativos.
+- [x] Todos os testes existentes de autenticação continuam passando.
+- [x] Testes, Pint e `changlog.md` atualizados.

@@ -16,14 +16,14 @@ Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
 
-Route::middleware(['auth', 'role:admin'])
+Route::middleware(['auth', 'active', 'role:admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function (): void {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     });
 
-Route::middleware(['auth', 'role:evaluator'])
+Route::middleware(['auth', 'active', 'role:evaluator'])
     ->prefix('avaliador')
     ->name('evaluator.')
     ->group(function (): void {

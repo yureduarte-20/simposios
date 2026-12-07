@@ -2,10 +2,12 @@
 
 namespace App\Livewire\Auth;
 
+use App\Http\Middleware\EnsureUserIsActive;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
+use Illuminate\Support\ViewErrorBag;
 use Illuminate\View\View;
 use Livewire\Component;
 use Livewire\Features\SupportRedirects\Redirector;
@@ -21,6 +23,18 @@ class LoginForm extends Component
     public string $password = '';
 
     public bool $remember = false;
+
+    /**
+     * Transfere erros de sessão (ex.: usuário desativado) para a error bag do componente.
+     */
+    public function mount(): void
+    {
+        $sessionErrors = session('errors');
+
+        if ($sessionErrors instanceof ViewErrorBag && $sessionErrors->has('email')) {
+            $this->addError('email', $sessionErrors->first('email'));
+        }
+    }
 
     /**
      * Valida credenciais, aplica rate limiting e autentica o usuário.
@@ -76,7 +90,18 @@ class LoginForm extends Component
 
         $user = Auth::user();
 
-        if (! $user || ! $user->hasAnyRole(['admin', 'evaluator'])) {
+        if (! $user || ! $user->is_active) {
+            Auth::logout();
+            session()->invalidate();
+            session()->regenerateToken();
+            $this->reset('password');
+
+            $this->addError('email', EnsureUserIsActive::INACTIVE_MESSAGE);
+
+            return null;
+        }
+
+        if (! $user->hasAnyRole(['admin', 'evaluator'])) {
             Auth::logout();
             session()->invalidate();
             session()->regenerateToken();
