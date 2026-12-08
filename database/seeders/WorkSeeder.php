@@ -43,7 +43,7 @@ class WorkSeeder extends Seeder
     {
         return Symposium::create([
             'name' => 'SICABAM',
-            'edition' => 'IX',
+            'edition' => 'I',
             'start_date' => Carbon::parse('2026-12-09'),
             'end_date' => Carbon::parse('2026-12-11'),
             'description' => 'O I Simpósio de Ciências Agrárias do Baixo Amazonas, promovido pela Universidade Federal do Oeste do Pará no Campus Universitário de Monte Alegre, visa integrar estudantes, pesquisadores, docentes, técnicos e produtores rurais para promover a disseminação do conhecimento científico, tecnológico e dos saberes tradicionais aplicados às Ciências Agrárias na Amazônia. O evento contará com palestras, oficinas, mesas-redondas e apresentações científicas, buscando fortalecer a inovação, a sustentabilidade e a colaboração acadêmica no contexto do desenvolvimento regional do Baixo Amazonas.',
