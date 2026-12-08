@@ -11,12 +11,57 @@ entity "users" as users {
   --
   * name : VARCHAR(255)
   * email : VARCHAR(255) <<UK>>
+  email_verified_at : TIMESTAMP
   * password : VARCHAR(255)
-  * role : ENUM('admin','evaluator')
-  * is_active : BOOLEAN = true
+  * is_active : BOOLEAN = true <<IDX>>
   remember_token : VARCHAR(100)
   created_at : TIMESTAMP
   updated_at : TIMESTAMP
+}
+
+package "Autorização (spatie/laravel-permission)" {
+  entity "roles" as roles {
+    * id : BIGINT <<PK>>
+    --
+    * name : VARCHAR(255)
+    * guard_name : VARCHAR(255)
+    created_at : TIMESTAMP
+    updated_at : TIMESTAMP
+    ..
+    UNIQUE (name, guard_name)
+  }
+
+  entity "permissions" as permissions {
+    * id : BIGINT <<PK>>
+    --
+    * name : VARCHAR(255)
+    * guard_name : VARCHAR(255)
+    created_at : TIMESTAMP
+    updated_at : TIMESTAMP
+    ..
+    UNIQUE (name, guard_name)
+  }
+
+  entity "model_has_roles" as model_has_roles {
+    * role_id : BIGINT <<PK, FK>>
+    * model_type : VARCHAR(255) <<PK>>
+    * model_id : BIGINT <<PK>>
+    ..
+    INDEX (model_id, model_type)
+  }
+
+  entity "model_has_permissions" as model_has_permissions {
+    * permission_id : BIGINT <<PK, FK>>
+    * model_type : VARCHAR(255) <<PK>>
+    * model_id : BIGINT <<PK>>
+    ..
+    INDEX (model_id, model_type)
+  }
+
+  entity "role_has_permissions" as role_has_permissions {
+    * permission_id : BIGINT <<PK, FK>>
+    * role_id : BIGINT <<PK, FK>>
+  }
 }
 
 entity "symposia" as symposia {
@@ -27,11 +72,11 @@ entity "symposia" as symposia {
   * start_date : DATE
   * end_date : DATE
   description : TEXT
-  * status : ENUM('draft','active','closed') = 'draft'
+  * status : VARCHAR(20) = 'draft' <<IDX>>
   created_at : TIMESTAMP
   updated_at : TIMESTAMP
   ..
-  CHECK end_date >= start_date
+  status: 'draft' | 'active' | 'closed'
 }
 
 entity "criteria" as criteria {
@@ -41,11 +86,24 @@ entity "criteria" as criteria {
   * name : VARCHAR(150)
   description : TEXT
   * max_score : DECIMAL(4,2)
-  * display_order : SMALLINT
+  * display_order : SMALLINT = 1
   created_at : TIMESTAMP
   updated_at : TIMESTAMP
   ..
+  INDEX (symposium_id, display_order)
   CHECK max_score BETWEEN 0.01 AND 10.00
+}
+
+entity "thematic_areas" as thematic_areas {
+  * id : BIGINT <<PK>>
+  --
+  * symposium_id : BIGINT <<FK>>
+  * name : VARCHAR(150)
+  * normalized_name : VARCHAR(150)
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+  ..
+  UNIQUE (symposium_id, normalized_name)
 }
 
 entity "works" as works {
@@ -62,18 +120,6 @@ entity "works" as works {
   UNIQUE (symposium_id, code)
 }
 
-entity "thematic_areas" as thematic_areas {
-  * id : BIGINT <<PK>>
-  --
-  * symposium_id : BIGINT <<FK>>
-  * name : VARCHAR(150)
-  * normalized_name : VARCHAR(150)
-  created_at : TIMESTAMP
-  updated_at : TIMESTAMP
-  ..
-  UNIQUE (symposium_id, normalized_name)
-}
-
 entity "presenters" as presenters {
   * id : BIGINT <<PK>>
   --
@@ -84,13 +130,15 @@ entity "presenters" as presenters {
   * is_main : BOOLEAN = false
   created_at : TIMESTAMP
   updated_at : TIMESTAMP
+  ..
+  INDEX (work_id, is_main)
 }
 
 entity "assignments" as assignments {
   * id : BIGINT <<PK>>
   --
   * work_id : BIGINT <<FK>>
-  * evaluator_id : BIGINT <<FK users.id>>
+  * evaluator_id : BIGINT <<FK users.id, IDX>>
   created_at : TIMESTAMP
   updated_at : TIMESTAMP
   ..
@@ -122,10 +170,17 @@ entity "evaluation_scores" as scores {
   CHECK score BETWEEN 0.00 AND 10.00
 }
 
+roles ||--o{ model_has_roles : atribui
+users ||--o{ model_has_roles : "possui (morph)"
+permissions ||--o{ model_has_permissions : concede
+users ||--o{ model_has_permissions : "possui (morph)"
+roles ||--o{ role_has_permissions : agrupa
+permissions ||--o{ role_has_permissions : compõe
+
 symposia ||--o{ criteria : define
 symposia ||--o{ works : reúne
 symposia ||--o{ thematic_areas : define
- thematic_areas ||--o{ works : classifica
+thematic_areas |o--o{ works : classifica
 works ||--|{ presenters : "é apresentado por"
 works ||--o{ assignments : "é distribuído em"
 users ||--o{ assignments : "recebe (evaluator)"
