@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin\Works;
 
+use App\Actions\ThematicAreas\CreateThematicArea;
 use App\Actions\Works\SaveWork;
 use App\Models\Symposium;
 use App\Models\Work;
@@ -21,7 +22,11 @@ class WorkForm extends Component
 
     public string $title = '';
 
-    public string $thematic_area = '';
+    public string $thematic_area_id = '';
+
+    public string $thematicAreaName = '';
+
+    public bool $thematicAreaModalOpen = false;
 
     public array $presenters = [];
 
@@ -32,7 +37,7 @@ class WorkForm extends Component
             $this->work = $work->load('presenters');
             $this->code = $work->code ?? '';
             $this->title = $work->title;
-            $this->thematic_area = $work->thematic_area ?? '';
+            $this->thematic_area_id = (string) ($work->thematic_area_id ?? '');
             $this->presenters = $work->presenters->map(fn ($presenter): array => [
                 'name' => $presenter->name,
                 'email' => $presenter->email ?? '',
@@ -47,6 +52,57 @@ class WorkForm extends Component
     public function addPresenter(): void
     {
         $this->presenters[] = ['name' => '', 'email' => '', 'institution' => '', 'is_main' => false];
+    }
+
+    public function openThematicAreaModal(): void
+    {
+        if ($this->symposium->fresh()->status->isReadOnly()) {
+            return;
+        }
+
+        $this->resetValidation('thematicAreaName');
+        $this->thematicAreaName = '';
+        $this->thematicAreaModalOpen = true;
+    }
+
+    public function closeThematicAreaModal(): void
+    {
+        $this->thematicAreaModalOpen = false;
+        $this->thematicAreaName = '';
+        $this->resetValidation('thematicAreaName');
+    }
+
+    public function createThematicArea(CreateThematicArea $create): void
+    {
+        if ($this->symposium->fresh()->status->isReadOnly()) {
+            $this->addError('thematicAreaName', 'Simpósios encerrados não permitem criar áreas temáticas.');
+
+            return;
+        }
+
+        $this->validate([
+            'thematicAreaName' => ['required', 'string', 'max:150'],
+        ], [
+            'thematicAreaName.required' => 'Informe o nome da área temática.',
+            'thematicAreaName.max' => 'A área temática deve ter no máximo 150 caracteres.',
+        ]);
+
+        try {
+            $area = $create->handle($this->symposium, $this->thematicAreaName);
+        } catch (ValidationException $exception) {
+            $this->addError('thematicAreaName', $exception->errors()['thematicAreaName'][0]);
+            $this->dispatch('thematic-area-modal-focus');
+
+            return;
+        }
+
+        $this->thematic_area_id = (string) $area->id;
+        $this->thematicAreaModalOpen = false;
+        $this->thematicAreaName = '';
+        $this->resetValidation('thematicAreaName');
+        $this->dispatch('thematic-area-created', id: $area->id, name: $area->name);
+        $this->dispatch('thematic-area-modal-closed');
+        $this->dispatch('component::show-toast', message: 'Área temática criada.', type: 'success');
     }
 
     public function setMainPresenter(int $index): void
@@ -87,7 +143,7 @@ class WorkForm extends Component
                 Rule::unique('works', 'code')->where('symposium_id', $this->symposium->id)->ignore($this->work?->id),
             ],
             'title' => ['required', 'string', 'max:500'],
-            'thematic_area' => ['nullable', 'string', 'max:150'],
+            'thematic_area_id' => ['nullable', 'integer', Rule::exists('thematic_areas', 'id')->where('symposium_id', $this->symposium->id)],
             'presenters' => ['required', 'array', 'min:1'],
             'presenters.*.name' => ['required', 'string', 'max:255'],
             'presenters.*.email' => ['nullable', 'email', 'max:255'],
@@ -117,6 +173,7 @@ class WorkForm extends Component
     {
         return view('livewire.admin.works.work-form', [
             'readOnly' => $this->symposium->fresh()->status->isReadOnly(),
+            'thematicAreas' => $this->symposium->thematicAreas()->get(),
         ]);
     }
 }

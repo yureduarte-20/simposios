@@ -2,8 +2,11 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Actions\ThematicAreas\CreateThematicArea;
 use App\Actions\Works\DeleteWork;
 use App\Actions\Works\SaveWork;
+use App\Livewire\Admin\Works\WorkForm;
+use App\Livewire\Admin\Works\WorkTable;
 use App\Models\Assignment;
 use App\Models\Evaluation;
 use App\Models\Symposium;
@@ -11,6 +14,7 @@ use App\Models\User;
 use App\Models\Work;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
+use Livewire\Livewire;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
@@ -30,8 +34,9 @@ class WorkManagementTest extends TestCase
     public function test_saves_presenters_and_preserves_uuid_when_editing(): void
     {
         $symposium = Symposium::factory()->create();
+        $area = app(CreateThematicArea::class)->handle($symposium, 'Ciência');
         $action = app(SaveWork::class);
-        $work = $action->handle($symposium, ['code' => 'TRB-1', 'title' => 'Trabalho', 'thematic_area' => 'Ciência'], [
+        $work = $action->handle($symposium, ['code' => 'TRB-1', 'title' => 'Trabalho', 'thematic_area_id' => $area->id], [
             ['name' => 'Pessoa A', 'is_main' => true],
             ['name' => 'Pessoa B', 'is_main' => false],
         ]);
@@ -44,6 +49,77 @@ class WorkManagementTest extends TestCase
         $this->assertSame($uuid, $updated->uuid);
         $this->assertSame('Título atualizado', $updated->title);
         $this->assertSame('Pessoa B', $updated->presenters->sole()->name);
+        $this->assertNull($updated->thematic_area_id);
+    }
+
+    public function test_thematic_area_is_scoped_to_symposium_and_duplicate_names_are_normalized(): void
+    {
+        $first = Symposium::factory()->create();
+        $second = Symposium::factory()->create();
+        $area = app(CreateThematicArea::class)->handle($first, '  Ciências   Humanas ');
+
+        $this->assertSame('Ciências Humanas', $area->name);
+        $this->assertSame('ciências humanas', $area->normalized_name);
+        $this->assertNotSame($area->id, app(CreateThematicArea::class)->handle($second, 'Ciências Humanas')->id);
+
+        try {
+            app(CreateThematicArea::class)->handle($first, 'ciências humanas');
+            $this->fail('A área duplicada após normalização deve ser rejeitada.');
+        } catch (ValidationException $exception) {
+            $this->assertSame('Esta área temática já existe neste simpósio.', $exception->errors()['thematicAreaName'][0]);
+        }
+
+        $work = Work::factory()->for($second)->create();
+        try {
+            app(SaveWork::class)->handle($second, [
+                'title' => 'Área estrangeira',
+                'thematic_area_id' => $area->id,
+            ], [['name' => 'Pessoa', 'is_main' => true]], $work);
+            $this->fail('Não deve aceitar área de outro simpósio.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('thematic_area_id', $exception->errors());
+        }
+    }
+
+    public function test_work_form_creates_area_and_selects_it_without_submitting_work(): void
+    {
+        $symposium = Symposium::factory()->create();
+
+        Livewire::test(WorkForm::class, ['symposium' => $symposium])
+            ->call('openThematicAreaModal')
+            ->assertSet('thematicAreaModalOpen', true)
+            ->set('thematicAreaName', 'Engenharia')
+            ->call('createThematicArea')
+            ->assertHasNoErrors()
+            ->assertSet('thematicAreaModalOpen', false)
+            ->assertSet('thematic_area_id', (string) $symposium->thematicAreas()->firstOrFail()->id);
+
+        $this->assertDatabaseCount('works', 0);
+        $this->assertDatabaseCount('thematic_areas', 1);
+    }
+
+    public function test_work_table_filters_displays_and_searches_thematic_area(): void
+    {
+        $symposium = Symposium::factory()->create();
+        $area = app(CreateThematicArea::class)->handle($symposium, 'Saúde Pública');
+        $work = Work::factory()->for($symposium)->create([
+            'title' => 'Pesquisa epidemiológica',
+            'thematic_area_id' => $area->id,
+        ]);
+        Work::factory()->for($symposium)->create(['title' => 'Sem classificação', 'thematic_area_id' => null]);
+
+        Livewire::test(WorkTable::class, ['symposium' => $symposium])
+            ->assertSee('Saúde Pública')
+            ->assertSee('Pesquisa epidemiológica')
+            ->set('area', (string) $area->id)
+            ->assertSee('Pesquisa epidemiológica')
+            ->assertDontSee('Sem classificação')
+            ->set('area', '')
+            ->set('search', 'Saúde Pública')
+            ->assertSee('Pesquisa epidemiológica')
+            ->assertDontSee('Sem classificação');
+
+        $this->assertSame($area->id, $work->fresh()->thematic_area_id);
     }
 
     public function test_requires_exactly_one_main_presenter_and_blocks_deleting_evaluated_work(): void

@@ -4,6 +4,7 @@ namespace Tests\Feature\Domain;
 
 use App\Models\Presenter;
 use App\Models\Symposium;
+use App\Models\ThematicArea;
 use App\Models\Work;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -18,11 +19,16 @@ class WorkModelTest extends TestCase
     {
         $symposium = Symposium::factory()->create();
 
+        $area = ThematicArea::query()->create([
+            'symposium_id' => $symposium->id,
+            'name' => 'Educação',
+            'normalized_name' => 'educação',
+        ]);
         $first = Work::create([
             'symposium_id' => $symposium->id,
             'code' => 'TRB-001',
             'title' => 'Análise de Dados Educacionais',
-            'thematic_area' => 'Educação',
+            'thematic_area_id' => $area->id,
         ]);
 
         $second = Work::create([
@@ -36,6 +42,7 @@ class WorkModelTest extends TestCase
         $this->assertNotSame($first->uuid, $second->uuid);
         $this->assertSame('id', $first->getRouteKeyName());
         $this->assertTrue($first->symposium->is($symposium));
+        $this->assertTrue($first->thematicArea->is($area));
     }
 
     public function test_uuid_is_immutable_on_update_and_protected_from_mass_assignment(): void

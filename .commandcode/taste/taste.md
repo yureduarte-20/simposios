@@ -1,0 +1,2 @@
+- Prefers changes for separate specs to be committed independently, making it easier to recover or roll back a specific spec. Confidence: 0.9
+- For PHP QR code generation, prefers `simplesoftwareio/simple-qrcode`. Confidence: 0.95

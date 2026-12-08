@@ -9,9 +9,11 @@ use App\Models\Evaluation;
 use App\Models\EvaluationScore;
 use App\Models\Work;
 use App\Support\Decimal;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 use Livewire\Component;
+use Livewire\Features\SupportRedirects\Redirector;
 
 class EvaluationForm extends Component
 {
@@ -21,8 +23,6 @@ class EvaluationForm extends Component
 
     public string $comments = '';
 
-    public ?string $successMessage = null;
-
     public function mount(Work $work): void
     {
         Gate::authorize('evaluation.view', $work);
@@ -30,7 +30,7 @@ class EvaluationForm extends Component
         $this->loadExistingEvaluation();
     }
 
-    public function save(SubmitEvaluation $submit): void
+    public function save(SubmitEvaluation $submit): RedirectResponse|Redirector
     {
         $work = Work::query()->with('symposium')->whereKey($this->work->id)->firstOrFail();
         Gate::authorize('evaluation.submit', $work);
@@ -52,7 +52,9 @@ class EvaluationForm extends Component
             ->mapWithKeys(fn (EvaluationScore $score): array => [$score->criterion_id => Decimal::format($score->score)])
             ->all();
         $this->comments = $evaluation->comments ?? '';
-        $this->successMessage = 'Avaliação registrada com sucesso! Nota: '.Decimal::format($evaluation->total_score).' / 10,00';
+
+        return redirect()->route('evaluator.works.index')
+            ->with('success', 'Avaliação registrada com sucesso! Nota: '.Decimal::format($evaluation->total_score).' / 10,00');
     }
 
     public function render(): View

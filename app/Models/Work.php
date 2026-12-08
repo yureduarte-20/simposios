@@ -23,7 +23,7 @@ class Work extends Model
         'symposium_id',
         'code',
         'title',
-        'thematic_area',
+        'thematic_area_id',
     ];
 
     protected static function booted(): void
@@ -47,6 +47,14 @@ class Work extends Model
     public function symposium(): BelongsTo
     {
         return $this->belongsTo(Symposium::class);
+    }
+
+    /**
+     * @return BelongsTo<ThematicArea, $this>
+     */
+    public function thematicArea(): BelongsTo
+    {
+        return $this->belongsTo(ThematicArea::class);
     }
 
     /**

@@ -61,9 +61,12 @@ class SymposiumLifecycleTest extends TestCase
         $this->assertSame(SymposiumStatus::Active, $symposium->fresh()->status);
 
         Livewire::actingAs($this->admin)->test(WorkForm::class, ['symposium' => $symposium])
+            ->call('openThematicAreaModal')
+            ->set('thematicAreaName', 'Engenharia')
+            ->call('createThematicArea')
+            ->assertSet('thematicAreaModalOpen', false)
             ->set('code', 'E2E-001')
             ->set('title', 'Trabalho de validação ponta a ponta')
-            ->set('thematic_area', 'Engenharia')
             ->set('presenters.0.name', 'Apresentadora E2E')
             ->set('presenters.0.email', 'apresentadora@e2e.local')
             ->set('presenters.0.institution', 'UFOPA')
@@ -108,8 +111,12 @@ class SymposiumLifecycleTest extends TestCase
             ->set('comments', 'Fluxo E2E validado.')
             ->call('save')
             ->assertHasNoErrors()
-            ->assertSee('Avaliação registrada com sucesso! Nota: 8,00 / 10,00');
+            ->assertRedirect(route('evaluator.works.index'))
+            ->assertSessionHas('success', 'Avaliação registrada com sucesso! Nota: 8,00 / 10,00');
         $this->assertSame(1, Evaluation::query()->count());
+        $this->actingAs($evaluator)->get(route('evaluator.works.index'))
+            ->assertOk()
+            ->assertSee('Trabalho de validação ponta a ponta');
 
         auth()->logout();
         $this->actingAs($this->admin)->get(route('admin.symposia.ranking', $symposium))->assertOk();

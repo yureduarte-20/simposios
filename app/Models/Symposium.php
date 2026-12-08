@@ -58,6 +58,14 @@ class Symposium extends Model
         return $this->hasMany(Work::class);
     }
 
+    /**
+     * @return HasMany<ThematicArea, $this>
+     */
+    public function thematicAreas(): HasMany
+    {
+        return $this->hasMany(ThematicArea::class)->orderBy('name');
+    }
+
     public function hasEvaluations(): bool
     {
         return Evaluation::query()

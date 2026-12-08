@@ -4,6 +4,7 @@ namespace Database\Factories;
 
 use App\Models\Presenter;
 use App\Models\Symposium;
+use App\Models\ThematicArea;
 use App\Models\Work;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -25,13 +26,20 @@ class WorkFactory extends Factory
             'symposium_id' => Symposium::factory(),
             'code' => 'TRB-'.fake()->unique()->numerify('###'),
             'title' => fake()->sentence(6),
-            'thematic_area' => fake()->optional()->words(2, true),
         ];
     }
 
     public function configure(): static
     {
-        return $this->afterCreating(function (Work $work): void {
+        return $this->afterMaking(function (Work $work): void {
+            $area = ThematicArea::query()->firstOrCreate(
+                ['symposium_id' => $work->symposium_id, 'normalized_name' => 'área de demonstração'],
+                ['name' => 'Área de demonstração'],
+            );
+            if (! array_key_exists('thematic_area_id', $work->getAttributes())) {
+                $work->thematic_area_id = $area->id;
+            }
+        })->afterCreating(function (Work $work): void {
             if (! $work->presenters()->exists()) {
                 Presenter::factory()->main()->for($work)->create();
             }

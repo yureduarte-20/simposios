@@ -8,7 +8,11 @@ Formato inspirado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 
 ## [Não lançado] - 2026-12-07
 
+### Alterado
+- **Redirecionamento após avaliação:** após salvar com sucesso, o avaliador retorna a `/avaliador/trabalhos` e recebe a nota registrada como mensagem de sucesso; submissões inválidas permanecem no formulário.
+
 ### Adicionado
+- **Catálogo de áreas temáticas por simpósio:** normalizada a coluna textual em `thematic_areas` e `works.thematic_area_id` nullable, com backfill legado, unicidade por simpósio após trim/espaços/caixa e relações Eloquent. Formulário de trabalho agora usa select Preline e link alinhado à direita para modal de criação acessível, que seleciona a nova área sem submeter o trabalho; tabela filtra/busca pelo nome. Atualizados seeder, factories, testes, visão, DER e specs 06/13.
 - **Dados de demonstração e fluxo integrado (Spec 22 — UC01–UC06):** criado `DemoSymposiumSeeder`, protegido para ambiente local e idempotente, com simpósios active/draft/closed, critérios, trabalhos, avaliadores, distribuição e avaliações; adicionado `SymposiumLifecycleTest` cobrindo cadastro, configuração, intended login, avaliação, ranking e encerramento. Atualizados README e AGENTS.md com credenciais locais e configuração de `APP_URL`.
 - **Dashboard e ranking administrativo (Spec 21 — RF08, UC06):** substituído o placeholder do dashboard por visão Livewire dos simpósios com progresso, atalhos e estado vazio; adicionada a rota `admin.symposia.ranking` com cards de resumo, progresso por avaliador e ranking detalhado expansível/imprimível, reutilizando `SymposiumResults` e `StatusActions`. Cobertura inclui médias/nulos/detalhes, autorização e encerramento.
 - **Consolidação de resultados (Spec 20 — RN06, RF08, UC06):** criados os DTOs readonly `ProgressSummary`, `WorkResult` e `EvaluatorProgress` e o serviço `SymposiumResults` para resumo, ranking e progresso; médias usam `Decimal::average()`/`BigDecimal`, trabalhos sem avaliação ficam sem nota, empates compartilham posição e relações carregadas em lote evitam N+1. Cobertura inclui percentuais, `3/4`, detalhes por critério, empates e consultas constantes.

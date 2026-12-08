@@ -47,22 +47,23 @@ class WorkTable extends Component
     {
         $term = Str::lower(trim($this->search));
         $works = $this->symposium->works()
-            ->with(['presenters', 'mainPresenter'])
+            ->with(['presenters', 'mainPresenter', 'thematicArea'])
             ->withCount('evaluators')
             ->when($term !== '', function (Builder $query) use ($term): void {
                 $like = '%'.$term.'%';
                 $query->where(function (Builder $sub) use ($like): void {
                     $sub->whereRaw('LOWER(title) LIKE ?', [$like])
                         ->orWhereRaw('LOWER(code) LIKE ?', [$like])
-                        ->orWhereHas('presenters', fn (Builder $presenters) => $presenters->whereRaw('LOWER(name) LIKE ?', [$like]));
+                        ->orWhereHas('presenters', fn (Builder $presenters) => $presenters->whereRaw('LOWER(name) LIKE ?', [$like]))
+                        ->orWhereHas('thematicArea', fn (Builder $areas) => $areas->whereRaw('LOWER(name) LIKE ?', [$like]));
                 });
             })
-            ->when($this->area !== '', fn (Builder $query) => $query->where('thematic_area', $this->area))
+            ->when($this->area !== '', fn (Builder $query) => $query->where('thematic_area_id', $this->area))
             ->orderBy('code')->orderBy('title')->paginate(10);
 
         return view('livewire.admin.works.work-table', [
             'works' => $works,
-            'areas' => $this->symposium->works()->whereNotNull('thematic_area')->distinct()->orderBy('thematic_area')->pluck('thematic_area'),
+            'areas' => $this->symposium->thematicAreas()->get(),
             'readOnly' => $this->symposium->fresh()->status->isReadOnly(),
         ]);
     }

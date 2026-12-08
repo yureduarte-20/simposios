@@ -9,6 +9,7 @@ use App\Models\Evaluation;
 use App\Models\EvaluationScore;
 use App\Models\Presenter;
 use App\Models\Symposium;
+use App\Models\ThematicArea;
 use App\Models\User;
 use App\Models\Work;
 use Illuminate\Database\Seeder;
@@ -36,8 +37,9 @@ class DemoSymposiumSeeder extends Seeder
             ['Metodologia', '3.00'],
             ['Apresentação Visual', '2.00'],
         ]);
+        $activeArea = $this->thematicArea($active);
         for ($workNumber = 1; $workNumber <= 12; $workNumber++) {
-            $work = $this->work($active, sprintf('DEMO-%02d', $workNumber), 'Trabalho demonstrativo '.$workNumber);
+            $work = $this->work($active, $activeArea, sprintf('DEMO-%02d', $workNumber), 'Trabalho demonstrativo '.$workNumber);
             Presenter::query()->updateOrCreate(
                 ['work_id' => $work->id, 'name' => 'Apresentador '.$workNumber],
                 ['email' => sprintf('apresentador.%02d@simposio.local', $workNumber), 'institution' => 'Universidade Federal', 'is_main' => true],
@@ -67,8 +69,9 @@ class DemoSymposiumSeeder extends Seeder
             ['Metodologia', '3.00'],
             ['Apresentação Visual', '2.00'],
         ]);
+        $closedArea = $this->thematicArea($closed);
         foreach (range(1, 3) as $workNumber) {
-            $work = $this->work($closed, sprintf('ENC-%02d', $workNumber), 'Trabalho encerrado '.$workNumber);
+            $work = $this->work($closed, $closedArea, sprintf('ENC-%02d', $workNumber), 'Trabalho encerrado '.$workNumber);
             Presenter::query()->updateOrCreate(
                 ['work_id' => $work->id, 'name' => 'Apresentador Encerrado '.$workNumber],
                 ['email' => null, 'institution' => 'Universidade Federal', 'is_main' => true],
@@ -135,11 +138,19 @@ class DemoSymposiumSeeder extends Seeder
         return $criteria;
     }
 
-    private function work(Symposium $symposium, string $code, string $title): Work
+    private function thematicArea(Symposium $symposium): ThematicArea
+    {
+        return ThematicArea::query()->updateOrCreate(
+            ['symposium_id' => $symposium->id, 'normalized_name' => 'pesquisa aplicada'],
+            ['name' => 'Pesquisa aplicada'],
+        );
+    }
+
+    private function work(Symposium $symposium, ThematicArea $area, string $code, string $title): Work
     {
         return Work::query()->updateOrCreate(
             ['symposium_id' => $symposium->id, 'code' => $code],
-            ['title' => $title, 'thematic_area' => 'Pesquisa aplicada'],
+            ['title' => $title, 'thematic_area_id' => $area->id],
         );
     }
 

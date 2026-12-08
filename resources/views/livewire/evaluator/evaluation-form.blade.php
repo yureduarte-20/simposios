@@ -13,10 +13,6 @@
             <x-alert type="warning" title="Avaliação somente leitura" :dismissible="false">Este simpósio está encerrado. As notas registradas podem ser consultadas, mas não alteradas.</x-alert>
         @endif
 
-        @if ($successMessage)
-            <div class="rounded-lg border border-success/30 bg-success-soft p-4 text-sm font-medium text-ink" role="status">{{ $successMessage }}</div>
-        @endif
-
         <form
             wire:submit="save"
             class="space-y-6"

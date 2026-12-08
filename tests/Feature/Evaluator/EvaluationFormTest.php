@@ -54,9 +54,14 @@ class EvaluationFormTest extends TestCase
             ->set('comments', 'Boa apresentação')
             ->call('save')
             ->assertHasNoErrors()
-            ->assertSee('Avaliação registrada com sucesso! Nota: 8,50 / 10,00');
+            ->assertRedirect(route('evaluator.works.index'));
 
-        $component->set('scores.'.$criteria[0]->id, '2,00')->call('save')->assertHasNoErrors();
+        $this->assertSame('Avaliação registrada com sucesso! Nota: 8,50 / 10,00', session('success'));
+        Livewire::actingAs($evaluator)->test(EvaluationForm::class, ['work' => $work])
+            ->set('scores.'.$criteria[0]->id, '2,00')
+            ->call('save')
+            ->assertHasNoErrors()
+            ->assertRedirect(route('evaluator.works.index'));
 
         $this->assertDatabaseCount('evaluations', 1);
         $this->assertDatabaseCount('evaluation_scores', 2);

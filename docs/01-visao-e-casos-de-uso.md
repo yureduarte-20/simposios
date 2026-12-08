@@ -71,7 +71,7 @@ Para garantir a entrega em 48 horas, as seguintes funcionalidades estão explici
 
 ### RF03 — Gestão de Trabalhos e Apresentadores
 *   O Administrador deve poder criar, listar, editar e remover trabalhos vinculados a um simpósio.
-*   Campos do Trabalho: `symposium_id`, `uuid` (gerado automaticamente), `code` (código identificador opcional, ex: `TRB-014`), `title` (título do trabalho), `presenter_name` (nome do apresentador principal ou lista de apresentadores), `presenter_email` (opcional), `presenter_institution` (opcional) e `thematic_area` (área temática, opcional).
+*   Campos do Trabalho: `symposium_id`, `uuid` (gerado automaticamente), `code` (código identificador opcional, ex: `TRB-014`), `title` (título do trabalho), `presenter_name` (nome do apresentador principal ou lista de apresentadores), `presenter_email` (opcional), `presenter_institution` (opcional) e `thematic_area_id` (opcional, relacionado ao catálogo de áreas temáticas do simpósio). O administrador seleciona uma área existente ou cria uma nova sem sair do formulário do trabalho.
 
 ### RF04 — Gestão de Avaliadores
 *   O Administrador deve poder cadastrar, listar, editar e desativar usuários com perfil `evaluator`.

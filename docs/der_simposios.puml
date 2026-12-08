@@ -55,11 +55,23 @@ entity "works" as works {
   * uuid : UUID <<UK>>
   code : VARCHAR(30)
   * title : VARCHAR(500)
-  thematic_area : VARCHAR(150)
+  thematic_area_id : BIGINT <<FK, nullable>>
   created_at : TIMESTAMP
   updated_at : TIMESTAMP
   ..
   UNIQUE (symposium_id, code)
+}
+
+entity "thematic_areas" as thematic_areas {
+  * id : BIGINT <<PK>>
+  --
+  * symposium_id : BIGINT <<FK>>
+  * name : VARCHAR(150)
+  * normalized_name : VARCHAR(150)
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+  ..
+  UNIQUE (symposium_id, normalized_name)
 }
 
 entity "presenters" as presenters {
@@ -112,6 +124,8 @@ entity "evaluation_scores" as scores {
 
 symposia ||--o{ criteria : define
 symposia ||--o{ works : reúne
+symposia ||--o{ thematic_areas : define
+ thematic_areas ||--o{ works : classifica
 works ||--|{ presenters : "é apresentado por"
 works ||--o{ assignments : "é distribuído em"
 users ||--o{ assignments : "recebe (evaluator)"
