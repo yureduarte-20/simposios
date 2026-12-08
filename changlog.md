@@ -9,6 +9,9 @@ Formato inspirado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 ## [Não lançado] - 2026-12-08
 
 ### Alterado
+- **Fontes Locais (`public/fonts/`):**
+  - Baixados os 7 arquivos `.woff2` das famílias `Newsreader` (500, 600) e `Plus Jakarta Sans` (400, 500, 600, 700) para `public/fonts/` e atualizadas as URLs em `public/fonts/font.css` para caminhos locais (`./*.woff2`).
+  - Atualizado `resources/views/layouts/guest.blade.php` para carregar `asset('fonts/font.css')` localmente em vez de depender do Google Fonts externo.
 - **Documentação (`README.md`):**
   - Reorganizado `README.md` com visão geral, resumo de funcionalidades por perfil, stack/arquitetura, seção dedicada ao DER (`docs/der_simposios.png` e `docs/der_simposios.puml`), instruções de ambiente local, comando `app:create-user`, configuração de `APP_URL` para QR Codes e links para a documentação do projeto.
 - **Modelo de Dados / DER (`docs/der_simposios.puml` e `docs/der_simposios.png`):**
