@@ -9,6 +9,8 @@ Formato inspirado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 ## [Não lançado] - 2026-12-08
 
 ### Alterado
+- **Documentação (`README.md`):**
+  - Reorganizado `README.md` com visão geral, resumo de funcionalidades por perfil, stack/arquitetura, seção dedicada ao DER (`docs/der_simposios.png` e `docs/der_simposios.puml`), instruções de ambiente local, comando `app:create-user`, configuração de `APP_URL` para QR Codes e links para a documentação do projeto.
 - **Modelo de Dados / DER (`docs/der_simposios.puml` e `docs/der_simposios.png`):**
   - Sincronizado `docs/der_simposios.puml` com todas as migrations atuais: removida a coluna legada `users.role`, adicionadas `users.email_verified_at` e as tabelas do `spatie/laravel-permission` (`roles`, `permissions`, `model_has_roles`, `model_has_permissions`, `role_has_permissions`), ajustado `symposia.status` (`VARCHAR(20)`), documentados índices (`is_active`, `(symposium_id, display_order)`, `(work_id, is_main)`, `evaluator_id`) e corrigida a cardinalidade opcional `thematic_areas |o--o{ works`.
   - Regerada a imagem `docs/der_simposios.png` via PlantUML.
