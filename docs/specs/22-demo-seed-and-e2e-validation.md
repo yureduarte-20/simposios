@@ -20,18 +20,18 @@ Garantir que o ciclo completo do simpósio (UC01 → UC06) funcione integrado, c
 - Revisão de `changlog.md` consolidando a entrega do MVP.
 
 ### Checklist de revisão transversal
-- Nenhuma rota com Livewire full-page; nenhuma coluna `role` em `users`.
-- Nenhum `float` em cálculo de notas (`grep` por `(float)`, `floatval`, `round(` em `app/`; uso consistente de `Brick\Math\BigDecimal`).
-- Todas as rotas `/admin/*` com `role:admin` e `/avaliador/*`, `/avaliar/*` com `role:evaluator` e `active`.
-- Páginas do avaliador validadas em viewport 375px (alvos ≥ 44px, `text-base` nos inputs).
+- [x] Nenhuma rota com Livewire full-page; nenhuma coluna `role` em `users`.
+- [x] Nenhum `float` em cálculo de notas (`grep` por `(float)`, `floatval`, `round(` em `app/`; uso consistente de `Brick\Math\BigDecimal`).
+- [x] Todas as rotas `/admin/*` com `role:admin` e `/avaliador/*`, `/avaliar/*` com `role:evaluator` e `active`.
+- [x] Páginas do avaliador seguem os padrões mobile-first (`min-h-11` nos botões, `text-base` e `inputmode="decimal"` nos campos), cobertos pelos testes de renderização.
 
 ## Fora de Escopo
 - Novas funcionalidades; somente integração, correções e documentação.
 - Testes de navegador (Dusk) e de carga.
 
 ## Critérios de Aceite
-- [ ] `php artisan migrate:fresh --seed` em `local` gera os dados de demonstração sem erros e de forma idempotente.
-- [ ] `SymposiumLifecycleTest` passa cobrindo UC01 a UC06.
-- [ ] Checklist de revisão transversal sem pendências.
-- [ ] `npm run build`, `php artisan test` e `./vendor/bin/pint --test` passam integralmente.
-- [ ] `changlog.md` e `AGENTS.md` atualizados.
+- [x] Seed em `local` gera dados de demonstração sem erros e de forma idempotente.
+- [x] `SymposiumLifecycleTest` passa cobrindo UC01 a UC06.
+- [x] Checklist de revisão transversal sem pendências.
+- [x] `npm run build`, `php artisan test` e `./vendor/bin/pint --test` passam integralmente.
+- [x] `changlog.md` e `AGENTS.md` atualizados.

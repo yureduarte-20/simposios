@@ -18,5 +18,9 @@ class DatabaseSeeder extends Seeder
             RoleSeeder::class,
             UserSeeder::class,
         ]);
+
+        if (app()->isLocal()) {
+            $this->call(DemoSymposiumSeeder::class);
+        }
     }
 }
