@@ -31,9 +31,9 @@ Exibir ao administrador o acompanhamento das avaliações e o ranking consolidad
 - Atualização em tempo real via websockets (recarregar/`wire:poll` opcional de 30s apenas na página de ranking).
 
 ## Critérios de Aceite
-- [ ] Dashboard lista simpósios com percentual de conclusão correto.
-- [ ] Ranking ordena por nota final desc, mostra `recebidas/esperadas` e *"Aguardando avaliação"* sem `0,00`.
-- [ ] Expandir um trabalho mostra as notas de cada avaliador por critério e os comentários.
-- [ ] Cartões de progresso batem com `SymposiumResults::summary()`.
-- [ ] Avaliador recebe `403` nas duas rotas.
-- [ ] `npm run build`, testes, Pint e `changlog.md` atualizados.
+- [x] Dashboard lista simpósios com percentual de conclusão correto.
+- [x] Ranking ordena por nota final desc, mostra `recebidas/esperadas` e *"Aguardando avaliação"* sem `0,00`.
+- [x] Expandir um trabalho mostra as notas de cada avaliador por critério e os comentários.
+- [x] Cartões de progresso batem com `SymposiumResults::summary()`.
+- [x] Avaliador recebe `403` nas duas rotas.
+- [x] `npm run build`, testes, Pint e `changlog.md` atualizados.

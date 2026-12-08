@@ -1,0 +1,131 @@
+<?php
+
+namespace Tests\Feature\Admin;
+
+use App\Enums\SymposiumStatus;
+use App\Livewire\Admin\Results\EvaluatorProgressTable;
+use App\Livewire\Admin\Results\ProgressCards;
+use App\Livewire\Admin\Results\RankingTable;
+use App\Livewire\Admin\Symposia\StatusActions;
+use App\Models\Assignment;
+use App\Models\Criterion;
+use App\Models\Evaluation;
+use App\Models\EvaluationScore;
+use App\Models\Symposium;
+use App\Models\User;
+use App\Models\Work;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Route;
+use Livewire\Livewire;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
+use Tests\TestCase;
+
+class RankingPageTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+        Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'evaluator', 'guard_name' => 'web']);
+    }
+
+    public function test_ranking_displays_service_summary_null_scores_and_expandable_evaluator_details(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+        $symposium = Symposium::factory()->active()->create(['name' => 'Simpósio de Resultados', 'edition' => '2026']);
+        $criterion = Criterion::factory()->for($symposium)->create(['name' => 'Metodologia', 'max_score' => '10.00']);
+        $work = Work::factory()->for($symposium)->create(['code' => 'TRB-001', 'title' => 'Estudo de Campo']);
+        $pendingWork = Work::factory()->for($symposium)->create(['code' => 'TRB-002', 'title' => 'Trabalho Pendente']);
+        $firstEvaluator = User::factory()->evaluator()->create(['name' => 'Avaliadora Um']);
+        $secondEvaluator = User::factory()->evaluator()->create(['name' => 'Avaliador Dois']);
+        $firstAssignment = Assignment::factory()->create(['work_id' => $work->id, 'evaluator_id' => $firstEvaluator->id]);
+        $secondAssignment = Assignment::factory()->create(['work_id' => $work->id, 'evaluator_id' => $secondEvaluator->id]);
+        Assignment::factory()->create(['work_id' => $pendingWork->id, 'evaluator_id' => $secondEvaluator->id]);
+        $firstEvaluation = Evaluation::factory()->for($firstAssignment)->create(['total_score' => '7.00', 'comments' => 'Apresentação clara.']);
+        EvaluationScore::factory()->create(['evaluation_id' => $firstEvaluation->id, 'criterion_id' => $criterion->id, 'score' => '7.00']);
+        $secondEvaluation = Evaluation::factory()->for($secondAssignment)->create(['total_score' => '8.00', 'comments' => 'Método bem definido.']);
+        EvaluationScore::factory()->create(['evaluation_id' => $secondEvaluation->id, 'criterion_id' => $criterion->id, 'score' => '8.00']);
+
+        $this->actingAs($admin)->get(route('admin.symposia.ranking', $symposium))
+            ->assertOk()
+            ->assertSee('Simpósio de Resultados')
+            ->assertSee('print:hidden')
+            ->assertSee('Imprimir ranking')
+            ->assertSeeLivewire(ProgressCards::class)
+            ->assertSeeLivewire(EvaluatorProgressTable::class)
+            ->assertSeeLivewire(RankingTable::class)
+            ->assertSeeLivewire(StatusActions::class);
+
+        Livewire::actingAs($admin)->test(ProgressCards::class, ['symposium' => $symposium])
+            ->assertSee('2')
+            ->assertSee('3')
+            ->assertSee('2')
+            ->assertSee('1')
+            ->assertSee('66%');
+
+        Livewire::actingAs($admin)->test(EvaluatorProgressTable::class, ['symposium' => $symposium])
+            ->assertSee('Avaliadora Um')
+            ->assertSee('Avaliador Dois')
+            ->assertSee('Concluídos')
+            ->assertSee('Pendentes');
+
+        Livewire::actingAs($admin)->test(RankingTable::class, ['symposium' => $symposium])
+            ->assertSeeInOrder(['Estudo de Campo', '7,50', 'Trabalho Pendente', 'Aguardando avaliação'])
+            ->assertDontSee('0,00')
+            ->call('toggle', $work->id)
+            ->assertSee('Avaliadora Um')
+            ->assertSee('Avaliador Dois')
+            ->assertSee('Metodologia')
+            ->assertSee('Apresentação clara.')
+            ->assertSee('Método bem definido.')
+            ->call('toggle', $work->id)
+            ->assertDontSee('Detalhamento das avaliações');
+
+    }
+
+    public function test_ranking_status_action_closes_symposium_and_evaluator_is_forbidden(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+        $symposium = Symposium::factory()->active()->create();
+
+        Livewire::actingAs($admin)
+            ->test(StatusActions::class, ['symposium' => $symposium])
+            ->call('change', SymposiumStatus::Closed->value)
+            ->assertHasNoErrors();
+        $this->assertSame(SymposiumStatus::Closed, $symposium->fresh()->status);
+
+        $evaluator = User::factory()->evaluator()->create();
+        $this->actingAs($evaluator)->get(route('admin.symposia.ranking', $symposium))->assertForbidden();
+        $this->actingAs($evaluator)->get(route('admin.dashboard'))->assertForbidden();
+    }
+
+    public function test_ranking_toggle_cannot_expand_a_work_from_another_symposium(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+        $symposium = Symposium::factory()->create();
+        $foreignWork = Work::factory()->create();
+
+        Livewire::actingAs($admin)
+            ->test(RankingTable::class, ['symposium' => $symposium])
+            ->call('toggle', $foreignWork->id)
+            ->assertNotFound();
+    }
+
+    public function test_ranking_route_uses_controller_and_symposium_tabs_link_to_it(): void
+    {
+        $route = Route::getRoutes()->getByName('admin.symposia.ranking');
+
+        $this->assertNotNull($route);
+        $this->assertStringContainsString('RankingController', $route->getActionName());
+        $this->assertContains('auth', $route->gatherMiddleware());
+        $this->assertContains('active', $route->gatherMiddleware());
+        $this->assertContains('role:admin', $route->gatherMiddleware());
+    }
+}

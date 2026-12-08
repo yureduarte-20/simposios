@@ -28,7 +28,7 @@ Specs atômicas do MVP do **Sistema de Avaliação de Trabalhos Acadêmicos em S
 | 18 | [qr-code-individual](18-qr-code-individual.md) | QR Code SVG local por trabalho (visualizar e baixar). | 13, 17 | [x] Concluída |
 | 19 | [qr-code-batch-print](19-qr-code-batch-print.md) | Página de impressão em lote com `break-inside-avoid`. | 18 | [x] Concluída |
 | 20 | [results-consolidation-service](20-results-consolidation-service.md) | Serviço de progresso e média final (RN06) sem `0,00` artificial. | 08 | [x] Concluída |
-| 21 | [admin-progress-and-ranking](21-admin-progress-and-ranking.md) | Dashboard com progresso e ranking expansível por avaliador. | 12, 20 | [ ] Pendente |
+| 21 | [admin-progress-and-ranking](21-admin-progress-and-ranking.md) | Dashboard com progresso e ranking expansível por avaliador. | 12, 20 | [x] Concluída |
 | 22 | [demo-seed-and-e2e-validation](22-demo-seed-and-e2e-validation.md) | Dados de demonstração e teste ponta a ponta UC01→UC06. | 01–21 | [ ] Pendente |
 
 ## Grafo de dependências
