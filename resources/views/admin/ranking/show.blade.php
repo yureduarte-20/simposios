@@ -6,7 +6,10 @@
                     <h1 class="font-display text-2xl font-semibold text-ink">Resultados e ranking</h1>
                     <p class="mt-1 text-sm text-ink-muted">{{ $symposium->name }} · {{ $symposium->edition }}</p>
                 </div>
-                <button type="button" onclick="window.print()" class="inline-flex min-h-11 items-center rounded-lg border border-line bg-surface px-4 py-2.5 text-sm font-medium text-ink">Imprimir ranking</button>
+                <div class="flex flex-wrap gap-2">
+                    <a href="{{ route('admin.symposia.score-report', $symposium) }}" class="inline-flex min-h-11 items-center rounded-lg border border-line bg-surface px-4 py-2.5 text-sm font-medium text-ink">Relatório de notas</a>
+                    <button type="button" onclick="window.print()" class="inline-flex min-h-11 items-center rounded-lg border border-line bg-surface px-4 py-2.5 text-sm font-medium text-ink">Imprimir ranking</button>
+                </div>
             </div>
 
             <x-symposium-tabs :symposium="$symposium" active="ranking" />
