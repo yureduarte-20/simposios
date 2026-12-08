@@ -11,7 +11,7 @@ class SaveWork
 {
     /**
      * @param  array<int, array{name: string, email?: ?string, institution?: ?string, is_main: bool}>  $presenters
-     * @param  array{code?: ?string, title: string, thematic_area_id?: ?int|string}  $attributes
+     * @param  array{code?: ?string, title: string, thematic_area_id?: ?int|string, location?: ?string, schedule?: ?string}  $attributes
      */
     public function handle(Symposium $symposium, array $attributes, array $presenters, ?Work $work = null): Work
     {
@@ -30,7 +30,7 @@ class SaveWork
                 throw ValidationException::withMessages(['form' => 'Simpósios encerrados não permitem alterações nos trabalhos.']);
             }
 
-            $thematicAreaId = $attributes['thematic_area_id'] ?? null;
+            $thematicAreaId = ($attributes['thematic_area_id'] ?? null) ?: null;
             if ($thematicAreaId !== null && ! $lockedSymposium->thematicAreas()->whereKey($thematicAreaId)->exists()) {
                 throw ValidationException::withMessages(['thematic_area_id' => 'Selecione uma área temática deste simpósio.']);
             }
@@ -40,6 +40,8 @@ class SaveWork
                 'code' => trim((string) ($attributes['code'] ?? '')) ?: null,
                 'title' => trim($attributes['title']),
                 'thematic_area_id' => $thematicAreaId ?: null,
+                'location' => trim((string) ($attributes['location'] ?? '')) ?: null,
+                'schedule' => trim((string) ($attributes['schedule'] ?? '')) ?: null,
             ]);
             $lockedSymposium->works()->save($work);
 

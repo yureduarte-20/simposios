@@ -18,6 +18,8 @@ return new class extends Migration
             $table->string('code', 30)->nullable();
             $table->string('title', 500);
             $table->string('thematic_area', 150)->nullable();
+            $table->string('location')->nullable();
+            $table->string('schedule', 100)->nullable();
             $table->timestamps();
 
             $table->unique(['symposium_id', 'code']);

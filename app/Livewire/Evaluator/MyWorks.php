@@ -23,7 +23,8 @@ class MyWorks extends Component
                 $like = '%'.$term.'%';
                 $query->whereHas('work', fn (Builder $work) => $work
                     ->whereRaw('LOWER(title) LIKE ?', [$like])
-                    ->orWhereRaw('LOWER(code) LIKE ?', [$like]));
+                    ->orWhereRaw('LOWER(code) LIKE ?', [$like])
+                    ->orWhereRaw('LOWER(location) LIKE ?', [$like]));
             })
             ->with([
                 'work.symposium',

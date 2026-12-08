@@ -17,10 +17,10 @@ class DatabaseSeeder extends Seeder
         $this->call([
             RoleSeeder::class,
             UserSeeder::class,
+            WorkSeeder::class
         ]);
 
-        if (app()->isLocal()) {
-            $this->call(DemoSymposiumSeeder::class);
-        }
+        
+        
     }
 }

@@ -161,6 +161,38 @@ class WorkManagementTest extends TestCase
         $this->get(route('admin.symposia.assignments.index', $symposium))->assertOk()->assertSee('Por avaliador');
     }
 
+    public function test_work_form_creates_and_edits_optional_location_and_schedule(): void
+    {
+        $symposium = Symposium::factory()->create();
+
+        Livewire::test(WorkForm::class, ['symposium' => $symposium])
+            ->set('title', 'Trabalho com local e horário')
+            ->set('code', 'TRB-20')
+            ->set('location', 'Auditório Central')
+            ->set('schedule', '14:00 - 15:30')
+            ->set('presenters.0.name', 'Maria Silva')
+            ->call('save')
+            ->assertHasNoErrors()
+            ->assertRedirect(route('admin.symposia.works.index', $symposium));
+
+        $work = $symposium->works()->where('code', 'TRB-20')->firstOrFail();
+        $this->assertSame('Auditório Central', $work->location);
+        $this->assertSame('14:00 - 15:30', $work->schedule);
+
+        Livewire::test(WorkForm::class, ['symposium' => $symposium, 'work' => $work])
+            ->assertSet('location', 'Auditório Central')
+            ->assertSet('schedule', '14:00 - 15:30')
+            ->set('location', 'Sala B-12')
+            ->set('schedule', '')
+            ->call('save')
+            ->assertHasNoErrors()
+            ->assertRedirect(route('admin.symposia.works.index', $symposium));
+
+        $work->refresh();
+        $this->assertSame('Sala B-12', $work->location);
+        $this->assertNull($work->schedule);
+    }
+
     public function test_scoped_work_edit_route_returns_not_found_for_another_symposium(): void
     {
         $admin = User::factory()->create();

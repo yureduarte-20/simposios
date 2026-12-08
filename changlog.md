@@ -8,6 +8,16 @@ Formato inspirado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 
 ## [Não lançado] - 2026-12-08
 
+### Adicionado
+- **Critérios de avaliação no `WorkSeeder` (`database/seeders/WorkSeeder.php`):**
+  - Adicionada a criação dos 6 critérios de avaliação do SICABAM via `App\Models\Criterion` somando exatamente `10,00` pontos (`2.00`, `1.00`, `1.00`, `2.00`, `2.00`, `2.00`) com `display_order` sequencial.
+- **Local e horário opcionais em Trabalhos (`works`):**
+  - Adicionadas as colunas opcionais `location` (`VARCHAR(150)`) e `schedule` (`VARCHAR(100)`) diretamente na migration `database/migrations/2026_12_07_203500_create_works_table.php`.
+  - Atualizados `App\Models\Work`, `App\Actions\Works\SaveWork` (incluindo normalização de `thematic_area_id` vazio para `null`) e `Database\Factories\WorkFactory` para persistir e normalizar `location` e `schedule`.
+  - Adicionados os campos opcionais **Local** e **Horário** no formulário administrativo de criação e edição de trabalhos (`App\Livewire\Admin\Works\WorkForm` e `resources/views/livewire/admin/works/work-form.blade.php`), além da exibição resumida em `resources/views/livewire/admin/works/work-table.blade.php`.
+  - Exibidos local e horário na listagem de trabalhos do avaliador (`App\Livewire\Evaluator\MyWorks` e `resources/views/livewire/evaluator/my-works.blade.php`), incluindo suporte à busca por local.
+  - Adicionados testes de feature em `tests/Feature/Admin/WorkManagementTest.php` e `tests/Feature/Evaluator/MyWorksTest.php`.
+
 ### Alterado
 - **Fontes Locais (`public/fonts/`):**
   - Baixados os 7 arquivos `.woff2` das famílias `Newsreader` (500, 600) e `Plus Jakarta Sans` (400, 500, 600, 700) para `public/fonts/` e atualizadas as URLs em `public/fonts/font.css` para caminhos locais (`./*.woff2`).

@@ -24,6 +24,9 @@ class Work extends Model
         'code',
         'title',
         'thematic_area_id',
+        'location',
+        'schedule',
+        'uuid'
     ];
 
     protected static function booted(): void

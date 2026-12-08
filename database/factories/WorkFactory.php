@@ -26,6 +26,8 @@ class WorkFactory extends Factory
             'symposium_id' => Symposium::factory(),
             'code' => 'TRB-'.fake()->unique()->numerify('###'),
             'title' => fake()->sentence(6),
+            'location' => null,
+            'schedule' => null,
         ];
     }
 

@@ -75,6 +75,34 @@ class MyWorksTest extends TestCase
             ->assertDontSee('Pesquisa celular');
     }
 
+    public function test_displays_optional_location_and_schedule_and_allows_searching_by_location(): void
+    {
+        $evaluator = User::factory()->evaluator()->create();
+        $symposium = Symposium::factory()->active()->create(['name' => 'Simpósio Presencial', 'edition' => '2026']);
+        $withDetails = Work::factory()->for($symposium)->create([
+            'code' => 'LOC-01',
+            'title' => 'Trabalho com local',
+            'location' => 'Auditório Central',
+            'schedule' => '14:00 - 15:30',
+        ]);
+        $withoutDetails = Work::factory()->for($symposium)->create([
+            'code' => 'LOC-02',
+            'title' => 'Trabalho sem local',
+            'location' => null,
+            'schedule' => null,
+        ]);
+        Assignment::create(['work_id' => $withDetails->id, 'evaluator_id' => $evaluator->id]);
+        Assignment::create(['work_id' => $withoutDetails->id, 'evaluator_id' => $evaluator->id]);
+
+        Livewire::actingAs($evaluator)->test(MyWorks::class)
+            ->assertSee('Local: Auditório Central')
+            ->assertSee('Horário: 14:00 - 15:30')
+            ->assertSee('Trabalho sem local')
+            ->set('search', 'Auditório')
+            ->assertSee('Trabalho com local')
+            ->assertDontSee('Trabalho sem local');
+    }
+
     public function test_shows_empty_state_when_evaluator_has_no_active_assignments(): void
     {
         $evaluator = User::factory()->evaluator()->create();
