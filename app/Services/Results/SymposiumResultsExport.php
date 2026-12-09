@@ -112,7 +112,7 @@ class SymposiumResultsExport
         $headers = array_merge(
             ['Código', 'Nome do Trabalho', 'Nome do Avaliador'],
             array_values($criterionColumns),
-            ['Nota Final'],
+            ['Nota Final', 'Observações'],
         );
 
         $rows = collect();
@@ -134,6 +134,7 @@ class SymposiumResultsExport
                 }
 
                 $row['Nota Final'] = Decimal::format($evaluation['total']);
+                $row['Observações'] = trim((string) ($evaluation['comments'] ?? ''));
 
                 $rows->push($row);
             }
@@ -157,6 +158,7 @@ class SymposiumResultsExport
             'Nome do Trabalho',
             'Nome do Avaliador',
             'Nota Final',
+            'Observações',
         ]);
 
         $columns = [];

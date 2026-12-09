@@ -39,6 +39,7 @@ Route::middleware(['auth', 'active', 'role:admin'])
         Route::get('/simposios/{symposium}/criterios', [CriterionController::class, 'index'])->name('symposia.criteria.index');
         Route::get('/simposios/{symposium}/trabalhos', [WorkController::class, 'index'])->name('symposia.works.index');
         Route::get('/simposios/{symposium}/trabalhos/novo', [WorkController::class, 'create'])->name('symposia.works.create');
+        Route::get('/simposios/{symposium}/trabalhos/{work}', [WorkController::class, 'show'])->scopeBindings()->name('symposia.works.show');
         Route::get('/simposios/{symposium}/trabalhos/{work}/editar', [WorkController::class, 'edit'])->scopeBindings()->name('symposia.works.edit');
         Route::get('/simposios/{symposium}/trabalhos/{work}/qrcode', [WorkQrCodeController::class, 'show'])->scopeBindings()->name('symposia.works.qrcode');
         Route::get('/simposios/{symposium}/trabalhos/{work}/qrcode.svg', [WorkQrCodeController::class, 'download'])->scopeBindings()->name('symposia.works.qrcode.download');

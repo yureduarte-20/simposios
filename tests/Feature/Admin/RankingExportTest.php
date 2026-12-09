@@ -88,12 +88,18 @@ class RankingExportTest extends TestCase
         $assignmentTwo = Assignment::factory()->create(['work_id' => $evaluatedWork->id, 'evaluator_id' => $evaluatorTwo->id]);
         Assignment::factory()->create(['work_id' => $pendingWork->id, 'evaluator_id' => $evaluatorOne->id]);
 
-        $evaluationOne = Evaluation::factory()->for($assignmentOne)->create(['total_score' => '7.00']);
+        $evaluationOne = Evaluation::factory()->for($assignmentOne)->create([
+            'total_score' => '7.00',
+            'comments' => 'Metodologia consistente.',
+        ]);
         EvaluationScore::factory()->create(['evaluation_id' => $evaluationOne->id, 'criterion_id' => $criterionOne->id, 'score' => '3.50']);
         EvaluationScore::factory()->create(['evaluation_id' => $evaluationOne->id, 'criterion_id' => $criterionTwo->id, 'score' => '2.00']);
         EvaluationScore::factory()->create(['evaluation_id' => $evaluationOne->id, 'criterion_id' => $criterionThree->id, 'score' => '1.50']);
 
-        $evaluationTwo = Evaluation::factory()->for($assignmentTwo)->create(['total_score' => '8.00']);
+        $evaluationTwo = Evaluation::factory()->for($assignmentTwo)->create([
+            'total_score' => '8.00',
+            'comments' => null,
+        ]);
         EvaluationScore::factory()->create(['evaluation_id' => $evaluationTwo->id, 'criterion_id' => $criterionOne->id, 'score' => '4.50']);
         EvaluationScore::factory()->create(['evaluation_id' => $evaluationTwo->id, 'criterion_id' => $criterionTwo->id, 'score' => '2.50']);
         // Critério 3 propositalmente sem registro para testar caso de borda
@@ -146,6 +152,7 @@ class RankingExportTest extends TestCase
             'Apresentação' => '2,00',
             'Nota Final (2)' => '1,50',
             'Nota Final' => '7,00',
+            'Observações' => 'Metodologia consistente.',
         ], $evaluationRows[0]);
         $this->assertSame([
             'Código' => 'TRB-001',
@@ -155,6 +162,7 @@ class RankingExportTest extends TestCase
             'Apresentação' => '2,50',
             'Nota Final (2)' => '',
             'Nota Final' => '8,00',
+            'Observações' => '',
         ], $evaluationRows[1]);
     }
 
@@ -186,7 +194,7 @@ class RankingExportTest extends TestCase
             $emptyRawSheets['Trabalhos'][0],
         );
         $this->assertSame(
-            ['Código', 'Nome do Trabalho', 'Nome do Avaliador', 'Nota Final'],
+            ['Código', 'Nome do Trabalho', 'Nome do Avaliador', 'Nota Final', 'Observações'],
             $emptyRawSheets['Avaliações'][0],
         );
 
@@ -215,7 +223,7 @@ class RankingExportTest extends TestCase
         $this->assertSame('', $noEvalSheets['Trabalhos'][0]['Nota Final']);
         $this->assertSame([], $noEvalSheets['Avaliações']);
         $this->assertSame(
-            ['Código', 'Nome do Trabalho', 'Nome do Avaliador', 'Clareza', 'Nota Final'],
+            ['Código', 'Nome do Trabalho', 'Nome do Avaliador', 'Clareza', 'Nota Final', 'Observações'],
             $noEvalRawSheets['Avaliações'][0],
         );
     }

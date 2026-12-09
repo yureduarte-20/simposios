@@ -12,7 +12,7 @@
                     @foreach ($ranking as $result)
                         <tr wire:key="ranking-work-{{ $result->work->id }}" class="break-inside-avoid">
                             <td class="px-4 py-4 font-semibold tabular-nums">{{ $result->position ?? '—' }}</td>
-                            <th scope="row" class="px-4 py-4 font-medium text-ink">{{ $result->work->title }}@if ($result->work->code)<span class="mt-1 block text-xs font-normal text-ink-muted">{{ $result->work->code }}</span>@endif</th>
+                            <th scope="row" class="px-4 py-4 font-medium text-ink"><a href="{{ route('admin.symposia.works.show', [$symposium, $result->work]) }}" class="hover:text-brand-700 hover:underline">{{ $result->work->title }}</a>@if ($result->work->code)<span class="mt-1 block text-xs font-normal text-ink-muted">{{ $result->work->code }}</span>@endif</th>
                             <td class="px-4 py-4 text-ink-muted">{{ $result->presenterNames ?: '—' }}</td>
                             <td class="px-4 py-4 text-right tabular-nums">{{ $result->receivedCount }}/{{ $result->expectedCount }}</td>
                             <td class="px-4 py-4 text-right font-semibold tabular-nums">{{ $result->finalScore ? $formatScore($result->finalScore) : 'Aguardando avaliação' }}</td>

@@ -6,8 +6,10 @@ use App\Data\Results\DistributionItem;
 use App\Data\Results\EvaluatorProgress;
 use App\Data\Results\ProgressSummary;
 use App\Data\Results\WorkDistributions;
+use App\Data\Results\WorkEvaluationDetails;
 use App\Data\Results\WorkResult;
 use App\Models\Assignment;
+use App\Models\Criterion;
 use App\Models\Symposium;
 use App\Models\Work;
 use App\Support\Decimal;
@@ -161,6 +163,74 @@ class SymposiumResults
             $works->count(),
             $byThematicArea,
             $byLocation,
+        );
+    }
+
+    public function workDetails(Symposium $symposium, Work $work): WorkEvaluationDetails
+    {
+        $work->load([
+            'thematicArea',
+            'presenters',
+            'assignments.evaluator',
+            'assignments.evaluation.scores.criterion',
+        ]);
+
+        $criteria = $symposium->criteria()->get();
+
+        $assignments = $work->assignments
+            ->sortBy(fn (Assignment $assignment): string => Str::lower($assignment->evaluator->name))
+            ->values();
+
+        $evaluations = $assignments
+            ->filter(fn (Assignment $assignment): bool => $assignment->evaluation !== null)
+            ->map(function (Assignment $assignment) use ($criteria): array {
+                $evaluation = $assignment->evaluation;
+                $scoresByCriterion = $evaluation->scores->keyBy('criterion_id');
+                $trimmedComments = trim((string) $evaluation->comments);
+
+                return [
+                    'evaluator_name' => $assignment->evaluator->name,
+                    'evaluator_email' => $assignment->evaluator->email,
+                    'total' => $evaluation->total_score,
+                    'comments' => $trimmedComments !== '' ? $trimmedComments : null,
+                    'updated_at' => $evaluation->updated_at,
+                    'scores' => $criteria->map(function (Criterion $criterion) use ($scoresByCriterion): array {
+                        $scoreModel = $scoresByCriterion->get($criterion->id);
+
+                        return [
+                            'criterion_id' => $criterion->id,
+                            'criterion' => $criterion->name,
+                            'description' => $criterion->description,
+                            'max_score' => $criterion->max_score,
+                            'score' => $scoreModel?->score,
+                        ];
+                    })->values()->all(),
+                ];
+            })
+            ->values()
+            ->all();
+
+        $pendingEvaluators = $assignments
+            ->filter(fn (Assignment $assignment): bool => $assignment->evaluation === null)
+            ->map(fn (Assignment $assignment): array => [
+                'evaluator_name' => $assignment->evaluator->name,
+                'evaluator_email' => $assignment->evaluator->email,
+            ])
+            ->values()
+            ->all();
+
+        $finalScore = Decimal::average(collect($evaluations)->pluck('total'));
+        $expectedCount = $assignments->count();
+        $receivedCount = count($evaluations);
+
+        return new WorkEvaluationDetails(
+            $work,
+            $finalScore,
+            $receivedCount,
+            $expectedCount,
+            $expectedCount - $receivedCount,
+            $evaluations,
+            $pendingEvaluators,
         );
     }
 

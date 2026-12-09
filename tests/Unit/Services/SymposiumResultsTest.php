@@ -232,6 +232,103 @@ class SymposiumResultsTest extends TestCase
         $this->assertSame($smallCount, $largeCount);
     }
 
+    public function test_work_details_consolidates_evaluations_criteria_comments_and_pending_evaluators(): void
+    {
+        $symposium = Symposium::factory()->active()->create();
+        $criterionOne = Criterion::factory()->for($symposium)->create([
+            'name' => 'Metodologia',
+            'max_score' => '6.00',
+            'display_order' => 1,
+        ]);
+        $criterionTwo = Criterion::factory()->for($symposium)->create([
+            'name' => 'Clareza',
+            'max_score' => '4.00',
+            'display_order' => 2,
+        ]);
+
+        $work = Work::factory()->for($symposium)->create([
+            'code' => 'TRB-010',
+            'title' => 'Pesquisa Aplicada',
+        ]);
+        $unassignedWork = Work::factory()->for($symposium)->create([
+            'code' => 'TRB-011',
+            'title' => 'Trabalho Sem Atribuições',
+        ]);
+
+        $evaluatorOne = User::factory()->evaluator()->create(['name' => 'Bruno Silva']);
+        $evaluatorTwo = User::factory()->evaluator()->create(['name' => 'Ana Souza']);
+        $pendingEvaluator = User::factory()->evaluator()->create(['name' => 'Carlos Pendente']);
+
+        $assignmentOne = Assignment::factory()->create(['work_id' => $work->id, 'evaluator_id' => $evaluatorOne->id]);
+        $assignmentTwo = Assignment::factory()->create(['work_id' => $work->id, 'evaluator_id' => $evaluatorTwo->id]);
+        Assignment::factory()->create(['work_id' => $work->id, 'evaluator_id' => $pendingEvaluator->id]);
+
+        $evaluationOne = Evaluation::factory()->for($assignmentOne)->create([
+            'total_score' => '7.00',
+            'comments' => '   ',
+        ]);
+        EvaluationScore::factory()->create(['evaluation_id' => $evaluationOne->id, 'criterion_id' => $criterionOne->id, 'score' => '4.00']);
+        EvaluationScore::factory()->create(['evaluation_id' => $evaluationOne->id, 'criterion_id' => $criterionTwo->id, 'score' => '3.00']);
+
+        $evaluationTwo = Evaluation::factory()->for($assignmentTwo)->create([
+            'total_score' => '8.00',
+            'comments' => 'Excelente apresentação.',
+        ]);
+        EvaluationScore::factory()->create(['evaluation_id' => $evaluationTwo->id, 'criterion_id' => $criterionOne->id, 'score' => '5.00']);
+        // Critério 2 propositalmente sem registro para validar null
+
+        $details = app(SymposiumResults::class)->workDetails($symposium, $work);
+
+        $this->assertSame('7.50', $details->finalScore?->toString());
+        $this->assertSame(2, $details->receivedCount);
+        $this->assertSame(3, $details->expectedCount);
+        $this->assertSame(1, $details->pendingCount);
+
+        $this->assertCount(2, $details->evaluations);
+        $this->assertSame('Ana Souza', $details->evaluations[0]['evaluator_name']);
+        $this->assertSame('8.00', $details->evaluations[0]['total']->toString());
+        $this->assertSame('Excelente apresentação.', $details->evaluations[0]['comments']);
+        $this->assertSame('Metodologia', $details->evaluations[0]['scores'][0]['criterion']);
+        $this->assertSame('5.00', $details->evaluations[0]['scores'][0]['score']?->toString());
+        $this->assertSame('Clareza', $details->evaluations[0]['scores'][1]['criterion']);
+        $this->assertNull($details->evaluations[0]['scores'][1]['score']);
+
+        $this->assertSame('Bruno Silva', $details->evaluations[1]['evaluator_name']);
+        $this->assertNull($details->evaluations[1]['comments']);
+
+        $this->assertCount(1, $details->pendingEvaluators);
+        $this->assertSame('Carlos Pendente', $details->pendingEvaluators[0]['evaluator_name']);
+
+        $emptyDetails = app(SymposiumResults::class)->workDetails($symposium, $unassignedWork);
+        $this->assertNull($emptyDetails->finalScore);
+        $this->assertSame(0, $emptyDetails->receivedCount);
+        $this->assertSame(0, $emptyDetails->expectedCount);
+        $this->assertSame(0, $emptyDetails->pendingCount);
+        $this->assertSame([], $emptyDetails->evaluations);
+        $this->assertSame([], $emptyDetails->pendingEvaluators);
+    }
+
+    public function test_work_details_queries_do_not_grow_with_number_of_evaluators(): void
+    {
+        $symposium = Symposium::factory()->active()->create();
+        [$works, $evaluators, $criteria] = $this->createWorksAndEvaluators($symposium, 1, 20);
+        $work = $works[0];
+
+        foreach (array_slice($evaluators, 0, 2) as $evaluator) {
+            $this->assign($work, $evaluator, '8.00', $criteria[0]);
+        }
+
+        $smallCount = $this->countWorkDetailsQueries($symposium, $work->id);
+
+        foreach (array_slice($evaluators, 2) as $evaluator) {
+            $this->assign($work, $evaluator, '8.00', $criteria[0]);
+        }
+
+        $largeCount = $this->countWorkDetailsQueries($symposium, $work->id);
+
+        $this->assertSame($smallCount, $largeCount);
+    }
+
     /** @return array{array<int, Work>, array<int, User>, array<int, Criterion>} */
     private function createWorksAndEvaluators(Symposium $symposium, int $workCount, int $evaluatorCount): array
     {
@@ -285,6 +382,31 @@ class SymposiumResultsTest extends TestCase
         });
 
         app(SymposiumResults::class)->distributions($symposium);
+
+        return $count;
+    }
+
+    private function countWorkDetailsQueries(Symposium $symposium, int $workId): int
+    {
+        $work = Work::query()->findOrFail($workId);
+        $count = 0;
+
+        DB::listen(function (QueryExecuted $query) use (&$count): void {
+            if (
+                str_contains($query->sql, 'works')
+                || str_contains($query->sql, 'thematic_areas')
+                || str_contains($query->sql, 'presenters')
+                || str_contains($query->sql, 'assignments')
+                || str_contains($query->sql, 'evaluations')
+                || str_contains($query->sql, 'evaluation_scores')
+                || str_contains($query->sql, 'criteria')
+                || str_contains($query->sql, 'users')
+            ) {
+                $count++;
+            }
+        });
+
+        app(SymposiumResults::class)->workDetails($symposium, $work);
 
         return $count;
     }
