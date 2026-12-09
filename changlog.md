@@ -6,6 +6,15 @@ Formato inspirado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 
 ---
 
+## [Não lançado] - 2026-12-09
+
+### Adicionado
+- **Notificação de cadastro de avaliadores e gerador de senha aleatória:**
+  - Criada a notificação `App\Notifications\EvaluatorAddedNotification` (canal `mail`) enviando o login (e-mail), a senha inicial, a recomendação de login antecipado com a opção "Lembrar de mim" e o link de acesso ao sistema (`route('login')`).
+  - Atualizada a action `App\Actions\Users\CreateEvaluator` para disparar `EvaluatorAddedNotification` ao criar um avaliador.
+  - Adicionada a ação `generatePassword()` em `App\Livewire\Admin\Evaluators\EvaluatorForm` e o link **Gerar senha aleatória** em `resources/views/livewire/admin/evaluators/evaluator-form.blade.php`, preenchendo e exibindo automaticamente os campos de senha e confirmação.
+  - Adicionados testes de feature em `tests/Feature/Admin/EvaluatorManagementTest.php` cobrindo o envio da notificação na criação, a ausência de envio na edição e a geração de senha aleatória.
+
 ## [Não lançado] - 2026-12-08
 
 ### Adicionado

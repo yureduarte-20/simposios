@@ -3,6 +3,7 @@
 namespace App\Actions\Users;
 
 use App\Models\User;
+use App\Notifications\EvaluatorAddedNotification;
 
 class CreateEvaluator
 {
@@ -13,6 +14,9 @@ class CreateEvaluator
      */
     public function handle(array $attributes): User
     {
-        return $this->createUser->handle($attributes, 'evaluator');
+        $evaluator = $this->createUser->handle($attributes, 'evaluator');
+        $evaluator->notify(new EvaluatorAddedNotification($attributes['password']));
+
+        return $evaluator;
     }
 }

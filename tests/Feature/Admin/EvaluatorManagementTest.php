@@ -8,7 +8,9 @@ use App\Livewire\Admin\Evaluators\EvaluatorTable;
 use App\Models\Assignment;
 use App\Models\User;
 use App\Models\Work;
+use App\Notifications\EvaluatorAddedNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
@@ -71,5 +73,87 @@ class EvaluatorManagementTest extends TestCase
             ->set('password_confirmation', 'segredo123')
             ->call('save')
             ->assertHasErrors(['email']);
+    }
+
+    public function test_sends_notification_with_email_and_password_when_evaluator_is_created(): void
+    {
+        Notification::fake();
+
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+
+        Livewire::actingAs($admin)->test(EvaluatorForm::class)
+            ->set('name', 'Avaliadora Notificada')
+            ->set('email', 'AVALIADORA@SIMPOSIO.LOCAL')
+            ->set('password', 'SenhaForte123')
+            ->set('password_confirmation', 'SenhaForte123')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $evaluator = User::query()->where('email', 'avaliadora@simposio.local')->firstOrFail();
+
+        Notification::assertSentTo(
+            $evaluator,
+            EvaluatorAddedNotification::class,
+            function (EvaluatorAddedNotification $notification, array $channels) use ($evaluator): bool {
+                $mail = $notification->toMail($evaluator);
+                $lines = implode("\n", $mail->introLines);
+
+                return in_array('mail', $channels, true)
+                    && $notification->plainPassword === 'SenhaForte123'
+                    && str_contains($lines, 'avaliadora@simposio.local')
+                    && str_contains($lines, 'SenhaForte123')
+                    && str_contains($lines, 'Lembrar de mim')
+                    && $mail->actionUrl === route('login');
+            }
+        );
+    }
+
+    public function test_does_not_send_added_notification_when_editing_evaluator(): void
+    {
+        Notification::fake();
+
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+        $evaluator = User::factory()->evaluator()->create();
+
+        Livewire::actingAs($admin)->test(EvaluatorForm::class, ['evaluator' => $evaluator])
+            ->set('name', 'Nome Atualizado')
+            ->set('email', $evaluator->email)
+            ->set('password', 'NovaSenha123')
+            ->set('password_confirmation', 'NovaSenha123')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        Notification::assertNothingSent();
+    }
+
+    public function test_generates_random_password_and_fills_both_password_inputs(): void
+    {
+        Notification::fake();
+
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+
+        $component = Livewire::actingAs($admin)->test(EvaluatorForm::class)
+            ->set('name', 'Avaliador Aleatório')
+            ->set('email', 'aleatorio@simposio.local')
+            ->call('generatePassword');
+
+        $generated = $component->get('password');
+
+        $this->assertGreaterThanOrEqual(8, strlen($generated));
+        $component->assertSet('password_confirmation', $generated)
+            ->assertSet('showPassword', true)
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $evaluator = User::query()->where('email', 'aleatorio@simposio.local')->firstOrFail();
+
+        Notification::assertSentTo(
+            $evaluator,
+            EvaluatorAddedNotification::class,
+            fn (EvaluatorAddedNotification $notification): bool => $notification->plainPassword === $generated
+        );
     }
 }

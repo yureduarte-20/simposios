@@ -24,6 +24,17 @@ class EvaluatorForm extends Component
 
     public string $password_confirmation = '';
 
+    public bool $showPassword = false;
+
+    public function generatePassword(): void
+    {
+        $generated = Str::password(8, letters: true, numbers: true, symbols: false, spaces: false);
+        $this->password = $generated;
+        $this->password_confirmation = $generated;
+        $this->showPassword = true;
+        $this->resetValidation(['password', 'password_confirmation']);
+    }
+
     public function mount(?User $evaluator = null): void
     {
         if ($evaluator?->exists) {
