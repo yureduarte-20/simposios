@@ -8,6 +8,7 @@ use App\Models\Evaluation;
 use App\Models\EvaluationScore;
 use App\Models\Presenter;
 use App\Models\Symposium;
+use App\Models\ThematicArea;
 use App\Models\User;
 use App\Models\Work;
 use App\Services\Results\SymposiumResults;
@@ -109,6 +110,108 @@ class SymposiumResultsTest extends TestCase
         $this->assertSame(0, $results->summary($symposium)->totalAssignments);
         $this->assertCount(0, $results->ranking($symposium));
         $this->assertCount(0, $results->evaluatorProgress($symposium));
+        $distributions = $results->distributions($symposium);
+        $this->assertSame(0, $distributions->totalWorks);
+        $this->assertCount(0, $distributions->byThematicArea);
+        $this->assertCount(0, $distributions->byLocation);
+    }
+
+    public function test_distributions_aggregate_works_by_thematic_area_and_location_with_fallbacks_and_sorting(): void
+    {
+        $symposium = Symposium::factory()->create();
+        $agro = ThematicArea::create([
+            'symposium_id' => $symposium->id,
+            'name' => 'Agroecologia',
+            'normalized_name' => 'agroecologia',
+        ]);
+        $zootecnia = ThematicArea::create([
+            'symposium_id' => $symposium->id,
+            'name' => 'Zootecnia',
+            'normalized_name' => 'zootecnia',
+        ]);
+        $botanica = ThematicArea::create([
+            'symposium_id' => $symposium->id,
+            'name' => 'Botânica',
+            'normalized_name' => 'botânica',
+        ]);
+
+        Work::factory()->for($symposium)->create([
+            'thematic_area_id' => $agro->id,
+            'location' => '  Sala   A ',
+        ]);
+        Work::factory()->for($symposium)->create([
+            'thematic_area_id' => $agro->id,
+            'location' => 'Sala A',
+        ]);
+        Work::factory()->for($symposium)->create([
+            'thematic_area_id' => $zootecnia->id,
+            'location' => 'Auditório',
+        ]);
+        Work::factory()->for($symposium)->create([
+            'thematic_area_id' => $botanica->id,
+            'location' => '   ',
+        ]);
+        Work::factory()->for($symposium)->create([
+            'thematic_area_id' => null,
+            'location' => null,
+        ]);
+
+        $distributions = app(SymposiumResults::class)->distributions($symposium);
+
+        $this->assertSame(5, $distributions->totalWorks);
+        $this->assertSame(
+            [
+                ['Agroecologia', 2],
+                ['Botânica', 1],
+                ['Sem área temática', 1],
+                ['Zootecnia', 1],
+            ],
+            $distributions->byThematicArea
+                ->map(fn ($item): array => [$item->label, $item->count])
+                ->all(),
+        );
+        $this->assertSame(
+            [
+                ['Sala A', 2],
+                ['Sem local definido', 2],
+                ['Auditório', 1],
+            ],
+            $distributions->byLocation
+                ->map(fn ($item): array => [$item->label, $item->count])
+                ->all(),
+        );
+    }
+
+    public function test_distribution_queries_do_not_grow_with_number_of_works(): void
+    {
+        $symposium = Symposium::factory()->create();
+        $area = ThematicArea::create([
+            'symposium_id' => $symposium->id,
+            'name' => 'Ciências Agrárias',
+            'normalized_name' => 'ciências agrárias',
+        ]);
+
+        foreach (range(1, 5) as $number) {
+            Work::factory()->for($symposium)->create([
+                'code' => 'DST-'.$number,
+                'thematic_area_id' => $area->id,
+                'location' => 'Bloco '.$number,
+            ]);
+        }
+
+        $smallCount = $this->countDistributionQueries($symposium);
+
+        foreach (range(6, 50) as $number) {
+            Work::factory()->for($symposium)->create([
+                'code' => 'DST-'.$number,
+                'thematic_area_id' => $area->id,
+                'location' => 'Bloco '.($number % 5),
+            ]);
+        }
+
+        $largeCount = $this->countDistributionQueries($symposium);
+
+        $this->assertSame($smallCount, $largeCount);
     }
 
     public function test_result_queries_do_not_grow_with_number_of_works(): void
@@ -168,6 +271,20 @@ class SymposiumResultsTest extends TestCase
         });
 
         app(SymposiumResults::class)->ranking($symposium);
+
+        return $count;
+    }
+
+    private function countDistributionQueries(Symposium $symposium): int
+    {
+        $count = 0;
+        DB::listen(function (QueryExecuted $query) use (&$count): void {
+            if (str_contains($query->sql, 'works') || str_contains($query->sql, 'thematic_areas')) {
+                $count++;
+            }
+        });
+
+        app(SymposiumResults::class)->distributions($symposium);
 
         return $count;
     }

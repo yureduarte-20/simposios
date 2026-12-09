@@ -1,6 +1,7 @@
 import './bootstrap';
 import 'preline';
 import './custom-components';
+import './results-charts';
 
 const initPreline = () => {
     if (window.HSStaticMethods) {

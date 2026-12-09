@@ -9,6 +9,12 @@ Formato inspirado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 ## [Não lançado] - 2026-12-09
 
 ### Adicionado
+- **Gráficos de distribuição e exportação XLSX na página de resultados:**
+  - Adicionados os DTOs `App\Data\Results\DistributionItem` e `App\Data\Results\WorkDistributions` e o método `distributions()` em `App\Services\Results\SymposiumResults` (com *eager loading* de `thematicArea` e fallbacks `Sem área temática` e `Sem local definido`), além de `criterion_id` nos scores de `ranking()` em `App\Data\Results\WorkResult` e `App\Services\Results\SymposiumResults`.
+  - Criado o componente Livewire `App\Livewire\Admin\Results\WorkDistributionCharts` e a view `resources/views/livewire/admin/results/work-distribution-charts.blade.php`, integrados com ApexCharts via `resources/js/results-charts.js` (importação dinâmica em `resources/js/app.js` e declaração de `apexcharts` em `package.json`), exibindo os gráficos responsivos **Trabalhos por área temática** e **Trabalhos por local** em `resources/views/admin/ranking/show.blade.php`.
+  - Criado o serviço `App\Services\Results\SymposiumResultsExport` utilizando `rap2hpoutre/fast-excel` (`SheetCollection`) para exportar planilha `.xlsx` com as abas **Trabalhos** (`Código`, `Nome do Trabalho`, `Autores`, `Quantidade de Avaliações`, `Nota Final`) e **Avaliações** (`Código`, `Nome do Trabalho`, `Nome do Avaliador`, colunas dinâmicas por critério e `Nota Final`), tratando trabalhos sem código/avaliação, autores vazios e critérios sem nota.
+  - Adicionada a rota `GET /admin/simposios/{symposium}/ranking/exportar` (`admin.symposia.ranking.export`) em `routes/web.php`, o método `export()` em `App\Http\Controllers\Admin\RankingController` e o botão **Exportar XLSX** em `resources/views/admin/ranking/show.blade.php`.
+  - Adicionados testes unitários e de feature em `tests/Unit/Services/SymposiumResultsTest.php`, `tests/Feature/Admin/RankingPageTest.php` e `tests/Feature/Admin/RankingExportTest.php` (cobrindo layout, autorização, casos de borda, leitura das 2 abas do `.xlsx` e contagem constante de consultas sem N+1).
 - **Notificação de cadastro de avaliadores e gerador de senha aleatória:**
   - Criada a notificação `App\Notifications\EvaluatorAddedNotification` (canal `mail`) enviando o login (e-mail), a senha inicial, a recomendação de login antecipado com a opção "Lembrar de mim" e o link de acesso ao sistema (`route('login')`).
   - Atualizada a action `App\Actions\Users\CreateEvaluator` para disparar `EvaluatorAddedNotification` ao criar um avaliador.

@@ -45,6 +45,7 @@ Route::middleware(['auth', 'active', 'role:admin'])
         Route::get('/simposios/{symposium}/distribuicao', [AssignmentController::class, 'index'])->name('symposia.assignments.index');
         Route::get('/simposios/{symposium}/qrcodes/imprimir', [QrCodePrintController::class, 'show'])->name('symposia.qrcodes.print');
         Route::get('/simposios/{symposium}/ranking', [RankingController::class, 'show'])->name('symposia.ranking');
+        Route::get('/simposios/{symposium}/ranking/exportar', [RankingController::class, 'export'])->name('symposia.ranking.export');
         Route::get('/simposios/{symposium}/relatorio-notas', [ScoreReportController::class, 'show'])->name('symposia.score-report');
         Route::get('/avaliadores', [EvaluatorController::class, 'index'])->name('evaluators.index');
         Route::get('/avaliadores/novo', [EvaluatorController::class, 'create'])->name('evaluators.create');

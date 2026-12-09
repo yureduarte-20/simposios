@@ -2,14 +2,17 @@
 
 namespace App\Services\Results;
 
+use App\Data\Results\DistributionItem;
 use App\Data\Results\EvaluatorProgress;
 use App\Data\Results\ProgressSummary;
+use App\Data\Results\WorkDistributions;
 use App\Data\Results\WorkResult;
 use App\Models\Assignment;
 use App\Models\Symposium;
 use App\Models\Work;
 use App\Support\Decimal;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 class SymposiumResults
 {
@@ -48,6 +51,7 @@ class SymposiumResults
                     'scores' => $assignment->evaluation->scores
                         ->sortBy(fn ($score) => $score->criterion->display_order)
                         ->map(fn ($score): array => [
+                            'criterion_id' => $score->criterion_id,
                             'criterion' => $score->criterion->name,
                             'score' => $score->score,
                         ])
@@ -130,6 +134,61 @@ class SymposiumResults
                 $items->filter(fn (Assignment $assignment): bool => $assignment->evaluation === null)->count(),
             ))
             ->sortBy('name')
+            ->values();
+    }
+
+    public function distributions(Symposium $symposium): WorkDistributions
+    {
+        $works = $symposium->works()
+            ->with('thematicArea:id,name')
+            ->get(['id', 'thematic_area_id', 'location']);
+
+        $byThematicArea = $this->aggregateDistribution(
+            $works->map(fn (Work $work): string => $this->normalizeDistributionLabel(
+                $work->thematicArea?->name,
+                'Sem área temática',
+            )),
+        );
+
+        $byLocation = $this->aggregateDistribution(
+            $works->map(fn (Work $work): string => $this->normalizeDistributionLabel(
+                $work->location,
+                'Sem local definido',
+            )),
+        );
+
+        return new WorkDistributions(
+            $works->count(),
+            $byThematicArea,
+            $byLocation,
+        );
+    }
+
+    private function normalizeDistributionLabel(?string $value, string $fallback): string
+    {
+        $normalized = trim(preg_replace('/\s+/u', ' ', $value ?? '') ?? '');
+
+        return $normalized !== '' ? $normalized : $fallback;
+    }
+
+    /**
+     * @param  Collection<int, string>  $labels
+     * @return Collection<int, DistributionItem>
+     */
+    private function aggregateDistribution(Collection $labels): Collection
+    {
+        return $labels
+            ->countBy()
+            ->map(fn (int $count, string $label): DistributionItem => new DistributionItem($label, $count))
+            ->sort(function (DistributionItem $left, DistributionItem $right): int {
+                $countOrder = $right->count <=> $left->count;
+
+                if ($countOrder !== 0) {
+                    return $countOrder;
+                }
+
+                return Str::lower($left->label) <=> Str::lower($right->label);
+            })
             ->values();
     }
 }

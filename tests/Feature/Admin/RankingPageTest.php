@@ -6,12 +6,14 @@ use App\Enums\SymposiumStatus;
 use App\Livewire\Admin\Results\EvaluatorProgressTable;
 use App\Livewire\Admin\Results\ProgressCards;
 use App\Livewire\Admin\Results\RankingTable;
+use App\Livewire\Admin\Results\WorkDistributionCharts;
 use App\Livewire\Admin\Symposia\StatusActions;
 use App\Models\Assignment;
 use App\Models\Criterion;
 use App\Models\Evaluation;
 use App\Models\EvaluationScore;
 use App\Models\Symposium;
+use App\Models\ThematicArea;
 use App\Models\User;
 use App\Models\Work;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -39,8 +41,23 @@ class RankingPageTest extends TestCase
         $admin->assignRole('admin');
         $symposium = Symposium::factory()->active()->create(['name' => 'Simpósio de Resultados', 'edition' => '2026']);
         $criterion = Criterion::factory()->for($symposium)->create(['name' => 'Metodologia', 'max_score' => '10.00']);
-        $work = Work::factory()->for($symposium)->create(['code' => 'TRB-001', 'title' => 'Estudo de Campo']);
-        $pendingWork = Work::factory()->for($symposium)->create(['code' => 'TRB-002', 'title' => 'Trabalho Pendente']);
+        $area = ThematicArea::create([
+            'symposium_id' => $symposium->id,
+            'name' => 'Ciências Florestais',
+            'normalized_name' => 'ciências florestais',
+        ]);
+        $work = Work::factory()->for($symposium)->create([
+            'code' => 'TRB-001',
+            'title' => 'Estudo de Campo',
+            'thematic_area_id' => $area->id,
+            'location' => 'Bloco A',
+        ]);
+        $pendingWork = Work::factory()->for($symposium)->create([
+            'code' => 'TRB-002',
+            'title' => 'Trabalho Pendente',
+            'thematic_area_id' => null,
+            'location' => null,
+        ]);
         $firstEvaluator = User::factory()->evaluator()->create(['name' => 'Avaliadora Um']);
         $secondEvaluator = User::factory()->evaluator()->create(['name' => 'Avaliador Dois']);
         $firstAssignment = Assignment::factory()->create(['work_id' => $work->id, 'evaluator_id' => $firstEvaluator->id]);
@@ -55,11 +72,28 @@ class RankingPageTest extends TestCase
             ->assertOk()
             ->assertSee('Simpósio de Resultados')
             ->assertSee('print:hidden')
+            ->assertSee('Exportar XLSX')
+            ->assertSee(route('admin.symposia.ranking.export', $symposium))
             ->assertSee('Imprimir ranking')
             ->assertSeeLivewire(ProgressCards::class)
+            ->assertSeeLivewire(WorkDistributionCharts::class)
             ->assertSeeLivewire(EvaluatorProgressTable::class)
             ->assertSeeLivewire(RankingTable::class)
             ->assertSeeLivewire(StatusActions::class);
+
+        Livewire::actingAs($admin)->test(WorkDistributionCharts::class, ['symposium' => $symposium])
+            ->assertSee('Trabalhos por área temática')
+            ->assertSee('Trabalhos por local')
+            ->assertViewHas('thematicAreaChart', [
+                'labels' => ['Ciências Florestais', 'Sem área temática'],
+                'series' => [1, 1],
+                'total' => 2,
+            ])
+            ->assertViewHas('locationChart', [
+                'labels' => ['Bloco A', 'Sem local definido'],
+                'series' => [1, 1],
+                'total' => 2,
+            ]);
 
         Livewire::actingAs($admin)->test(ProgressCards::class, ['symposium' => $symposium])
             ->assertSee('2')
@@ -127,5 +161,23 @@ class RankingPageTest extends TestCase
         $this->assertContains('auth', $route->gatherMiddleware());
         $this->assertContains('active', $route->gatherMiddleware());
         $this->assertContains('role:admin', $route->gatherMiddleware());
+
+        $exportRoute = Route::getRoutes()->getByName('admin.symposia.ranking.export');
+
+        $this->assertNotNull($exportRoute);
+        $this->assertStringContainsString('RankingController@export', $exportRoute->getActionName());
+        $this->assertContains('auth', $exportRoute->gatherMiddleware());
+        $this->assertContains('active', $exportRoute->gatherMiddleware());
+        $this->assertContains('role:admin', $exportRoute->gatherMiddleware());
+    }
+
+    public function test_distribution_charts_render_empty_state_when_symposium_has_no_works(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+        $symposium = Symposium::factory()->create();
+
+        Livewire::actingAs($admin)->test(WorkDistributionCharts::class, ['symposium' => $symposium])
+            ->assertSee('Nenhum trabalho cadastrado neste simpósio.');
     }
 }

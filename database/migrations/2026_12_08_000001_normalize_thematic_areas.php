@@ -23,8 +23,6 @@ return new class extends Migration
             $table->foreignId('thematic_area_id')->nullable()->constrained('thematic_areas')->nullOnDelete();
         });
 
-        app(BackfillThematicAreas::class)->handle();
-
         Schema::table('works', function (Blueprint $table): void {
             $table->dropColumn('thematic_area');
         });
@@ -35,16 +33,6 @@ return new class extends Migration
         Schema::table('works', function (Blueprint $table): void {
             $table->string('thematic_area', 150)->nullable();
         });
-
-        DB::table('works')
-            ->whereNotNull('thematic_area_id')
-            ->orderBy('id')
-            ->chunkById(100, function ($works): void {
-                foreach ($works as $work) {
-                    $areaName = DB::table('thematic_areas')->where('id', $work->thematic_area_id)->value('name');
-                    DB::table('works')->where('id', $work->id)->update(['thematic_area' => $areaName]);
-                }
-            });
 
         Schema::table('works', function (Blueprint $table): void {
             $table->dropConstrainedForeignId('thematic_area_id');

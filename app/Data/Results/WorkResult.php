@@ -8,7 +8,7 @@ use Brick\Math\BigDecimal;
 readonly class WorkResult
 {
     /**
-     * @param  array<int, array{evaluator: string, total: BigDecimal, comments: ?string, scores: array<int, array{criterion: string, score: BigDecimal}>}>  $evaluations
+     * @param  array<int, array{evaluator: string, total: BigDecimal, comments: ?string, scores: array<int, array{criterion_id: int, criterion: string, score: BigDecimal}>}>  $evaluations
      */
     public function __construct(
         public ?int $position,

@@ -16,6 +16,7 @@
         "vite": "^7.0.7"
     },
     "dependencies": {
+        "apexcharts": "^4.7.0",
         "preline": "^5.1.0"
     }
 }
