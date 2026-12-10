@@ -208,4 +208,96 @@ class WorkShowTest extends TestCase
             ->test(RankingTable::class, ['symposium' => $symposium])
             ->assertSee($showUrl);
     }
+
+    public function test_displays_self_assigned_badge_in_work_details_table_ranking_and_score_report(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+        $symposium = Symposium::factory()->active()->create();
+        $criterion = Criterion::factory()->for($symposium)->create([
+            'name' => 'Domínio',
+            'max_score' => '10.00',
+            'display_order' => 1,
+        ]);
+
+        $selfAssignedWork = Work::factory()->for($symposium)->create([
+            'code' => 'AA-01',
+            'title' => 'Trabalho Com Auto-Atribuição',
+        ]);
+        $regularWork = Work::factory()->for($symposium)->create([
+            'code' => 'AA-02',
+            'title' => 'Trabalho Sem Auto-Atribuição',
+        ]);
+
+        $selfEvaluatorDone = User::factory()->evaluator()->create(['name' => 'Avaliador Espontâneo']);
+        $selfEvaluatorPending = User::factory()->evaluator()->create(['name' => 'Avaliadora Espontânea Pendente']);
+        $regularEvaluator = User::factory()->evaluator()->create(['name' => 'Avaliador Regular']);
+
+        $selfAssignmentDone = Assignment::factory()->selfAssigned()->create([
+            'work_id' => $selfAssignedWork->id,
+            'evaluator_id' => $selfEvaluatorDone->id,
+        ]);
+        Assignment::factory()->selfAssigned()->create([
+            'work_id' => $selfAssignedWork->id,
+            'evaluator_id' => $selfEvaluatorPending->id,
+        ]);
+        $regularAssignment = Assignment::factory()->create([
+            'work_id' => $regularWork->id,
+            'evaluator_id' => $regularEvaluator->id,
+        ]);
+
+        $selfEvaluation = Evaluation::factory()->for($selfAssignmentDone)->create(['total_score' => '9.00']);
+        EvaluationScore::factory()->create([
+            'evaluation_id' => $selfEvaluation->id,
+            'criterion_id' => $criterion->id,
+            'score' => '9.00',
+        ]);
+
+        $regularEvaluation = Evaluation::factory()->for($regularAssignment)->create(['total_score' => '8.00']);
+        EvaluationScore::factory()->create([
+            'evaluation_id' => $regularEvaluation->id,
+            'criterion_id' => $criterion->id,
+            'score' => '8.00',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.symposia.works.show', [$symposium, $selfAssignedWork]))
+            ->assertOk()
+            ->assertSee('Avaliador Espontâneo')
+            ->assertSee('Avaliadora Espontânea Pendente')
+            ->assertSee('Auto-atribuído');
+
+        $this->actingAs($admin)
+            ->get(route('admin.symposia.works.show', [$symposium, $regularWork]))
+            ->assertOk()
+            ->assertSee('Avaliador Regular')
+            ->assertDontSee('Auto-atribuído');
+
+        Livewire::actingAs($admin)
+            ->test(WorkTable::class, ['symposium' => $symposium])
+            ->assertSee('2 auto-atribuídos');
+
+        $extraSelfWork = Work::factory()->for($symposium)->create(['code' => 'AA-03', 'title' => 'Trabalho Com Um Auto-Atribuído']);
+        Assignment::factory()->selfAssigned()->create([
+            'work_id' => $extraSelfWork->id,
+            'evaluator_id' => $regularEvaluator->id,
+        ]);
+
+        Livewire::actingAs($admin)
+            ->test(WorkTable::class, ['symposium' => $symposium])
+            ->assertSee('1 auto-atribuído')
+            ->assertSee('2 auto-atribuídos');
+
+        Livewire::actingAs($admin)
+            ->test(RankingTable::class, ['symposium' => $symposium])
+            ->call('toggle', $selfAssignedWork->id)
+            ->assertSee('Avaliador Espontâneo')
+            ->assertSee('Auto-atribuído');
+
+        $this->actingAs($admin)
+            ->get(route('admin.symposia.score-report', $symposium))
+            ->assertOk()
+            ->assertSee('Avaliador Espontâneo')
+            ->assertSee('Auto-atribuído');
+    }
 }

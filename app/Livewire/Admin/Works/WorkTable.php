@@ -48,7 +48,10 @@ class WorkTable extends Component
         $term = Str::lower(trim($this->search));
         $works = $this->symposium->works()
             ->with(['presenters', 'mainPresenter', 'thematicArea'])
-            ->withCount('evaluators')
+            ->withCount([
+                'evaluators',
+                'assignments as self_assigned_count' => fn (Builder $query) => $query->where('is_self_assigned', true),
+            ])
             ->when($term !== '', function (Builder $query) use ($term): void {
                 $like = '%'.$term.'%';
                 $query->where(function (Builder $sub) use ($like): void {

@@ -31,7 +31,7 @@
                                     <div class="mt-3 grid gap-3 lg:grid-cols-2">
                                         @foreach ($result->evaluations as $evaluationIndex => $evaluation)
                                             <article wire:key="evaluation-detail-{{ $result->work->id }}-{{ $evaluationIndex }}" class="break-inside-avoid rounded-lg border border-line bg-card p-4">
-                                                <div class="flex flex-wrap justify-between gap-2"><h4 class="font-semibold text-ink">{{ $evaluation['evaluator'] }}</h4><span class="font-semibold tabular-nums">{{ $formatScore($evaluation['total']) }}</span></div>
+                                                <div class="flex flex-wrap justify-between gap-2"><div class="flex flex-wrap items-center gap-2"><h4 class="font-semibold text-ink">{{ $evaluation['evaluator'] }}</h4>@if ($evaluation['is_self_assigned'])<x-badge variant="accent">Auto-atribuído</x-badge>@endif</div><span class="font-semibold tabular-nums">{{ $formatScore($evaluation['total']) }}</span></div>
                                                 <dl class="mt-3 space-y-2 text-sm">
                                                     @foreach ($evaluation['scores'] as $score)
                                                         <div wire:key="score-{{ $evaluationIndex }}-{{ $loop->index }}" class="flex justify-between gap-4"><dt class="text-ink-muted">{{ $score['criterion'] }}</dt><dd class="font-medium tabular-nums">{{ $formatScore($score['score']) }}</dd></div>

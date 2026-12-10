@@ -48,6 +48,7 @@ class SymposiumResults
                 ->filter(fn (Assignment $assignment): bool => $assignment->evaluation !== null)
                 ->map(fn (Assignment $assignment): array => [
                     'evaluator' => $assignment->evaluator->name,
+                    'is_self_assigned' => (bool) $assignment->is_self_assigned,
                     'total' => $assignment->evaluation->total_score,
                     'comments' => $assignment->evaluation->comments,
                     'scores' => $assignment->evaluation->scores
@@ -191,6 +192,7 @@ class SymposiumResults
                 return [
                     'evaluator_name' => $assignment->evaluator->name,
                     'evaluator_email' => $assignment->evaluator->email,
+                    'is_self_assigned' => (bool) $assignment->is_self_assigned,
                     'total' => $evaluation->total_score,
                     'comments' => $trimmedComments !== '' ? $trimmedComments : null,
                     'updated_at' => $evaluation->updated_at,
@@ -215,6 +217,7 @@ class SymposiumResults
             ->map(fn (Assignment $assignment): array => [
                 'evaluator_name' => $assignment->evaluator->name,
                 'evaluator_email' => $assignment->evaluator->email,
+                'is_self_assigned' => (bool) $assignment->is_self_assigned,
             ])
             ->values()
             ->all();

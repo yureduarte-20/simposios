@@ -93,6 +93,7 @@ class User extends Authenticatable
     public function assignedWorks(): BelongsToMany
     {
         return $this->belongsToMany(Work::class, 'assignments', 'evaluator_id', 'work_id')
+            ->withPivot('is_self_assigned')
             ->withTimestamps();
     }
 }

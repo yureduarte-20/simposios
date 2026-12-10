@@ -26,7 +26,7 @@ class Work extends Model
         'thematic_area_id',
         'location',
         'schedule',
-        'uuid'
+        'uuid',
     ];
 
     protected static function booted(): void
@@ -93,6 +93,7 @@ class Work extends Model
     public function evaluators(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'assignments', 'work_id', 'evaluator_id')
+            ->withPivot('is_self_assigned')
             ->withTimestamps();
     }
 

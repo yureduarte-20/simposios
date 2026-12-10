@@ -93,4 +93,22 @@ class EvaluationPolicyTest extends TestCase
             $this->assertSame('Este trabalho não está na sua lista de avaliação.', $submit->message());
         }
     }
+
+    public function test_self_assign_policy_allows_only_active_evaluators_on_active_symposia(): void
+    {
+        $evaluator = User::factory()->evaluator()->create();
+        $inactiveEvaluator = User::factory()->inactive()->evaluator()->create();
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+
+        $draftWork = Work::factory()->for(Symposium::factory())->create();
+        $activeWork = Work::factory()->for(Symposium::factory()->active())->create();
+        $closedWork = Work::factory()->for(Symposium::factory()->closed())->create();
+
+        $this->assertTrue(Gate::forUser($evaluator)->allows('evaluation.self-assign', $activeWork));
+        $this->assertTrue(Gate::forUser($evaluator)->denies('evaluation.self-assign', $draftWork));
+        $this->assertTrue(Gate::forUser($evaluator)->denies('evaluation.self-assign', $closedWork));
+        $this->assertTrue(Gate::forUser($inactiveEvaluator)->denies('evaluation.self-assign', $activeWork));
+        $this->assertTrue(Gate::forUser($admin)->denies('evaluation.self-assign', $activeWork));
+    }
 }

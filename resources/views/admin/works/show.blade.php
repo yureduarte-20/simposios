@@ -167,6 +167,9 @@
                                             <div class="flex flex-wrap items-center gap-2">
                                                 <h3 class="font-display text-lg font-semibold text-ink">{{ $evaluation['evaluator_name'] }}</h3>
                                                 <x-badge variant="success">Avaliado</x-badge>
+                                                @if ($evaluation['is_self_assigned'])
+                                                    <x-badge variant="accent">Auto-atribuído</x-badge>
+                                                @endif
                                             </div>
                                             <p class="text-xs text-ink-muted">
                                                 {{ $evaluation['evaluator_email'] }}
@@ -253,7 +256,12 @@
                                             <p class="font-medium text-ink">{{ $pending['evaluator_name'] }}</p>
                                             <p class="text-xs text-ink-muted">{{ $pending['evaluator_email'] }}</p>
                                         </div>
-                                        <x-badge variant="accent">Pendente</x-badge>
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            @if ($pending['is_self_assigned'])
+                                                <x-badge variant="brand">Auto-atribuído</x-badge>
+                                            @endif
+                                            <x-badge variant="accent">Pendente</x-badge>
+                                        </div>
                                     </li>
                                 @endforeach
                             </ul>

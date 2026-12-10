@@ -1,8 +1,85 @@
 <x-app-layout :title="$work->title">
     <main class="mx-auto min-h-dvh w-full max-w-3xl px-4 py-5 pb-28 sm:px-8 sm:py-8">
-        <a href="{{ route('evaluator.works.index') }}" class="inline-flex min-h-11 items-center text-sm font-medium text-brand-700 hover:text-brand-900">
+        <a href="{{ route('evaluator.works.index') }}"
+            class="inline-flex min-h-11 items-center text-sm font-medium text-brand-700 hover:text-brand-900">
             Meus Trabalhos
         </a>
-        <livewire:evaluator.evaluation-form :work="$work" />
+
+        @if ($requiresSelfAssignment)
+            <section role="alertdialog" aria-modal="true" aria-labelledby="self-assign-title"
+                aria-describedby="self-assign-description"
+                class="mt-4 rounded-xl border border-card-line bg-card p-5 shadow-sm sm:p-6">
+                <div class="flex items-start gap-3">
+                    <div
+                        class="inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-accent-100 bg-accent-50 text-accent-700">
+                        <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                            aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <h1 id="self-assign-title" class="font-display text-2xl font-semibold leading-tight text-ink">
+                            Confirmar avaliação de trabalho não atribuído
+                        </h1>
+                        <p id="self-assign-description" class="mt-2 text-base leading-relaxed text-ink">
+                            Você não foi atribuído para avaliar este trabalho. Tem certeza que deseja continuar?
+                        </p>
+                    </div>
+                </div>
+
+                <div class="mt-5 rounded-lg border border-line bg-canvas p-4">
+                    <p class="text-xs font-medium text-ink-muted">
+                        {{ $work->symposium->name }} · {{ $work->symposium->edition }}@if ($work->code) ·
+                        {{ $work->code }}@endif
+                    </p>
+                    <h2 class="mt-1 font-display text-lg font-semibold leading-snug text-ink">
+                        {{ $work->title }}
+                    </h2>
+                    <p class="mt-1.5 text-sm leading-relaxed text-ink-muted">
+                        <span class="font-medium text-ink">Apresentador(es):</span> {{ $work->presenter_names }}
+                    </p>
+                </div>
+
+                <form method="POST" action="{{ route('evaluation.self-assign', $work) }}"
+                    class="mt-6 flex flex-col-reverse gap-3 border-t border-line pt-5 sm:flex-row sm:justify-end" x-data="{
+                            seconds: 15,
+                            submitting: false,
+                            timer: null,
+                            init() {
+                                this.timer = setInterval(() => {
+                                    if (this.seconds > 0) {
+                                        this.seconds--;
+                                    }
+                                    if (this.seconds <= 0 && this.timer) {
+                                        clearInterval(this.timer);
+                                        this.timer = null;
+                                    }
+                                }, 1000);
+                            },
+                            destroy() {
+                                if (this.timer) {
+                                    clearInterval(this.timer);
+                                    this.timer = null;
+                                }
+                            }
+                        }"
+                    x-on:submit="if (seconds > 0 || submitting) { $event.preventDefault(); return; } submitting = true;">
+                    @csrf
+                    <a href="{{ route('evaluator.works.index') }}"
+                        class="inline-flex min-h-12 items-center justify-center rounded-lg border border-line bg-surface px-4 py-3 text-base font-medium text-ink transition-colors hover:bg-canvas focus:outline-none focus:ring-2 focus:ring-primary">
+                        Cancelar / Meus Trabalhos
+                    </a>
+                    <button type="submit" disabled x-bind:disabled="seconds > 0 || submitting"
+                        class="inline-flex min-h-12 items-center justify-center rounded-lg bg-primary px-5 py-3 text-base font-semibold text-primary-foreground transition-colors hover:bg-primary-hover focus:outline-none focus:ring-2 focus:ring-primary disabled:cursor-not-allowed disabled:opacity-60">
+                        <span class="tabular-nums"
+                            x-text="submitting ? 'Confirmando…' : (seconds > 0 ? `OK (${seconds}s)` : 'OK, continuar')">OK
+                            (5s)</span>
+                    </button>
+                </form>
+            </section>
+        @else
+            <livewire:evaluator.evaluation-form :work="$work" />
+        @endif
     </main>
 </x-app-layout>

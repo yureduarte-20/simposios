@@ -58,7 +58,7 @@ class SymposiumResultsTest extends TestCase
         $works[3]->update(['code' => 'Z-1', 'title' => 'Sem nota']);
 
         $this->assign($works[0], $evaluators[0], '7.00', $criteria[0]);
-        $this->assign($works[0], $evaluators[1], '8.00', $criteria[0]);
+        $this->assign($works[0], $evaluators[1], '8.00', $criteria[0], selfAssigned: true);
         $this->assign($works[0], $evaluators[2], '8.00', $criteria[0]);
         $this->assign($works[0], $evaluators[3]);
         $this->assign($works[1], $evaluators[0], '8.00', $criteria[0]);
@@ -77,6 +77,8 @@ class SymposiumResultsTest extends TestCase
         $this->assertSame(3, $ranking[2]->receivedCount);
         $this->assertStringContainsString('Apresentadora Principal', $ranking[2]->presenterNames);
         $this->assertSame('Avaliador 1', $ranking[2]->evaluations[0]['evaluator']);
+        $this->assertFalse($ranking[2]->evaluations[0]['is_self_assigned']);
+        $this->assertTrue($ranking[2]->evaluations[1]['is_self_assigned']);
         $this->assertInstanceOf(BigDecimal::class, $ranking[2]->evaluations[0]['scores'][0]['score']);
     }
 
@@ -260,8 +262,8 @@ class SymposiumResultsTest extends TestCase
         $pendingEvaluator = User::factory()->evaluator()->create(['name' => 'Carlos Pendente']);
 
         $assignmentOne = Assignment::factory()->create(['work_id' => $work->id, 'evaluator_id' => $evaluatorOne->id]);
-        $assignmentTwo = Assignment::factory()->create(['work_id' => $work->id, 'evaluator_id' => $evaluatorTwo->id]);
-        Assignment::factory()->create(['work_id' => $work->id, 'evaluator_id' => $pendingEvaluator->id]);
+        $assignmentTwo = Assignment::factory()->selfAssigned()->create(['work_id' => $work->id, 'evaluator_id' => $evaluatorTwo->id]);
+        Assignment::factory()->selfAssigned()->create(['work_id' => $work->id, 'evaluator_id' => $pendingEvaluator->id]);
 
         $evaluationOne = Evaluation::factory()->for($assignmentOne)->create([
             'total_score' => '7.00',
@@ -286,6 +288,7 @@ class SymposiumResultsTest extends TestCase
 
         $this->assertCount(2, $details->evaluations);
         $this->assertSame('Ana Souza', $details->evaluations[0]['evaluator_name']);
+        $this->assertTrue($details->evaluations[0]['is_self_assigned']);
         $this->assertSame('8.00', $details->evaluations[0]['total']->toString());
         $this->assertSame('Excelente apresentação.', $details->evaluations[0]['comments']);
         $this->assertSame('Metodologia', $details->evaluations[0]['scores'][0]['criterion']);
@@ -294,10 +297,12 @@ class SymposiumResultsTest extends TestCase
         $this->assertNull($details->evaluations[0]['scores'][1]['score']);
 
         $this->assertSame('Bruno Silva', $details->evaluations[1]['evaluator_name']);
+        $this->assertFalse($details->evaluations[1]['is_self_assigned']);
         $this->assertNull($details->evaluations[1]['comments']);
 
         $this->assertCount(1, $details->pendingEvaluators);
         $this->assertSame('Carlos Pendente', $details->pendingEvaluators[0]['evaluator_name']);
+        $this->assertTrue($details->pendingEvaluators[0]['is_self_assigned']);
 
         $emptyDetails = app(SymposiumResults::class)->workDetails($symposium, $unassignedWork);
         $this->assertNull($emptyDetails->finalScore);
@@ -347,9 +352,13 @@ class SymposiumResultsTest extends TestCase
         return [$works, $evaluators, $criteria];
     }
 
-    private function assign(Work $work, User $evaluator, string|int|null $score = null, ?Criterion $criterion = null): Assignment
+    private function assign(Work $work, User $evaluator, string|int|null $score = null, ?Criterion $criterion = null, bool $selfAssigned = false): Assignment
     {
-        $assignment = Assignment::create(['work_id' => $work->id, 'evaluator_id' => $evaluator->id]);
+        $assignment = Assignment::create([
+            'work_id' => $work->id,
+            'evaluator_id' => $evaluator->id,
+            'is_self_assigned' => $selfAssigned,
+        ]);
         if ($score !== null && $criterion !== null) {
             $evaluation = Evaluation::factory()->create(['assignment_id' => $assignment->id, 'total_score' => (string) $score]);
             EvaluationScore::factory()->create(['evaluation_id' => $evaluation->id, 'criterion_id' => $criterion->id, 'score' => (string) $score]);

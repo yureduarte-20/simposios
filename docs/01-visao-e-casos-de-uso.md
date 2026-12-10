@@ -81,6 +81,7 @@ Para garantir a entrega em 48 horas, as seguintes funcionalidades estão explici
 *   O Administrador deve poder atribuir quais trabalhos cada avaliador irá aferir dentro de um simpósio.
 *   O relacionamento é **N:N** (um trabalho pode ser avaliado por múltiplos avaliadores e um avaliador pode aferir múltiplos trabalhos).
 *   A interface deve permitir atribuir trabalhos selecionando por avaliador ou selecionando por trabalho.
+*   Em simpósios com status `active`, o avaliador também pode confirmar auto-atribuição consciente via QR Code/URL de trabalho não atribuído, registrada em `assignments` com `is_self_assigned = true`.
 
 ### RF06 — Emissão de QR Code
 *   O sistema deve gerar um QR Code único para cada trabalho apontando para a URL absoluta `/avaliar/{trabalho_uuid}`.
@@ -103,6 +104,7 @@ Para garantir a entrega em 48 horas, as seguintes funcionalidades estão explici
     *   Total de avaliações distribuídas vs. avaliações concluídas (percentual de progresso).
     *   Lista de avaliadores com quantidade de avaliações pendentes e concluídas.
 *   O sistema deve exibir o **Ranking de Trabalhos** do simpósio ordenado pela maior nota final consolidada, permitindo expandir ou visualizar as notas individuais atribuídas por cada avaliador.
+*   A listagem de trabalhos, os detalhes do trabalho, o ranking expandido e o relatório imprimível de notas devem destacar visualmente vínculos e avaliações com `is_self_assigned = true` (**Auto-atribuído**).
 
 ---
 
@@ -127,9 +129,12 @@ Para garantir a entrega em 48 horas, as seguintes funcionalidades estão explici
 *   Todos os critérios do simpósio são de preenchimento obrigatório para concluir a avaliação.
 *   A nota total atribuída por um avaliador (`SUM(notas_dos_criterios)`) nunca poderá ultrapassar `10.00`.
 
-### RN03 — Trava de Distribuição (Autorização)
-*   Um avaliador só pode visualizar o formulário e salvar notas de trabalhos que estejam explicitamente vinculados a ele na tabela de distribuição (`work_evaluator` / `assignments`).
-*   Caso um avaliador escaneie o QR Code de um trabalho que não lhe foi atribuído, o sistema deve bloquear o acesso com status HTTP `403` e exibir uma tela amigável informando que o trabalho não pertence à sua lista de avaliação, com um botão para retornar a "Meus Trabalhos".
+### RN03 — Trava de Distribuição e Auto-Atribuição Consciente (Autorização)
+*   Um avaliador só pode visualizar o formulário de notas e salvar avaliações de trabalhos que estejam explicitamente vinculados a ele na tabela de distribuição (`work_evaluator` / `assignments`).
+*   Caso um avaliador ativo (`role:evaluator`) escaneie ou acesse `/avaliar/{uuid}` de um trabalho que não lhe foi atribuído em um simpósio com status `active`, o sistema deve exibir um modal/alerta destacado de confirmação contendo o título do trabalho, o(s) nome(s) do(s) apresentador(es), a mensagem *"Você não foi atribuído para avaliar este trabalho. Tem certeza que deseja continuar?"*, o botão secundário **"Cancelar / Meus Trabalhos"** (retornando para `/avaliador/trabalhos`) e o botão primário **"OK, continuar"** bloqueado por um timer regressivo de 5 segundos.
+*   Ao confirmar após o término do timer, o backend valida novamente que o simpósio está `active`, vincula o avaliador autenticado ao trabalho na tabela de distribuição (`assignments`) de forma idempotente gravando `is_self_assigned = true` (preservando `false` caso o vínculo já tenha sido distribuído pelo administrador) e redireciona para `/avaliar/{uuid}`, liberando o formulário de avaliação.
+*   As telas administrativas exibem o indicador **Auto-atribuído** para vínculos e avaliações originados por auto-atribuição (`is_self_assigned = true`).
+*   Em simpósios com status `draft` ou `closed` (ou para usuários sem perfil `evaluator`), o sistema mantém o bloqueio padrão HTTP `403` com a tela amigável informando que o trabalho não pertence à lista de avaliação e o bloqueio de auto-atribuição no backend.
 
 ### RN04 — Unicidade e Janela de Edição da Avaliação
 *   Cada avaliador pode possuir no máximo **uma** avaliação por trabalho (chave única composta por `work_id` e `evaluator_id`).
@@ -229,7 +234,9 @@ Para garantir a entrega em 48 horas, as seguintes funcionalidades estão explici
     8. O sistema exibe mensagem de confirmação ("Avaliação registrada com sucesso! Nota: X,XX / 10,00") e um botão para ir para "Meus Trabalhos".
 *   **Fluxos Alternativos e Exceções:**
     *   **FA01 (Avaliador não autenticado):** No passo 2, se não houver sessão ativa, o sistema redireciona para `/login` salvando `/avaliar/{uuid}` em `url.intended`. Após o login, retorna automaticamente ao passo 2.
-    *   **FA02 (Trabalho não atribuído ao avaliador):** No passo 2, se não existir vínculo de distribuição para o avaliador autenticado, o sistema retorna HTTP `403` com tela amigável: *"Este trabalho não está na sua lista de avaliação."* e botão para "Meus Trabalhos".
+    *   **FA02 (Trabalho não atribuído ao avaliador):** No passo 2, se não existir vínculo de distribuição para o avaliador autenticado:
+        *   **Simpósio `active`:** O sistema exibe um modal/alerta destacado com o título do trabalho, o(s) nome(s) do(s) apresentador(es) e a mensagem *"Você não foi atribuído para avaliar este trabalho. Tem certeza que deseja continuar?"*, oferecendo o botão **"Cancelar / Meus Trabalhos"** e o botão **"OK, continuar"** (habilitado após contagem regressiva de 5 segundos). Ao confirmar, o backend valida que o simpósio continua `active`, cria o vínculo de atribuição de forma idempotente com `is_self_assigned = true` e redireciona para `/avaliar/{uuid}`, seguindo para o passo 3.
+        *   **Simpósio `draft` ou `closed`:** O sistema bloqueia a auto-atribuição e retorna HTTP `403` com tela amigável: *"Este trabalho não está na sua lista de avaliação."* e botão para "Meus Trabalhos".
     *   **FA03 (Nota acima do máximo do critério):** No passo 6, se o avaliador digitar `2.5` em um critério cujo `max_score` é `2.0`, o sistema bloqueia o salvamento e destaca o campo com erro de validação.
     *   **FA04 (Reavaliação / Edição):** Se o avaliador acessar novamente `/avaliar/{uuid}` de um trabalho já avaliado enquanto o simpósio estiver `active`, o formulário carrega preenchido com as notas anteriores permitindo atualização.
     *   **FA05 (Simpósio encerrado):** Se o simpósio estiver `closed`, o sistema exibe as notas lançadas em modo somente leitura, sem botão de salvar.
@@ -266,6 +273,7 @@ Para garantir a entrega em 48 horas, as seguintes funcionalidades estão explici
 | :--- | :--- | :--- | :--- |
 | `GET/POST` | `/login` | `guest` | Autenticação (suporte a `redirect()->intended()`) |
 | `GET` | `/avaliar/{work:uuid}` | `auth`, `role:evaluator` | Formulário mobile de avaliação via QR Code |
+| `POST` | `/avaliar/{work:uuid}/auto-atribuir` | `auth`, `active`, `role:evaluator` | Confirmação de auto-atribuição consciente em simpósio ativo |
 | `POST` | `/avaliar/{work:uuid}` | `auth`, `role:evaluator` | Persistência/atualização da avaliação |
 | `GET` | `/avaliador/trabalhos` | `auth`, `role:evaluator` | Lista pessoal de trabalhos atribuídos |
 | `GET` | `/admin/dashboard` | `auth`, `role:admin` | Visão geral dos simpósios |

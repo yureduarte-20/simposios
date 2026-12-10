@@ -32,6 +32,12 @@ class AssignmentFactory extends Factory
 
                 return $evaluator->id;
             },
+            'is_self_assigned' => false,
         ];
+    }
+
+    public function selfAssigned(): static
+    {
+        return $this->state(['is_self_assigned' => true]);
     }
 }

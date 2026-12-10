@@ -6,6 +6,31 @@ Formato inspirado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 
 ---
 
+## [Não lançado] - 2026-12-10
+
+### Alterado
+- **DER e documentação de auto-atribuição (`docs/der_simposios.puml`, `docs/der_simposios.png`, `docs/01-visao-e-casos-de-uso.md`, `AGENTS.md`, `README.md`):**
+  - Sincronizado `docs/der_simposios.puml` com as colunas `works.location`, `works.schedule` e `assignments.is_self_assigned` e regerada a imagem `docs/der_simposios.png`.
+  - Atualizados `docs/01-visao-e-casos-de-uso.md` (RF05, RF08, RN03, UC04-FA02), `AGENTS.md` e `README.md` para documentar o fluxo de auto-atribuição consciente (`is_self_assigned`) e o destaque visual **Auto-atribuído** nas telas administrativas.
+- **Regra de Negócio RN03 e UC04-FA02 (`docs/01-visao-e-casos-de-uso.md`):**
+  - Atualizada a **RN03** e o fluxo alternativo **FA02 do UC04** para permitir auto-atribuição consciente pelo avaliador em simpósios com status `active`, mantendo bloqueio padrão `403` para simpósios `draft` e `closed`.
+- **Fluxo `/avaliar/{work:uuid}` e testes (`EvaluationController`, `EvaluationFormTest`):**
+  - Quando um avaliador ativo acessa trabalho não atribuído em simpósio `active`, `EvaluationController::show` passa a renderizar card/modal de confirmação mobile-first em `resources/views/evaluator/evaluations/show.blade.php` com título, apresentadores, mensagem de alerta, botão **Cancelar / Meus Trabalhos** e botão **OK, continuar** com contagem regressiva de 5 segundos via Alpine.js.
+  - Atualizados os testes em `tests/Feature/Evaluator/EvaluationFormTest.php` e `tests/Feature/Policies/EvaluationPolicyTest.php`.
+
+### Adicionado
+- **Indicador de auto-atribuição nas telas administrativas de trabalhos e resultados:**
+  - Incluído `is_self_assigned` nos resultados de `App\Services\Results\SymposiumResults`, `App\Data\Results\WorkEvaluationDetails` e `App\Data\Results\WorkResult` (sem consultas adicionais) e contagem `self_assigned_count` em `App\Livewire\Admin\Works\WorkTable`.
+  - Exibida a badge **Auto-atribuído** junto ao avaliador (concluído e pendente) em `resources/views/admin/works/show.blade.php`, no detalhamento do ranking (`resources/views/livewire/admin/results/ranking-table.blade.php`), no relatório de notas (`resources/views/livewire/admin/results/score-report.blade.php`) e o contador resumido na listagem de trabalhos (`resources/views/livewire/admin/works/work-table.blade.php`).
+  - Adicionados testes em `tests/Unit/Services/SymposiumResultsTest.php` e `tests/Feature/Admin/WorkShowTest.php`.
+- **Indicador `is_self_assigned` em `assignments`:**
+  - Criada a migration `database/migrations/2026_12_10_102500_add_is_self_assigned_to_assignments_table.php` adicionando a coluna booleana `is_self_assigned` (`default(false)`).
+  - Atualizados `App\Models\Assignment`, `App\Models\Work`, `App\Models\User`, `Database\Factories\AssignmentFactory` e `App\Actions\Assignments\SelfAssignEvaluator` para marcar `is_self_assigned = true` apenas em vínculos criados por auto-atribuição.
+  - Adicionadas verificações em `tests/Feature/Evaluator/EvaluationFormTest.php` e `tests/Feature/Domain/AssignmentModelTest.php`.
+- **Auto-atribuição consciente de avaliadores:**
+  - Adicionada a action transacional e idempotente `App\Actions\Assignments\SelfAssignEvaluator`, o método `EvaluationPolicy::selfAssign` e a ability `evaluation.self-assign` em `App\Providers\AppServiceProvider`.
+  - Adicionada a rota `POST /avaliar/{work:uuid}/auto-atribuir` (`evaluation.self-assign`) protegida por `auth`, `active` e `role:evaluator` em `routes/web.php`.
+
 ## [Não lançado] - 2026-12-09
 
 ### Adicionado

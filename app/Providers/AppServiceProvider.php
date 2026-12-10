@@ -24,6 +24,7 @@ class AppServiceProvider extends ServiceProvider
     {
         Gate::define('evaluation.view', [EvaluationPolicy::class, 'view']);
         Gate::define('evaluation.submit', [EvaluationPolicy::class, 'submit']);
+        Gate::define('evaluation.self-assign', [EvaluationPolicy::class, 'selfAssign']);
         URL::forceHttps(app()->isProduction());
     }
 }

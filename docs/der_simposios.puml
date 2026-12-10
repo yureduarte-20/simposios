@@ -114,6 +114,8 @@ entity "works" as works {
   code : VARCHAR(30)
   * title : VARCHAR(500)
   thematic_area_id : BIGINT <<FK, nullable>>
+  location : VARCHAR(150)
+  schedule : VARCHAR(100)
   created_at : TIMESTAMP
   updated_at : TIMESTAMP
   ..
@@ -139,6 +141,7 @@ entity "assignments" as assignments {
   --
   * work_id : BIGINT <<FK>>
   * evaluator_id : BIGINT <<FK users.id, IDX>>
+  * is_self_assigned : BOOLEAN = false
   created_at : TIMESTAMP
   updated_at : TIMESTAMP
   ..

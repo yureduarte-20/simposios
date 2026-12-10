@@ -12,6 +12,7 @@ readonly class WorkEvaluationDetails
      * @param  array<int, array{
      *     evaluator_name: string,
      *     evaluator_email: string,
+     *     is_self_assigned: bool,
      *     total: BigDecimal,
      *     comments: ?string,
      *     updated_at: ?CarbonInterface,
@@ -23,7 +24,7 @@ readonly class WorkEvaluationDetails
      *         score: ?BigDecimal
      *     }>
      * }>  $evaluations
-     * @param  array<int, array{evaluator_name: string, evaluator_email: string}>  $pendingEvaluators
+     * @param  array<int, array{evaluator_name: string, evaluator_email: string, is_self_assigned: bool}>  $pendingEvaluators
      */
     public function __construct(
         public Work $work,

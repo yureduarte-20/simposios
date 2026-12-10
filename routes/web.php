@@ -57,6 +57,10 @@ Route::get('/avaliar/{work:uuid}', [EvaluationController::class, 'show'])
     ->middleware(['auth', 'active', 'role:evaluator'])
     ->name('evaluation.show');
 
+Route::post('/avaliar/{work:uuid}/auto-atribuir', [EvaluationController::class, 'selfAssign'])
+    ->middleware(['auth', 'active', 'role:evaluator'])
+    ->name('evaluation.self-assign');
+
 Route::middleware(['auth', 'active', 'role:evaluator'])
     ->prefix('avaliador')
     ->name('evaluator.')

@@ -78,10 +78,13 @@ class AssignmentModelTest extends TestCase
     public function test_assignment_factory_creates_evaluator_with_evaluator_role(): void
     {
         $assignment = Assignment::factory()->create();
+        $selfAssigned = Assignment::factory()->selfAssigned()->create();
 
         $this->assertNotNull($assignment->work);
         $this->assertNotNull($assignment->evaluator);
         $this->assertTrue($assignment->evaluator->hasRole('evaluator'));
+        $this->assertFalse($assignment->is_self_assigned);
+        $this->assertTrue($selfAssigned->is_self_assigned);
     }
 
     public function test_deleting_work_cascades_assignments_while_deleting_user_is_restricted(): void

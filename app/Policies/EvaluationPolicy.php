@@ -19,6 +19,25 @@ class EvaluationPolicy
         return Response::allow();
     }
 
+    public function selfAssign(User $user, Work $work): Response
+    {
+        if (! $user->is_active || ! $user->hasRole('evaluator')) {
+            return Response::deny('Este trabalho não está na sua lista de avaliação.');
+        }
+
+        $symposium = $work->relationLoaded('symposium')
+            ? $work->symposium
+            : $work->symposium()->first();
+
+        if (! $symposium || ! $symposium->status->acceptsEvaluations()) {
+            return $symposium?->status === SymposiumStatus::Draft
+                ? Response::deny('Este simpósio ainda não foi aberto para avaliações.')
+                : Response::deny('Este simpósio está encerrado e não aceita alterações.');
+        }
+
+        return Response::allow();
+    }
+
     public function submit(User $user, Work $work): Response
     {
         $viewResponse = $this->view($user, $work);

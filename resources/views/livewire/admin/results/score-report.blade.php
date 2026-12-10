@@ -42,6 +42,9 @@
                                     <tr wire:key="score-report-evaluator-{{ $result->work->id }}-{{ $evaluationIndex }}" class="break-inside-avoid border-b border-line bg-canvas/50 print:bg-transparent">
                                         <th scope="rowgroup" colspan="2" class="px-3 py-2 text-left font-semibold text-ink">
                                             {{ $evaluation['evaluator'] }}
+                                            @if ($evaluation['is_self_assigned'])
+                                                <x-badge variant="accent" class="ms-2">Auto-atribuído</x-badge>
+                                            @endif
                                             <span class="float-right tabular-nums">Total: {{ $formatScore($evaluation['total']) }}</span>
                                         </th>
                                     </tr>

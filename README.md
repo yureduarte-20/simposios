@@ -10,12 +10,12 @@ Aplicação web desenvolvida em Laravel para digitalizar e padronizar a avaliaç
 - **Simpósios e Ciclo de Vida:** cadastro, edição e controle de status (`Rascunho` → `Ativo` → `Encerrado`).
 - **Critérios com Teto de 10,00 Pontos:** definição de critérios com `max_score` individual, saldo em tempo real, trava de ativação exigindo soma exata de `10,00` e bloqueio estrutural após ativação/avaliações.
 - **Trabalhos, Áreas Temáticas e Apresentadores:** catálogo de áreas temáticas por simpósio, múltiplos apresentadores por trabalho (com principal definido) e `uuid` imutável para os QR Codes.
-- **Avaliadores e Distribuição:** gestão de contas `evaluator` (com ativação/desativação preservando histórico) e distribuição N:N por avaliador ou por trabalho, protegendo vínculos já avaliados.
+- **Avaliadores e Distribuição:** gestão de contas `evaluator` (com ativação/desativação preservando histórico), distribuição N:N por avaliador ou por trabalho (protegendo vínculos já avaliados) e sinalização de avaliadores **Auto-atribuídos** (`is_self_assigned`) nos trabalhos, ranking e relatório de notas.
 - **Emissão de QR Codes:** visualização/download individual em SVG e página A4 para impressão em lote.
 - **Acompanhamento, Ranking e Relatório:** progresso das avaliações, ranking consolidado com detalhamento por avaliador e relatório imprimível de notas.
 
 ### Área do Avaliador (`evaluator`)
-- **Avaliação via QR Code (`/avaliar/{uuid}`):** formulário mobile-first com redirecionamento automático pós-login (`url.intended`), cálculo da nota total em tempo real, edição enquanto o simpósio estiver ativo e modo somente leitura após encerramento.
+- **Avaliação via QR Code (`/avaliar/{uuid}`):** formulário mobile-first com redirecionamento automático pós-login (`url.intended`), auto-atribuição consciente com confirmação de 5 segundos para trabalhos não atribuídos em simpósios ativos, cálculo da nota total em tempo real, edição enquanto o simpósio estiver ativo e modo somente leitura após encerramento.
 - **Meus Trabalhos (`/avaliador/trabalhos`):** lista pessoal de trabalhos atribuídos com busca e indicação de status (`Pendente` ou `Avaliado`) como alternativa caso a câmera falhe.
 
 ---

@@ -19,7 +19,25 @@ class Assignment extends Model
     protected $fillable = [
         'work_id',
         'evaluator_id',
+        'is_self_assigned',
     ];
+
+    /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'is_self_assigned' => false,
+    ];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'is_self_assigned' => 'boolean',
+        ];
+    }
 
     /**
      * @return BelongsTo<Work, $this>

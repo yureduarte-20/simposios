@@ -116,17 +116,116 @@ class EvaluationFormTest extends TestCase
 
     public function test_unassigned_and_admin_users_receive_forbidden_response_with_friendly_message(): void
     {
-        $work = Work::factory()->for(Symposium::factory()->active())->create();
+        $draftWork = Work::factory()->for(Symposium::factory())->create();
+        $closedWork = Work::factory()->for(Symposium::factory()->closed())->create();
+        $activeWork = Work::factory()->for(Symposium::factory()->active())->create();
         $evaluator = User::factory()->evaluator()->create();
 
-        $this->actingAs($evaluator)->get(route('evaluation.show', $work))
-            ->assertForbidden()
-            ->assertSee('Este trabalho não está na sua lista de avaliação.')
-            ->assertSee('Ir para Meus Trabalhos');
+        foreach ([$draftWork, $closedWork] as $work) {
+            $this->actingAs($evaluator)->get(route('evaluation.show', $work))
+                ->assertForbidden()
+                ->assertSee('Este trabalho não está na sua lista de avaliação.')
+                ->assertSee('Ir para Meus Trabalhos');
+        }
 
         $admin = User::factory()->create();
         $admin->assignRole('admin');
-        $this->actingAs($admin)->get(route('evaluation.show', $work))->assertForbidden();
+        $this->actingAs($admin)->get(route('evaluation.show', $activeWork))->assertForbidden();
+    }
+
+    public function test_unassigned_evaluator_sees_confirmation_modal_instead_of_form_or_forbidden_on_active_symposium(): void
+    {
+        $symposium = Symposium::factory()->active()->create();
+        $work = Work::factory()->for($symposium)->create([
+            'title' => 'Manejo Florestal Sustentável',
+            'code' => 'TRB-099',
+        ]);
+        $evaluator = User::factory()->evaluator()->create();
+
+        $this->actingAs($evaluator)->get(route('evaluation.show', $work))
+            ->assertOk()
+            ->assertSee('Manejo Florestal Sustentável')
+            ->assertSee($work->presenter_names)
+            ->assertSee('Você não foi atribuído para avaliar este trabalho. Tem certeza que deseja continuar?')
+            ->assertSee('Cancelar / Meus Trabalhos')
+            ->assertSee('OK (5s)')
+            ->assertSee('disabled', false)
+            ->assertSee(route('evaluation.self-assign', $work), false)
+            ->assertDontSeeLivewire(EvaluationForm::class)
+            ->assertDontSee('Critérios de avaliação');
+
+        $this->assertDatabaseCount('assignments', 0);
+    }
+
+    public function test_confirming_self_assignment_creates_assignment_and_redirects_to_evaluation_form(): void
+    {
+        $symposium = Symposium::factory()->active()->create();
+        Criterion::factory()->for($symposium)->create(['name' => 'Coerência', 'max_score' => '10.00', 'display_order' => 1]);
+        $work = Work::factory()->for($symposium)->create(['title' => 'Pesquisa Aplicada']);
+        $evaluator = User::factory()->evaluator()->create();
+
+        $this->actingAs($evaluator)
+            ->post(route('evaluation.self-assign', $work))
+            ->assertRedirect(route('evaluation.show', $work));
+
+        $this->assertDatabaseHas('assignments', [
+            'work_id' => $work->id,
+            'evaluator_id' => $evaluator->id,
+            'is_self_assigned' => true,
+        ]);
+
+        $this->actingAs($evaluator)->get(route('evaluation.show', $work))
+            ->assertOk()
+            ->assertSeeLivewire(EvaluationForm::class)
+            ->assertSee('Critérios de avaliação')
+            ->assertSee('Pesquisa Aplicada');
+    }
+
+    public function test_repeated_self_assignment_is_idempotent_without_duplicate_key_error(): void
+    {
+        $symposium = Symposium::factory()->active()->create();
+        $work = Work::factory()->for($symposium)->create();
+        $adminAssignedWork = Work::factory()->for($symposium)->create();
+        $evaluator = User::factory()->evaluator()->create();
+
+        Assignment::create([
+            'work_id' => $adminAssignedWork->id,
+            'evaluator_id' => $evaluator->id,
+            'is_self_assigned' => false,
+        ]);
+
+        $this->actingAs($evaluator)
+            ->post(route('evaluation.self-assign', $work))
+            ->assertRedirect(route('evaluation.show', $work));
+
+        $this->actingAs($evaluator)
+            ->post(route('evaluation.self-assign', $work))
+            ->assertRedirect(route('evaluation.show', $work));
+
+        $this->actingAs($evaluator)
+            ->post(route('evaluation.self-assign', $adminAssignedWork))
+            ->assertRedirect(route('evaluation.show', $adminAssignedWork));
+
+        $this->assertDatabaseCount('assignments', 2);
+        $this->assertTrue(Assignment::query()->where('work_id', $work->id)->firstOrFail()->is_self_assigned);
+        $this->assertFalse(Assignment::query()->where('work_id', $adminAssignedWork->id)->firstOrFail()->is_self_assigned);
+    }
+
+    public function test_self_assignment_is_blocked_for_draft_and_closed_symposia(): void
+    {
+        $evaluator = User::factory()->evaluator()->create();
+        $draftWork = Work::factory()->for(Symposium::factory())->create();
+        $closedWork = Work::factory()->for(Symposium::factory()->closed())->create();
+
+        $this->actingAs($evaluator)
+            ->post(route('evaluation.self-assign', $draftWork))
+            ->assertForbidden();
+
+        $this->actingAs($evaluator)
+            ->post(route('evaluation.self-assign', $closedWork))
+            ->assertForbidden();
+
+        $this->assertDatabaseCount('assignments', 0);
     }
 
     public function test_livewire_rechecks_view_authorization_after_assignment_is_removed(): void
