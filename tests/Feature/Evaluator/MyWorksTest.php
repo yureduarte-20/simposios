@@ -93,6 +93,7 @@ class MyWorksTest extends TestCase
             ->assertSee('1 de 1 trabalhos avaliados')
             ->assertDontSee('Ecologia vegetal')
             ->call('setTab', 'unassigned')
+            ->assertSee('Atenção: só escolha um trabalho no qual você não foi atribuído se o organizador autorizar.')
             ->assertSee('Ecologia vegetal')
             ->assertSee(route('evaluation.show', $unassignedWork), false)
             ->assertDontSee('Pesquisa celular')

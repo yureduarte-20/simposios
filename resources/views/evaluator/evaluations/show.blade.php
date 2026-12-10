@@ -25,6 +25,9 @@
                         <p id="self-assign-description" class="mt-2 text-base leading-relaxed text-ink">
                             Você não foi atribuído para avaliar este trabalho. Tem certeza que deseja continuar?
                         </p>
+                        <p class="mt-2 text-sm font-bold leading-relaxed text-accent-700">
+                            Atenção: só escolha um trabalho no qual você não foi atribuído se o organizador autorizar.
+                        </p>
                     </div>
                 </div>
 

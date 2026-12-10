@@ -97,6 +97,11 @@
             </div>
 
             <div wire:loading.class="pointer-events-none opacity-50 transition-opacity" wire:target="setTab, search">
+            @if ($tab === 'unassigned')
+                <x-alert type="warning" :title="false" :dismissible="false" class="mb-4 font-bold">
+                    Atenção: só escolha um trabalho no qual você não foi atribuído se o organizador autorizar.
+                </x-alert>
+            @endif
             @if ($activeGroups->isEmpty())
                 @if ($hasSearch)
                     <x-empty-state

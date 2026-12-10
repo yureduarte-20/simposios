@@ -162,6 +162,7 @@ class EvaluationFormTest extends TestCase
             ->assertSee('Manejo Florestal Sustentável')
             ->assertSee($work->presenter_names)
             ->assertSee('Você não foi atribuído para avaliar este trabalho. Tem certeza que deseja continuar?')
+            ->assertSee('Atenção: só escolha um trabalho no qual você não foi atribuído se o organizador autorizar.')
             ->assertSee('Cancelar / Meus Trabalhos')
             ->assertSee('OK, continuar')
             ->assertSee('disabled', false)
