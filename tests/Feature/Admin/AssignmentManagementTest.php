@@ -3,6 +3,7 @@
 namespace Tests\Feature\Admin;
 
 use App\Actions\Assignments\SyncAssignments;
+use App\Livewire\Admin\Assignments\AssignmentManager;
 use App\Models\Assignment;
 use App\Models\Evaluation;
 use App\Models\Symposium;
@@ -10,6 +11,7 @@ use App\Models\User;
 use App\Models\Work;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
+use Livewire\Livewire;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
@@ -30,6 +32,7 @@ class AssignmentManagementTest extends TestCase
     {
         $symposium = Symposium::factory()->create();
         $evaluator = User::factory()->evaluator()->create();
+        $symposium->evaluators()->attach($evaluator->id);
         $first = Work::factory()->for($symposium)->create();
         $second = Work::factory()->for($symposium)->create();
         $foreign = Work::factory()->create();
@@ -54,6 +57,7 @@ class AssignmentManagementTest extends TestCase
     {
         $symposium = Symposium::factory()->create();
         $evaluator = User::factory()->evaluator()->create();
+        $symposium->evaluators()->attach($evaluator->id);
         $retained = Work::factory()->for($symposium)->create();
         $evaluated = Work::factory()->for($symposium)->create();
         $other = Work::factory()->for($symposium)->create();
@@ -75,6 +79,7 @@ class AssignmentManagementTest extends TestCase
         $symposium = Symposium::factory()->create();
         $work = Work::factory()->for($symposium)->create();
         $inactive = User::factory()->evaluator()->inactive()->create();
+        $symposium->evaluators()->attach($inactive->id);
         $admin = User::factory()->create();
         $admin->assignRole('admin');
 
@@ -87,5 +92,47 @@ class AssignmentManagementTest extends TestCase
             }
         }
         $this->assertDatabaseCount('assignments', 0);
+    }
+
+    public function test_assignment_manager_lists_only_symposium_linked_evaluators_and_sync_rejects_unlinked(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+        $symposium = Symposium::factory()->active()->create();
+        $work = Work::factory()->for($symposium)->create();
+
+        $linked = User::factory()->evaluator()->create(['name' => 'Avaliador Vinculado']);
+        $unlinked = User::factory()->evaluator()->create(['name' => 'Avaliador Externo']);
+        $symposium->evaluators()->attach($linked->id);
+
+        Livewire::actingAs($admin)->test(AssignmentManager::class, ['symposium' => $symposium])
+            ->assertSee('Avaliador Vinculado')
+            ->assertDontSee('Avaliador Externo')
+            ->set('mode', 'work')
+            ->set('workId', $work->id)
+            ->assertSee('Avaliador Vinculado')
+            ->assertDontSee('Avaliador Externo');
+
+        $sync = app(SyncAssignments::class);
+
+        try {
+            $sync->forEvaluator($symposium, $unlinked, [$work->id]);
+            $this->fail('Avaliador não vinculado ao simpósio deve ser rejeitado em forEvaluator.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('evaluator', $exception->errors());
+        }
+
+        try {
+            $sync->forWork($work, [$unlinked->id]);
+            $this->fail('Avaliador não vinculado ao simpósio deve ser rejeitado em forWork.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('evaluatorIds', $exception->errors());
+        }
+
+        $this->assertDatabaseCount('assignments', 0);
+        $this->assertDatabaseMissing('symposium_evaluator', [
+            'symposium_id' => $symposium->id,
+            'user_id' => $unlinked->id,
+        ]);
     }
 }

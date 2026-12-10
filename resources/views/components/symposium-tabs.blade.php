@@ -21,6 +21,11 @@
             'route' => 'admin.symposia.works.index',
         ],
         [
+            'key' => 'evaluators',
+            'label' => 'Avaliadores',
+            'route' => 'admin.symposia.evaluators.index',
+        ],
+        [
             'key' => 'assignments',
             'label' => 'Distribuição',
             'route' => 'admin.symposia.assignments.index',

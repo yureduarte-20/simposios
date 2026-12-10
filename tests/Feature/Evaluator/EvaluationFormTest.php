@@ -104,7 +104,9 @@ class EvaluationFormTest extends TestCase
     public function test_draft_shows_notice_without_scoring_fields(): void
     {
         $evaluator = User::factory()->evaluator()->create();
-        $work = Work::factory()->for(Symposium::factory())->create();
+        $symposium = Symposium::factory()->create();
+        $symposium->evaluators()->attach($evaluator->id);
+        $work = Work::factory()->for($symposium)->create();
         Assignment::create(['work_id' => $work->id, 'evaluator_id' => $evaluator->id]);
 
         $this->actingAs($evaluator)->get(route('evaluation.show', $work))
@@ -116,10 +118,16 @@ class EvaluationFormTest extends TestCase
 
     public function test_unassigned_and_admin_users_receive_forbidden_response_with_friendly_message(): void
     {
-        $draftWork = Work::factory()->for(Symposium::factory())->create();
-        $closedWork = Work::factory()->for(Symposium::factory()->closed())->create();
-        $activeWork = Work::factory()->for(Symposium::factory()->active())->create();
+        $draftSymposium = Symposium::factory()->create();
+        $closedSymposium = Symposium::factory()->closed()->create();
+        $activeSymposium = Symposium::factory()->active()->create();
+        $draftWork = Work::factory()->for($draftSymposium)->create();
+        $closedWork = Work::factory()->for($closedSymposium)->create();
+        $activeWork = Work::factory()->for($activeSymposium)->create();
         $evaluator = User::factory()->evaluator()->create();
+
+        $draftSymposium->evaluators()->attach($evaluator->id);
+        $closedSymposium->evaluators()->attach($evaluator->id);
 
         foreach ([$draftWork, $closedWork] as $work) {
             $this->actingAs($evaluator)->get(route('evaluation.show', $work))
@@ -127,6 +135,12 @@ class EvaluationFormTest extends TestCase
                 ->assertSee('Este trabalho não está na sua lista de avaliação.')
                 ->assertSee('Ir para Meus Trabalhos');
         }
+
+        // Simpósio ativo não vinculado ao avaliador também retorna 403
+        $this->actingAs($evaluator)->get(route('evaluation.show', $activeWork))
+            ->assertForbidden()
+            ->assertSee('Você não está vinculado a este simpósio.')
+            ->assertSee('Ir para Meus Trabalhos');
 
         $admin = User::factory()->create();
         $admin->assignRole('admin');
@@ -141,6 +155,7 @@ class EvaluationFormTest extends TestCase
             'code' => 'TRB-099',
         ]);
         $evaluator = User::factory()->evaluator()->create();
+        $symposium->evaluators()->attach($evaluator->id);
 
         $this->actingAs($evaluator)->get(route('evaluation.show', $work))
             ->assertOk()
@@ -148,7 +163,7 @@ class EvaluationFormTest extends TestCase
             ->assertSee($work->presenter_names)
             ->assertSee('Você não foi atribuído para avaliar este trabalho. Tem certeza que deseja continuar?')
             ->assertSee('Cancelar / Meus Trabalhos')
-            ->assertSee('OK (5s)')
+            ->assertSee('OK, continuar')
             ->assertSee('disabled', false)
             ->assertSee(route('evaluation.self-assign', $work), false)
             ->assertDontSeeLivewire(EvaluationForm::class)
@@ -163,6 +178,7 @@ class EvaluationFormTest extends TestCase
         Criterion::factory()->for($symposium)->create(['name' => 'Coerência', 'max_score' => '10.00', 'display_order' => 1]);
         $work = Work::factory()->for($symposium)->create(['title' => 'Pesquisa Aplicada']);
         $evaluator = User::factory()->evaluator()->create();
+        $symposium->evaluators()->attach($evaluator->id);
 
         $this->actingAs($evaluator)
             ->post(route('evaluation.self-assign', $work))
@@ -187,6 +203,7 @@ class EvaluationFormTest extends TestCase
         $work = Work::factory()->for($symposium)->create();
         $adminAssignedWork = Work::factory()->for($symposium)->create();
         $evaluator = User::factory()->evaluator()->create();
+        $symposium->evaluators()->attach($evaluator->id);
 
         Assignment::create([
             'work_id' => $adminAssignedWork->id,
@@ -211,11 +228,19 @@ class EvaluationFormTest extends TestCase
         $this->assertFalse(Assignment::query()->where('work_id', $adminAssignedWork->id)->firstOrFail()->is_self_assigned);
     }
 
-    public function test_self_assignment_is_blocked_for_draft_and_closed_symposia(): void
+    public function test_self_assignment_is_blocked_for_draft_closed_and_unlinked_symposia(): void
     {
         $evaluator = User::factory()->evaluator()->create();
-        $draftWork = Work::factory()->for(Symposium::factory())->create();
-        $closedWork = Work::factory()->for(Symposium::factory()->closed())->create();
+        $draftSymposium = Symposium::factory()->create();
+        $closedSymposium = Symposium::factory()->closed()->create();
+        $unlinkedActiveSymposium = Symposium::factory()->active()->create();
+
+        $draftSymposium->evaluators()->attach($evaluator->id);
+        $closedSymposium->evaluators()->attach($evaluator->id);
+
+        $draftWork = Work::factory()->for($draftSymposium)->create();
+        $closedWork = Work::factory()->for($closedSymposium)->create();
+        $unlinkedActiveWork = Work::factory()->for($unlinkedActiveSymposium)->create();
 
         $this->actingAs($evaluator)
             ->post(route('evaluation.self-assign', $draftWork))
@@ -223,6 +248,10 @@ class EvaluationFormTest extends TestCase
 
         $this->actingAs($evaluator)
             ->post(route('evaluation.self-assign', $closedWork))
+            ->assertForbidden();
+
+        $this->actingAs($evaluator)
+            ->post(route('evaluation.self-assign', $unlinkedActiveWork))
             ->assertForbidden();
 
         $this->assertDatabaseCount('assignments', 0);
@@ -252,6 +281,7 @@ class EvaluationFormTest extends TestCase
         $first = Criterion::factory()->for($symposium)->create(['name' => 'Coerência', 'max_score' => '2.00', 'display_order' => 1]);
         $second = Criterion::factory()->for($symposium)->create(['name' => 'Conteúdo', 'max_score' => '8.00', 'display_order' => 2]);
         $work = Work::factory()->for($symposium)->create();
+        $symposium->evaluators()->attach($evaluator->id);
         $assignment = Assignment::create(['work_id' => $work->id, 'evaluator_id' => $evaluator->id]);
 
         return [$evaluator, $work, [$first, $second], $assignment];

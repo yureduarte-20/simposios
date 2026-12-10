@@ -90,7 +90,8 @@ Rota (routes/web.php) -> Controller (app/Http/Controllers) -> View Blade (resour
 2. **RN02 — Validação Dinâmica das Notas:**
    - Todas as notas dos critérios são obrigatórias na avaliação, com até 2 casas decimais e `0.00 <= nota <= criterion.max_score`, garantindo soma `<= 10.00`.
 3. **RN03 — Trava de Distribuição e Auto-Atribuição Consciente:**
-   - Avaliadores só acessam o formulário de avaliação após vínculo registrado em `assignments`. Em simpósios com status `active`, ao acessar `/avaliar/{work:uuid}` de um trabalho não atribuído, o sistema exibe modal/card de confirmação com título, apresentadores, botão "Cancelar / Meus Trabalhos" e botão "OK, continuar" com timer regressivo de 5 segundos; ao confirmar, grava o vínculo de forma idempotente com `is_self_assigned = true`. Em simpósios `draft` ou `closed`, mantém o bloqueio HTTP `403` com página amigável e atalho para "Meus Trabalhos", além de bloquear a auto-atribuição no backend.
+   - Avaliadores só acessam ou avaliam trabalhos pertencentes a simpósios ativos aos quais estejam vinculados na tabela pivot `symposium_evaluator`. Caso contrário, `/avaliar/{work:uuid}` e a auto-atribuição retornam HTTP `403`.
+   - Em simpósios ativos vinculados ao avaliador, trabalhos atribuídos abrem direto o formulário; ao acessar `/avaliar/{work:uuid}` de um trabalho não atribuído, o sistema exibe modal/card de confirmação com título, apresentadores, botão "Cancelar / Meus Trabalhos" e botão "OK, continuar" com timer regressivo de 5 segundos; ao confirmar, grava o vínculo de forma idempotente com `is_self_assigned = true`. Em simpósios `draft` ou `closed`, mantém o bloqueio HTTP `403` e bloqueia a auto-atribuição no backend.
 4. **RN04 — Unicidade e Janela de Edição:**
    - Máximo de 1 avaliação por `(work_id, evaluator_id)`.
    - `draft`: bloqueado para avaliadores; `active`: permite criar/editar; `closed`: somente leitura.

@@ -20,7 +20,7 @@ class SymposiumController extends Controller
 
     public function show(Symposium $symposium): View
     {
-        $symposium->loadCount(['criteria', 'works']);
+        $symposium->loadCount(['criteria', 'works', 'evaluators']);
 
         return view('admin.symposia.show', [
             'symposium' => $symposium,

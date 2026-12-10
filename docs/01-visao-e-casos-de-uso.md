@@ -78,10 +78,10 @@ Para garantir a entrega em 48 horas, as seguintes funcionalidades estão explici
 *   Campos básicos: `name`, `email`, `password` (definida pelo admin no cadastro) e `role = evaluator`.
 
 ### RF05 — Distribuição de Avaliações (Alocação)
-*   O Administrador deve poder atribuir quais trabalhos cada avaliador irá aferir dentro de um simpósio.
-*   O relacionamento é **N:N** (um trabalho pode ser avaliado por múltiplos avaliadores e um avaliador pode aferir múltiplos trabalhos).
-*   A interface deve permitir atribuir trabalhos selecionando por avaliador ou selecionando por trabalho.
-*   Em simpósios com status `active`, o avaliador também pode confirmar auto-atribuição consciente via QR Code/URL de trabalho não atribuído, registrada em `assignments` com `is_self_assigned = true`.
+*   O Administrador deve poder vincular quais avaliadores participam de cada simpósio (`symposium_evaluator`) na aba **Avaliadores** do simpósio e atribuir quais trabalhos cada avaliador irá aferir dentro do simpósio.
+*   O relacionamento entre Simpósios e Avaliadores é **N:N** (`symposium_evaluator`) e o relacionamento de atribuição entre Trabalhos e Avaliadores também é **N:N** (um trabalho pode ser avaliado por múltiplos avaliadores e um avaliador pode aferir múltiplos trabalhos).
+*   A interface deve permitir atribuir trabalhos selecionando por avaliador ou selecionando por trabalho, além de gerenciar quem está vinculado ao simpósio.
+*   Em simpósios com status `active`, o avaliador vinculado ao simpósio também pode confirmar auto-atribuição consciente via QR Code/URL ou pela aba **Não atribuídos**, registrada em `assignments` com `is_self_assigned = true`.
 
 ### RF06 — Emissão de QR Code
 *   O sistema deve gerar um QR Code único para cada trabalho apontando para a URL absoluta `/avaliar/{trabalho_uuid}`.
@@ -130,11 +130,12 @@ Para garantir a entrega em 48 horas, as seguintes funcionalidades estão explici
 *   A nota total atribuída por um avaliador (`SUM(notas_dos_criterios)`) nunca poderá ultrapassar `10.00`.
 
 ### RN03 — Trava de Distribuição e Auto-Atribuição Consciente (Autorização)
-*   Um avaliador só pode visualizar o formulário de notas e salvar avaliações de trabalhos que estejam explicitamente vinculados a ele na tabela de distribuição (`work_evaluator` / `assignments`).
-*   Caso um avaliador ativo (`role:evaluator`) escaneie ou acesse `/avaliar/{uuid}` de um trabalho que não lhe foi atribuído em um simpósio com status `active`, o sistema deve exibir um modal/alerta destacado de confirmação contendo o título do trabalho, o(s) nome(s) do(s) apresentador(es), a mensagem *"Você não foi atribuído para avaliar este trabalho. Tem certeza que deseja continuar?"*, o botão secundário **"Cancelar / Meus Trabalhos"** (retornando para `/avaliador/trabalhos`) e o botão primário **"OK, continuar"** bloqueado por um timer regressivo de 5 segundos.
-*   Ao confirmar após o término do timer, o backend valida novamente que o simpósio está `active`, vincula o avaliador autenticado ao trabalho na tabela de distribuição (`assignments`) de forma idempotente gravando `is_self_assigned = true` (preservando `false` caso o vínculo já tenha sido distribuído pelo administrador) e redireciona para `/avaliar/{uuid}`, liberando o formulário de avaliação.
+*   Um avaliador só pode visualizar e avaliar trabalhos pertencentes a simpósios aos quais esteja explicitamente vinculado na tabela `symposium_evaluator`. Se não estiver vinculado ao simpósio do trabalho, tanto `/avaliar/{uuid}` quanto a auto-atribuição são bloqueadas com HTTP `403`.
+*   Além do vínculo com o simpósio, o avaliador só visualiza o formulário de notas e salva avaliações de trabalhos vinculados a ele na tabela de distribuição (`assignments`).
+*   Caso um avaliador ativo (`role:evaluator`) vinculado ao simpósio escaneie ou acesse `/avaliar/{uuid}` de um trabalho que não lhe foi atribuído em um simpósio com status `active`, o sistema deve exibir um modal/alerta destacado de confirmação contendo o título do trabalho, o(s) nome(s) do(s) apresentador(es), a mensagem *"Você não foi atribuído para avaliar este trabalho. Tem certeza que deseja continuar?"*, o botão secundário **"Cancelar / Meus Trabalhos"** (retornando para `/avaliador/trabalhos`) e o botão primário **"OK, continuar"** bloqueado por um timer regressivo de 5 segundos.
+*   Ao confirmar após o término do timer, o backend valida novamente que o avaliador está vinculado ao simpósio e que o simpósio está `active`, vincula o avaliador autenticado ao trabalho na tabela de distribuição (`assignments`) de forma idempotente gravando `is_self_assigned = true` (preservando `false` caso o vínculo já tenha sido distribuído pelo administrador) e redireciona para `/avaliar/{uuid}`, liberando o formulário de avaliação.
 *   As telas administrativas exibem o indicador **Auto-atribuído** para vínculos e avaliações originados por auto-atribuição (`is_self_assigned = true`).
-*   Em simpósios com status `draft` ou `closed` (ou para usuários sem perfil `evaluator`), o sistema mantém o bloqueio padrão HTTP `403` com a tela amigável informando que o trabalho não pertence à lista de avaliação e o bloqueio de auto-atribuição no backend.
+*   Em simpósios com status `draft` ou `closed` (ou quando o usuário não tem vínculo com o simpósio ou não possui perfil `evaluator`), o sistema mantém o bloqueio padrão HTTP `403` com página amigável e bloqueio de auto-atribuição no backend.
 
 ### RN04 — Unicidade e Janela de Edição da Avaliação
 *   Cada avaliador pode possuir no máximo **uma** avaliação por trabalho (chave única composta por `work_id` e `evaluator_id`).
@@ -200,16 +201,17 @@ Para garantir a entrega em 48 horas, as seguintes funcionalidades estão explici
 
 ---
 
-### UC03 — Cadastrar Avaliadores e Distribuir Trabalhos
+### UC03 — Cadastrar Avaliadores, Vincular ao Simpósio e Distribuir Trabalhos
 *   **Ator Principal:** Administrador (`admin`)
 *   **Pré-condições:** Usuário autenticado como `admin`; simpósio e trabalhos cadastrados.
-*   **Pós-condições:** Avaliadores cadastrados e vinculados aos respectivos trabalhos que deverão aferir.
+*   **Pós-condições:** Avaliadores cadastrados, vinculados aos simpósios em `symposium_evaluator` e atribuídos aos respectivos trabalhos.
 *   **Fluxo Principal:**
     1. O Administrador acessa o menu "Avaliadores", cadastra os membros da banca (nome, e-mail, senha inicial) com perfil `evaluator`.
-    2. Em seguida, acessa a aba "Distribuição" dentro de um simpósio.
-    3. Seleciona um avaliador (ou um trabalho) e marca na lista quais trabalhos serão avaliados por ele.
-    4. O Administrador clica em "Salvar Distribuição".
-    5. O sistema persiste os vínculos na tabela de atribuições e exibe o resumo atualizado de quantos trabalhos cada avaliador possui.
+    2. Dentro do simpósio desejado, na aba **Avaliadores** (`/admin/simposios/{symposium}/avaliadores`), vincula ou remove avaliadores do simpósio. Avaliadores que já concluíram avaliações naquele simpósio têm a remoção bloqueada para preservar os dados lançados.
+    3. Em seguida, acessa a aba **Distribuição** dentro do simpósio.
+    4. Seleciona um avaliador (ou um trabalho) e marca na lista quais trabalhos serão avaliados por ele.
+    5. O Administrador clica em "Salvar Distribuição".
+    6. O sistema persiste os vínculos na tabela de atribuições e exibe o resumo atualizado de quantos trabalhos cada avaliador possui.
 *   **Fluxos Alternativos e Exceções:**
     *   **FA01 (Desvincular trabalho já avaliado):** Se o Administrador tentar remover um vínculo entre avaliador e trabalho que já possui uma avaliação salva, o sistema impede a remoção direta (ou exige confirmação explícita alertando que a avaliação existente será afetada).
 
@@ -244,13 +246,16 @@ Para garantir a entrega em 48 horas, as seguintes funcionalidades estão explici
 
 ---
 
-### UC05 — Consultar Lista Pessoal de Trabalhos (Fallback do QR Code)
+### UC05 — Consultar Lista Pessoal de Trabalhos em Abas (Fallback do QR Code)
 *   **Ator Principal:** Avaliador (`evaluator`)
 *   **Pré-condições:** Usuário autenticado como `evaluator`.
 *   **Fluxo Principal:**
     1. O Avaliador acessa a rota inicial `/avaliador/trabalhos` (ou clica em "Meus Trabalhos").
-    2. O sistema lista todos os trabalhos atribuídos a ele agrupados por simpósio ativo, exibindo título, apresentador, badge de status (`Pendente` ou `Avaliado — Nota X,XX`).
-    3. O Avaliador toca em qualquer trabalho da lista e é direcionado para `/avaliar/{uuid}` (seguindo o fluxo do UC04).
+    2. O sistema considera exclusivamente os simpósios com status `active` aos quais o avaliador está vinculado em `symposium_evaluator` (exibindo estado vazio amigável caso não haja vínculo).
+    3. Os trabalhos desses simpósios vinculados são apresentados em **2 abas (Tabs) com contadores**:
+        *   **Atribuídos a mim (padrão):** lista os trabalhos atribuídos ao avaliador agrupados por simpósio, com badge de status (`Pendente` ou `Avaliado — Nota X,XX`).
+        *   **Não atribuídos:** lista os demais trabalhos dos simpósios vinculados ainda não atribuídos a ele.
+    4. O Avaliador toca em qualquer trabalho da aba **Atribuídos a mim** para abrir o formulário em `/avaliar/{uuid}`, ou toca em um trabalho da aba **Não atribuídos** para acessar `/avaliar/{uuid}` e passar pelo fluxo de confirmação com timer regressivo e auto-atribuição (**UC04 — FA02**).
 
 ---
 
@@ -281,6 +286,7 @@ Para garantir a entrega em 48 horas, as seguintes funcionalidades estão explici
 | `RESOURCE` | `/admin/simposios/{symposium}/criterios` | `auth`, `role:admin` | CRUD de critérios com trava de soma `<= 10.00` |
 | `RESOURCE` | `/admin/simposios/{symposium}/trabalhos` | `auth`, `role:admin` | CRUD de trabalhos e visualização de QR Code |
 | `GET` | `/admin/simposios/{symposium}/qrcodes/imprimir` | `auth`, `role:admin` | Página de impressão em lote de QR Codes |
+| `GET` | `/admin/simposios/{symposium}/avaliadores` | `auth`, `role:admin` | Gerenciamento de avaliadores vinculados ao simpósio |
 | `GET/POST` | `/admin/simposios/{symposium}/distribuicao` | `auth`, `role:admin` | Matriz/formulário de alocação de avaliadores |
 | `GET` | `/admin/simposios/{symposium}/ranking` | `auth`, `role:admin` | Progresso das avaliações e ranking consolidado |
 | `RESOURCE` | `/admin/avaliadores` | `auth`, `role:admin` | CRUD de usuários avaliadores |

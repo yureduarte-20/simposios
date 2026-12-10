@@ -136,6 +136,17 @@ entity "presenters" as presenters {
   INDEX (work_id, is_main)
 }
 
+entity "symposium_evaluator" as symposium_evaluator {
+  * id : BIGINT <<PK>>
+  --
+  * symposium_id : BIGINT <<FK>>
+  * user_id : BIGINT <<FK users.id, IDX>>
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+  ..
+  UNIQUE (symposium_id, user_id)
+}
+
 entity "assignments" as assignments {
   * id : BIGINT <<PK>>
   --
@@ -183,6 +194,8 @@ permissions ||--o{ role_has_permissions : compõe
 symposia ||--o{ criteria : define
 symposia ||--o{ works : reúne
 symposia ||--o{ thematic_areas : define
+symposia ||--o{ symposium_evaluator : vincula
+users ||--o{ symposium_evaluator : "participa (evaluator)"
 thematic_areas |o--o{ works : classifica
 works ||--|{ presenters : "é apresentado por"
 works ||--o{ assignments : "é distribuído em"

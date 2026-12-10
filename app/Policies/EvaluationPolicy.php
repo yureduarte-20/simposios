@@ -7,12 +7,21 @@ use App\Models\Assignment;
 use App\Models\User;
 use App\Models\Work;
 use Illuminate\Auth\Access\Response;
+use Illuminate\Support\Facades\DB;
 
 class EvaluationPolicy
 {
     public function view(User $user, Work $work): Response
     {
-        if (! $user->is_active || ! $user->hasRole('evaluator') || ! Assignment::exists($work, $user)) {
+        if (! $user->is_active || ! $user->hasRole('evaluator')) {
+            return Response::deny('Este trabalho não está na sua lista de avaliação.');
+        }
+
+        if (! $this->isLinkedToSymposium($user, $work)) {
+            return Response::deny('Você não está vinculado a este simpósio.');
+        }
+
+        if (! Assignment::exists($work, $user)) {
             return Response::deny('Este trabalho não está na sua lista de avaliação.');
         }
 
@@ -23,6 +32,10 @@ class EvaluationPolicy
     {
         if (! $user->is_active || ! $user->hasRole('evaluator')) {
             return Response::deny('Este trabalho não está na sua lista de avaliação.');
+        }
+
+        if (! $this->isLinkedToSymposium($user, $work)) {
+            return Response::deny('Você não está vinculado a este simpósio.');
         }
 
         $symposium = $work->relationLoaded('symposium')
@@ -57,5 +70,13 @@ class EvaluationPolicy
         }
 
         return Response::allow();
+    }
+
+    private function isLinkedToSymposium(User $user, Work $work): bool
+    {
+        return DB::table('symposium_evaluator')
+            ->where('symposium_id', $work->symposium_id)
+            ->where('user_id', $user->id)
+            ->exists();
     }
 }

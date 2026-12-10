@@ -7,6 +7,7 @@ use Database\Factories\SymposiumFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Symposium extends Model
@@ -64,6 +65,21 @@ class Symposium extends Model
     public function thematicAreas(): HasMany
     {
         return $this->hasMany(ThematicArea::class)->orderBy('name');
+    }
+
+    /**
+     * @return BelongsToMany<User, $this>
+     */
+    public function evaluators(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'symposium_evaluator', 'symposium_id', 'user_id')
+            ->withTimestamps()
+            ->orderBy('users.name');
+    }
+
+    public function hasEvaluator(User $user): bool
+    {
+        return $this->evaluators()->whereKey($user->id)->exists();
     }
 
     public function hasEvaluations(): bool

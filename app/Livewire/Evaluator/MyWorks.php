@@ -4,7 +4,10 @@ namespace App\Livewire\Evaluator;
 
 use App\Enums\SymposiumStatus;
 use App\Models\Assignment;
+use App\Models\Symposium;
+use App\Models\Work;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Livewire\Component;
@@ -13,42 +16,105 @@ class MyWorks extends Component
 {
     public string $search = '';
 
+    public string $tab = 'assigned';
+
+    public function setTab(string $tab): void
+    {
+        if (in_array($tab, ['assigned', 'unassigned'], true)) {
+            $this->tab = $tab;
+        }
+    }
+
     public function render(): View
     {
+        $user = auth()->user();
         $term = Str::lower(trim($this->search));
-        $assignments = Assignment::query()
-            ->forEvaluator(auth()->user())
-            ->whereHas('work.symposium', fn (Builder $query) => $query->withStatus(SymposiumStatus::Active))
+
+        /** @var Collection<int, Symposium> $linkedSymposia */
+        $linkedSymposia = $user->symposiums()
+            ->withStatus(SymposiumStatus::Active)
+            ->orderBy('name')
+            ->orderBy('edition')
+            ->get();
+
+        if ($linkedSymposia->isEmpty()) {
+            return view('livewire.evaluator.my-works', [
+                'hasLinkedSymposia' => false,
+                'assignedGroups' => collect(),
+                'unassignedGroups' => collect(),
+                'totalWorks' => 0,
+                'completedWorks' => 0,
+                'unassignedCount' => 0,
+                'hasSearch' => $term !== '',
+            ]);
+        }
+
+        $works = Work::query()
+            ->whereIn('symposium_id', $linkedSymposia->modelKeys())
             ->when($term !== '', function (Builder $query) use ($term): void {
                 $like = '%'.$term.'%';
-                $query->whereHas('work', fn (Builder $work) => $work
+                $query->where(fn (Builder $work) => $work
                     ->whereRaw('LOWER(title) LIKE ?', [$like])
                     ->orWhereRaw('LOWER(code) LIKE ?', [$like])
                     ->orWhereRaw('LOWER(location) LIKE ?', [$like]));
             })
-            ->with([
-                'work.symposium',
-                'work.presenters',
-                'work.mainPresenter',
-                'evaluation',
-            ])
+            ->with(['symposium', 'presenters', 'mainPresenter'])
             ->get()
-            ->sortBy(fn (Assignment $assignment): string => $assignment->work->code ?? $assignment->work->title)
-            ->groupBy(fn (Assignment $assignment): int => $assignment->work->symposium_id);
+            ->sortBy(fn (Work $work): string => ($work->code ?? $work->title).' '.$work->title);
 
-        $symposia = $assignments->map(fn ($items) => [
-            'symposium' => $items->first()->work->symposium,
-            'assignments' => $items,
-        ])->sortBy(fn (array $group): string => $group['symposium']->name.' '.$group['symposium']->edition)->values();
+        $assignmentsByWorkId = $works->isEmpty()
+            ? collect()
+            : Assignment::query()
+                ->forEvaluator($user)
+                ->whereIn('work_id', $works->modelKeys())
+                ->with('evaluation')
+                ->get()
+                ->keyBy('work_id');
 
-        $total = $assignments->flatten(1)->count();
-        $completed = $assignments->flatten(1)->filter(fn (Assignment $assignment): bool => $assignment->evaluation !== null)->count();
+        $assignedWorks = collect();
+        $unassignedWorks = collect();
+
+        foreach ($works as $work) {
+            if ($assignmentsByWorkId->has($work->id)) {
+                $assignedWorks->push([
+                    'work' => $work,
+                    'assignment' => $assignmentsByWorkId->get($work->id),
+                ]);
+            } else {
+                $unassignedWorks->push([
+                    'work' => $work,
+                    'assignment' => null,
+                ]);
+            }
+        }
+
+        $totalWorks = $assignedWorks->count();
+        $completedWorks = $assignedWorks->filter(fn (array $item): bool => $item['assignment']->evaluation !== null)->count();
 
         return view('livewire.evaluator.my-works', [
-            'symposia' => $symposia,
-            'totalWorks' => $total,
-            'completedWorks' => $completed,
+            'hasLinkedSymposia' => true,
+            'assignedGroups' => $this->groupBySymposium($assignedWorks),
+            'unassignedGroups' => $this->groupBySymposium($unassignedWorks),
+            'totalWorks' => $totalWorks,
+            'completedWorks' => $completedWorks,
+            'unassignedCount' => $unassignedWorks->count(),
             'hasSearch' => $term !== '',
         ]);
+    }
+
+    /**
+     * @param  Collection<int, array{work: Work, assignment: ?Assignment}>  $items
+     * @return Collection<int, array{symposium: Symposium, items: Collection<int, array{work: Work, assignment: ?Assignment}>}>
+     */
+    private function groupBySymposium(Collection $items): Collection
+    {
+        return $items
+            ->groupBy(fn (array $item): int => $item['work']->symposium_id)
+            ->map(fn (Collection $group): array => [
+                'symposium' => $group->first()['work']->symposium,
+                'items' => $group->values(),
+            ])
+            ->sortBy(fn (array $group): string => $group['symposium']->name.' '.$group['symposium']->edition)
+            ->values();
     }
 }

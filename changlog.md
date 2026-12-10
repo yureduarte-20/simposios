@@ -9,6 +9,10 @@ Formato inspirado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 ## [Não lançado] - 2026-12-10
 
 ### Alterado
+- **Distribuição restrita a avaliadores vinculados em `symposium_evaluator` (`AssignmentManager`, `SyncAssignments`):**
+  - Atualizados `App\Livewire\Admin\Assignments\AssignmentManager` e `resources/views/livewire/admin/assignments/assignment-manager.blade.php` para listar apenas avaliadores vinculados ao simpósio na tabela `symposium_evaluator`, com link para a aba **Avaliadores** quando vazio.
+  - Atualizada `App\Actions\Assignments\SyncAssignments` para rejeitar atribuições (`forEvaluator` e `forWork`) para avaliadores sem vínculo prévio em `symposium_evaluator`, sem criar vínculos implícitos.
+  - Atualizados os testes em `tests/Feature/Admin/AssignmentManagementTest.php` e `tests/Feature/EndToEnd/SymposiumLifecycleTest.php`.
 - **DER e documentação de auto-atribuição (`docs/der_simposios.puml`, `docs/der_simposios.png`, `docs/01-visao-e-casos-de-uso.md`, `AGENTS.md`, `README.md`):**
   - Sincronizado `docs/der_simposios.puml` com as colunas `works.location`, `works.schedule` e `assignments.is_self_assigned` e regerada a imagem `docs/der_simposios.png`.
   - Atualizados `docs/01-visao-e-casos-de-uso.md` (RF05, RF08, RN03, UC04-FA02), `AGENTS.md` e `README.md` para documentar o fluxo de auto-atribuição consciente (`is_self_assigned`) e o destaque visual **Auto-atribuído** nas telas administrativas.
@@ -19,6 +23,13 @@ Formato inspirado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
   - Atualizados os testes em `tests/Feature/Evaluator/EvaluationFormTest.php` e `tests/Feature/Policies/EvaluationPolicyTest.php`.
 
 ### Adicionado
+- **Vínculo Avaliador ↔ Simpósio (`symposium_evaluator`) e listagem em abas na área do avaliador:**
+  - Criada a tabela pivot `symposium_evaluator` (`2026_12_10_153500_create_symposium_evaluator_table.php`) e a migration de backfill idempotente (`2026_12_10_153600_backfill_symposium_evaluator_table.php`) vinculando todos os avaliadores existentes aos simpósios existentes via `insertOrIgnore`.
+  - Configurados os relacionamentos `Symposium::evaluators()`, `Symposium::hasEvaluator()` e `User::symposiums()`/`symposia()`, além da sincronização automática ao distribuir trabalhos em `App\Actions\Assignments\SyncAssignments` e `DemoSymposiumSeeder`.
+  - Adicionado gerenciamento de avaliadores por simpósio no painel Admin (`GET /admin/simposios/{symposium}/avaliadores`, `SymposiumEvaluatorController`, `ManageSymposiumEvaluators`, `SymposiumEvaluatorsManager`, aba em `x-symposium-tabs` e contador em `admin/symposia/show.blade.php`), bloqueando remoção quando houver avaliações concluídas no simpósio.
+  - Atualizada a área do avaliador (`App\Livewire\Evaluator\MyWorks` e `resources/views/livewire/evaluator/my-works.blade.php`) para filtrar apenas simpósios ativos vinculados e exibir os trabalhos em 2 abas com contadores: **Atribuídos a mim** e **Não atribuídos**.
+  - Atualizadas `EvaluationPolicy` e `SelfAssignEvaluator` para exigir vínculo do avaliador ao simpósio do trabalho (HTTP `403` quando não vinculado).
+  - Atualizados `docs/01-visao-e-casos-de-uso.md`, `AGENTS.md`, `docs/der_simposios.puml`, `docs/der_simposios.png` e adicionados testes em `SymposiumEvaluatorManagementTest.php`, `MyWorksTest.php`, `EvaluationFormTest.php` e `EvaluationPolicyTest.php`.
 - **Indicador de auto-atribuição nas telas administrativas de trabalhos e resultados:**
   - Incluído `is_self_assigned` nos resultados de `App\Services\Results\SymposiumResults`, `App\Data\Results\WorkEvaluationDetails` e `App\Data\Results\WorkResult` (sem consultas adicionais) e contagem `self_assigned_count` em `App\Livewire\Admin\Works\WorkTable`.
   - Exibida a badge **Auto-atribuído** junto ao avaliador (concluído e pendente) em `resources/views/admin/works/show.blade.php`, no detalhamento do ranking (`resources/views/livewire/admin/results/ranking-table.blade.php`), no relatório de notas (`resources/views/livewire/admin/results/score-report.blade.php`) e o contador resumido na listagem de trabalhos (`resources/views/livewire/admin/works/work-table.blade.php`).

@@ -96,4 +96,21 @@ class User extends Authenticatable
             ->withPivot('is_self_assigned')
             ->withTimestamps();
     }
+
+    /**
+     * @return BelongsToMany<Symposium, $this>
+     */
+    public function symposiums(): BelongsToMany
+    {
+        return $this->belongsToMany(Symposium::class, 'symposium_evaluator', 'user_id', 'symposium_id')
+            ->withTimestamps();
+    }
+
+    /**
+     * @return BelongsToMany<Symposium, $this>
+     */
+    public function symposia(): BelongsToMany
+    {
+        return $this->symposiums();
+    }
 }

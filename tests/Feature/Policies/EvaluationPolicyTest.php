@@ -31,9 +31,17 @@ class EvaluationPolicyTest extends TestCase
         $evaluator = User::factory()->create();
         $evaluator->assignRole('evaluator');
 
-        $draftWork = Work::factory()->for(Symposium::factory())->create();
-        $activeWork = Work::factory()->for(Symposium::factory()->active())->create();
-        $closedWork = Work::factory()->for(Symposium::factory()->closed())->create();
+        $draftSymposium = Symposium::factory()->create();
+        $activeSymposium = Symposium::factory()->active()->create();
+        $closedSymposium = Symposium::factory()->closed()->create();
+
+        $draftSymposium->evaluators()->attach($evaluator->id);
+        $activeSymposium->evaluators()->attach($evaluator->id);
+        $closedSymposium->evaluators()->attach($evaluator->id);
+
+        $draftWork = Work::factory()->for($draftSymposium)->create();
+        $activeWork = Work::factory()->for($activeSymposium)->create();
+        $closedWork = Work::factory()->for($closedSymposium)->create();
 
         Assignment::create(['work_id' => $draftWork->id, 'evaluator_id' => $evaluator->id]);
         Assignment::create(['work_id' => $activeWork->id, 'evaluator_id' => $evaluator->id]);
@@ -59,7 +67,9 @@ class EvaluationPolicyTest extends TestCase
         $evaluator = User::factory()->create();
         $evaluator->assignRole('evaluator');
 
-        $work = Work::factory()->for(Symposium::factory()->active())->create();
+        $symposium = Symposium::factory()->active()->create();
+        $symposium->evaluators()->attach($evaluator->id);
+        $work = Work::factory()->for($symposium)->create();
 
         $viewResponse = Gate::forUser($evaluator)->inspect('evaluation.view', $work);
         $submitResponse = Gate::forUser($evaluator)->inspect('evaluation.submit', $work);
@@ -94,18 +104,29 @@ class EvaluationPolicyTest extends TestCase
         }
     }
 
-    public function test_self_assign_policy_allows_only_active_evaluators_on_active_symposia(): void
+    public function test_self_assign_policy_allows_only_linked_active_evaluators_on_active_symposia(): void
     {
         $evaluator = User::factory()->evaluator()->create();
         $inactiveEvaluator = User::factory()->inactive()->evaluator()->create();
         $admin = User::factory()->create();
         $admin->assignRole('admin');
 
-        $draftWork = Work::factory()->for(Symposium::factory())->create();
-        $activeWork = Work::factory()->for(Symposium::factory()->active())->create();
-        $closedWork = Work::factory()->for(Symposium::factory()->closed())->create();
+        $draftSymposium = Symposium::factory()->create();
+        $activeSymposium = Symposium::factory()->active()->create();
+        $closedSymposium = Symposium::factory()->closed()->create();
+        $unlinkedSymposium = Symposium::factory()->active()->create();
+
+        $draftSymposium->evaluators()->attach($evaluator->id);
+        $activeSymposium->evaluators()->attach([$evaluator->id, $inactiveEvaluator->id, $admin->id]);
+        $closedSymposium->evaluators()->attach($evaluator->id);
+
+        $draftWork = Work::factory()->for($draftSymposium)->create();
+        $activeWork = Work::factory()->for($activeSymposium)->create();
+        $closedWork = Work::factory()->for($closedSymposium)->create();
+        $unlinkedWork = Work::factory()->for($unlinkedSymposium)->create();
 
         $this->assertTrue(Gate::forUser($evaluator)->allows('evaluation.self-assign', $activeWork));
+        $this->assertTrue(Gate::forUser($evaluator)->denies('evaluation.self-assign', $unlinkedWork));
         $this->assertTrue(Gate::forUser($evaluator)->denies('evaluation.self-assign', $draftWork));
         $this->assertTrue(Gate::forUser($evaluator)->denies('evaluation.self-assign', $closedWork));
         $this->assertTrue(Gate::forUser($inactiveEvaluator)->denies('evaluation.self-assign', $activeWork));

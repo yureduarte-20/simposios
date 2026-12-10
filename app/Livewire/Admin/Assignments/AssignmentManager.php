@@ -87,8 +87,10 @@ class AssignmentManager extends Component
             ->withCount('evaluators')
             ->when($term !== '', fn ($query) => $query->where(fn ($sub) => $sub->whereRaw('LOWER(title) LIKE ?', ['%'.$term.'%'])->orWhereRaw('LOWER(code) LIKE ?', ['%'.$term.'%'])))
             ->orderBy('code')->orderBy('title')->get();
-        $activeEvaluators = User::query()->evaluators()->active()->orderBy('name')->get();
-        $existingEvaluators = $this->symposium->works()->with('evaluators')->get()->flatMap->evaluators->unique('id');
+        $activeEvaluators = $this->symposium->evaluators()->evaluators()->active()->get();
+        $existingEvaluators = $this->symposium->evaluators()->evaluators()
+            ->whereHas('assignments.work', fn ($query) => $query->where('symposium_id', $this->symposium->id))
+            ->get();
         $evaluatorOptions = $activeEvaluators->merge($existingEvaluators)->unique('id')->sortBy('name')->values();
         $summaryEvaluators = $evaluatorOptions->map(fn (User $evaluator): array => [
             'user' => $evaluator,

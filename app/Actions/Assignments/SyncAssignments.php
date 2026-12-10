@@ -21,6 +21,11 @@ class SyncAssignments
             if (! $evaluator->hasRole('evaluator')) {
                 throw ValidationException::withMessages(['evaluator' => 'Selecione um avaliador válido.']);
             }
+            if (! $lockedSymposium->evaluators()->whereKey($evaluator->id)->exists()) {
+                throw ValidationException::withMessages([
+                    'evaluator' => 'Este avaliador não está vinculado a este simpósio. Vincule-o na aba Avaliadores antes de distribuir trabalhos.',
+                ]);
+            }
 
             $workIds = array_values(array_unique(array_map('intval', $workIds)));
             $works = $lockedSymposium->works()->whereIn('id', $workIds)->get();
@@ -60,10 +65,10 @@ class SyncAssignments
 
             $evaluatorIds = array_values(array_unique(array_map('intval', $evaluatorIds)));
             $existingIds = $lockedWork->evaluators()->pluck('users.id')->map(fn ($id) => (int) $id)->all();
-            $allowedIds = User::query()->evaluators()->active()->whereIn('id', $evaluatorIds)->pluck('id')->map(fn ($id) => (int) $id)->all();
+            $allowedIds = $symposium->evaluators()->evaluators()->active()->whereIn('users.id', $evaluatorIds)->pluck('users.id')->map(fn ($id) => (int) $id)->all();
             $grandfatheredIds = array_values(array_intersect($existingIds, $evaluatorIds));
             if (count(array_unique([...$allowedIds, ...$grandfatheredIds])) !== count($evaluatorIds)) {
-                throw ValidationException::withMessages(['evaluatorIds' => 'Selecione somente avaliadores ativos ou vínculos já existentes.']);
+                throw ValidationException::withMessages(['evaluatorIds' => 'Selecione somente avaliadores ativos vinculados a este simpósio ou vínculos já existentes.']);
             }
 
             $this->assertRemovalsAreNotEvaluated($lockedWork->assignments()->with(['evaluator', 'work'])->whereNotIn('evaluator_id', $evaluatorIds)->get());

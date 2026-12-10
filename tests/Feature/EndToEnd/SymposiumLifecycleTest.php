@@ -8,6 +8,7 @@ use App\Livewire\Admin\Criteria\CriteriaManager;
 use App\Livewire\Admin\Evaluators\EvaluatorForm;
 use App\Livewire\Admin\Results\RankingTable;
 use App\Livewire\Admin\Symposia\StatusActions;
+use App\Livewire\Admin\Symposia\SymposiumEvaluatorsManager;
 use App\Livewire\Admin\Symposia\SymposiumForm;
 use App\Livewire\Admin\Works\WorkForm;
 use App\Livewire\Auth\LoginForm;
@@ -84,6 +85,11 @@ class SymposiumLifecycleTest extends TestCase
             ->assertHasNoErrors();
         $evaluator = User::query()->where('email', 'avaliador.e2e@simposio.local')->firstOrFail();
         $this->assertTrue($evaluator->hasRole('evaluator'));
+
+        Livewire::actingAs($this->admin)->test(SymposiumEvaluatorsManager::class, ['symposium' => $symposium])
+            ->call('addEvaluator', $evaluator->id)
+            ->assertHasNoErrors();
+        $this->assertTrue($symposium->fresh()->hasEvaluator($evaluator));
 
         Livewire::actingAs($this->admin)->test(AssignmentManager::class, ['symposium' => $symposium])
             ->set('mode', 'evaluator')

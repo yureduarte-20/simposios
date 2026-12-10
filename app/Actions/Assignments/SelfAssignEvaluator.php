@@ -24,6 +24,10 @@ class SelfAssignEvaluator
                 throw new AuthorizationException('Este trabalho não está na sua lista de avaliação.');
             }
 
+            if (! $lockedSymposium->evaluators()->whereKey($freshEvaluator->id)->exists()) {
+                throw new AuthorizationException('Você não está vinculado a este simpósio.');
+            }
+
             if (! $lockedSymposium->status->acceptsEvaluations()) {
                 throw new AuthorizationException(
                     $lockedSymposium->status === SymposiumStatus::Draft

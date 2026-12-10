@@ -31,6 +31,7 @@ class DemoSymposiumSeeder extends Seeder
         $this->call(RoleSeeder::class);
         $evaluators = $this->evaluators();
         $active = $this->symposium(self::ACTIVE_NAME, SymposiumStatus::Active);
+        $active->evaluators()->syncWithoutDetaching(collect($evaluators)->pluck('id')->all());
         $criteria = $this->criteria($active, [
             ['Coerência', '2.00'],
             ['Domínio no Assunto', '3.00'],
@@ -60,9 +61,11 @@ class DemoSymposiumSeeder extends Seeder
         }
 
         $draft = $this->symposium('Simpósio Demonstrativo em Planejamento', SymposiumStatus::Draft, '2027');
+        $draft->evaluators()->syncWithoutDetaching(collect($evaluators)->pluck('id')->all());
         $this->criteria($draft, [['Critério em configuração', '3.00']]);
 
         $closed = $this->symposium('Simpósio Demonstrativo Encerrado', SymposiumStatus::Closed, '2025');
+        $closed->evaluators()->syncWithoutDetaching(collect($evaluators)->pluck('id')->all());
         $closedCriteria = $this->criteria($closed, [
             ['Coerência', '2.00'],
             ['Domínio no Assunto', '3.00'],

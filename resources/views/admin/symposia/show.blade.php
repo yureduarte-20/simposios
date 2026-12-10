@@ -75,6 +75,10 @@
                             <dt class="text-ink-muted">Trabalhos cadastrados</dt>
                             <dd class="font-medium text-ink tabular-nums">{{ $symposium->works_count }}</dd>
                         </div>
+                        <div class="flex items-center justify-between py-2.5">
+                            <dt class="text-ink-muted">Avaliadores vinculados</dt>
+                            <dd class="font-medium text-ink tabular-nums">{{ $symposium->evaluators_count }}</dd>
+                        </div>
                     </dl>
                 </div>
             </div>
