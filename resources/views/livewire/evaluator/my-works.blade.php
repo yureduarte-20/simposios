@@ -33,12 +33,18 @@
                     aria-selected="{{ $tab === 'assigned' ? 'true' : 'false' }}"
                     aria-controls="panel-assigned"
                     wire:click="setTab('assigned')"
+                    wire:loading.attr="disabled"
+                    wire:target="setTab"
                     @class([
-                        'inline-flex min-h-11 items-center gap-2 border-b-2 px-2 py-2.5 text-sm font-medium transition-colors',
+                        'inline-flex min-h-11 items-center gap-2 border-b-2 px-2 py-2.5 text-sm font-medium transition-colors disabled:opacity-70',
                         'border-brand-600 text-brand-700' => $tab === 'assigned',
                         'border-transparent text-ink-muted hover:border-line hover:text-ink' => $tab !== 'assigned',
                     ])
                 >
+                    <svg wire:loading wire:target="setTab('assigned')" class="size-4 animate-spin text-brand-700" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" />
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v3a5 5 0 0 0-5 5H4Z" />
+                    </svg>
                     <span>Atribuídos a mim</span>
                     <x-badge :variant="$tab === 'assigned' ? 'brand' : 'neutral'" class="tabular-nums">{{ $totalWorks }}</x-badge>
                 </button>
@@ -50,12 +56,18 @@
                     aria-selected="{{ $tab === 'unassigned' ? 'true' : 'false' }}"
                     aria-controls="panel-unassigned"
                     wire:click="setTab('unassigned')"
+                    wire:loading.attr="disabled"
+                    wire:target="setTab"
                     @class([
-                        'inline-flex min-h-11 items-center gap-2 border-b-2 px-2 py-2.5 text-sm font-medium transition-colors',
+                        'inline-flex min-h-11 items-center gap-2 border-b-2 px-2 py-2.5 text-sm font-medium transition-colors disabled:opacity-70',
                         'border-brand-600 text-brand-700' => $tab === 'unassigned',
                         'border-transparent text-ink-muted hover:border-line hover:text-ink' => $tab !== 'unassigned',
                     ])
                 >
+                    <svg wire:loading wire:target="setTab('unassigned')" class="size-4 animate-spin text-brand-700" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" />
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v3a5 5 0 0 0-5 5H4Z" />
+                    </svg>
                     <span>Não atribuídos</span>
                     <x-badge :variant="$tab === 'unassigned' ? 'brand' : 'neutral'" class="tabular-nums">{{ $unassignedCount }}</x-badge>
                 </button>
@@ -68,7 +80,23 @@
             role="tabpanel"
             id="{{ $tab === 'assigned' ? 'panel-assigned' : 'panel-unassigned' }}"
             aria-labelledby="{{ $tab === 'assigned' ? 'tab-assigned' : 'tab-unassigned' }}"
+            class="relative space-y-4"
         >
+            <div
+                wire:loading.flex
+                wire:target="setTab, search"
+                role="status"
+                aria-live="polite"
+                class="items-center gap-2.5 rounded-lg border border-line bg-card px-4 py-3 text-sm font-medium text-ink shadow-xs"
+            >
+                <svg class="size-4 shrink-0 animate-spin text-brand-700" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" />
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v3a5 5 0 0 0-5 5H4Z" />
+                </svg>
+                <span>Carregando trabalhos…</span>
+            </div>
+
+            <div wire:loading.class="pointer-events-none opacity-50 transition-opacity" wire:target="setTab, search">
             @if ($activeGroups->isEmpty())
                 @if ($hasSearch)
                     <x-empty-state
@@ -139,6 +167,7 @@
                     @endforeach
                 </div>
             @endif
+            </div>
         </div>
     @endif
 </div>
