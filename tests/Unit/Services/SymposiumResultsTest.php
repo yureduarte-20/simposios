@@ -46,6 +46,8 @@ class SymposiumResultsTest extends TestCase
         $this->assertSame(2, $summary->completedEvaluations);
         $this->assertSame(1, $summary->pendingEvaluations);
         $this->assertSame(66, $summary->completionPercent);
+        $this->assertSame(1, $summary->evaluatedWorks);
+        $this->assertSame(1, $summary->pendingWorks);
     }
 
     public function test_ranking_averages_only_finished_evaluations_and_shares_positions_for_ties(): void
@@ -110,6 +112,8 @@ class SymposiumResultsTest extends TestCase
 
         $this->assertSame(0, $results->summary($symposium)->completionPercent);
         $this->assertSame(0, $results->summary($symposium)->totalAssignments);
+        $this->assertSame(0, $results->summary($symposium)->evaluatedWorks);
+        $this->assertSame(0, $results->summary($symposium)->pendingWorks);
         $this->assertCount(0, $results->ranking($symposium));
         $this->assertCount(0, $results->evaluatorProgress($symposium));
         $distributions = $results->distributions($symposium);

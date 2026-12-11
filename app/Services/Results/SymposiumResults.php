@@ -28,8 +28,15 @@ class SymposiumResults
             ->count();
         $pending = $totalAssignments - $completed;
         $percent = $totalAssignments === 0 ? 0 : intdiv($completed * 100, $totalAssignments);
+        $evaluatedWorks = $symposium->works()
+            ->whereHas('assignments')
+            ->whereDoesntHave('assignments', fn ($query) => $query->whereDoesntHave('evaluation'))
+            ->count();
+        $pendingWorks = $symposium->works()
+            ->whereHas('assignments', fn ($query) => $query->whereDoesntHave('evaluation'))
+            ->count();
 
-        return new ProgressSummary($totalWorks, $totalAssignments, $completed, $pending, $percent);
+        return new ProgressSummary($totalWorks, $totalAssignments, $completed, $pending, $percent, $evaluatedWorks, $pendingWorks);
     }
 
     /** @return Collection<int, WorkResult> */

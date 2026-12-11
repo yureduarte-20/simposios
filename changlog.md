@@ -9,6 +9,9 @@ Formato inspirado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 ## [Não lançado] - 2026-12-11
 
 ### Adicionado
+- **Contadores de trabalhos avaliados e pendentes nos Resultados:**
+  - Adicionados `evaluatedWorks` (sem avaliador pendente) e `pendingWorks` (com avaliador pendente) em `App\Data\Results\ProgressSummary` e `App\Services\Results\SymposiumResults::summary()`.
+  - Exibidos os cards **Trabalhos avaliados** e **Trabalhos pendentes** em `resources/views/livewire/admin/results/progress-cards.blade.php`, com cobertura em `tests/Unit/Services/SymposiumResultsTest.php` e `tests/Feature/Admin/RankingPageTest.php`.
 - **Quantidade de avaliações realizadas em Meus Trabalhos:**
   - Adicionada contagem `completed_evaluations_count` na consulta de `App\Livewire\Evaluator\MyWorks` e exibida a quantidade de avaliações realizadas por trabalho em `resources/views/livewire/evaluator/my-works.blade.php` (nas abas **Atribuídos a mim** e **Não atribuídos**), com cobertura de teste em `tests/Feature/Evaluator/MyWorksTest.php`.
 - **Gerenciamento de avaliadores na tela de detalhes do trabalho (`/admin/simposios/{symposium}/trabalhos/{work}`):**

@@ -10,5 +10,7 @@ readonly class ProgressSummary
         public int $completedEvaluations,
         public int $pendingEvaluations,
         public int $completionPercent,
+        public int $evaluatedWorks = 0,
+        public int $pendingWorks = 0,
     ) {}
 }

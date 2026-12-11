@@ -96,6 +96,10 @@ class RankingPageTest extends TestCase
             ]);
 
         Livewire::actingAs($admin)->test(ProgressCards::class, ['symposium' => $symposium])
+            ->assertSee('Trabalhos avaliados')
+            ->assertSee('Sem avaliador pendente')
+            ->assertSee('Trabalhos pendentes')
+            ->assertSee('Com avaliador pendente')
             ->assertSee('2')
             ->assertSee('3')
             ->assertSee('2')
