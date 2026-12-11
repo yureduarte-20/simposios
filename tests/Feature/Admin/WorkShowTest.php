@@ -2,7 +2,9 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Enums\SymposiumStatus;
 use App\Livewire\Admin\Results\RankingTable;
+use App\Livewire\Admin\Works\WorkEvaluatorsManager;
 use App\Livewire\Admin\Works\WorkTable;
 use App\Models\Assignment;
 use App\Models\Criterion;
@@ -299,5 +301,84 @@ class WorkShowTest extends TestCase
             ->assertOk()
             ->assertSee('Avaliador Espontâneo')
             ->assertSee('Auto-atribuído');
+    }
+
+    public function test_admin_can_add_and_remove_evaluators_from_work_show_page(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+        $symposium = Symposium::factory()->active()->create();
+        $work = Work::factory()->for($symposium)->create(['title' => 'Trabalho Gerenciável']);
+
+        $linkedPending = User::factory()->evaluator()->create(['name' => 'Avaliador Pendente']);
+        $linkedEvaluated = User::factory()->evaluator()->create(['name' => 'Avaliador Concluído']);
+        $unlinked = User::factory()->evaluator()->create(['name' => 'Avaliador Não Vinculado']);
+        $symposium->evaluators()->attach([$linkedPending->id, $linkedEvaluated->id]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.symposia.works.show', [$symposium, $work]))
+            ->assertOk()
+            ->assertSeeLivewire(WorkEvaluatorsManager::class);
+
+        Livewire::actingAs($admin)
+            ->test(WorkEvaluatorsManager::class, ['symposium' => $symposium, 'work' => $work])
+            ->assertSee('Avaliador Pendente')
+            ->assertDontSee('Avaliador Não Vinculado')
+            ->set('selectedEvaluatorId', (string) $linkedPending->id)
+            ->call('addEvaluator')
+            ->assertHasNoErrors()
+            ->assertRedirect(route('admin.symposia.works.show', [$symposium, $work]));
+
+        $this->assertDatabaseHas('assignments', [
+            'work_id' => $work->id,
+            'evaluator_id' => $linkedPending->id,
+        ]);
+
+        Livewire::actingAs($admin)
+            ->test(WorkEvaluatorsManager::class, ['symposium' => $symposium, 'work' => $work])
+            ->call('addEvaluator', $unlinked->id)
+            ->assertHasErrors(['form']);
+
+        $this->assertDatabaseMissing('assignments', [
+            'work_id' => $work->id,
+            'evaluator_id' => $unlinked->id,
+        ]);
+
+        Livewire::actingAs($admin)
+            ->test(WorkEvaluatorsManager::class, ['symposium' => $symposium, 'work' => $work])
+            ->call('removeEvaluator', $linkedPending->id)
+            ->assertHasNoErrors()
+            ->assertRedirect(route('admin.symposia.works.show', [$symposium, $work]));
+
+        $this->assertDatabaseMissing('assignments', [
+            'work_id' => $work->id,
+            'evaluator_id' => $linkedPending->id,
+        ]);
+
+        $evaluatedAssignment = Assignment::factory()->create([
+            'work_id' => $work->id,
+            'evaluator_id' => $linkedEvaluated->id,
+        ]);
+        Evaluation::factory()->for($evaluatedAssignment)->create(['total_score' => '8.50']);
+
+        Livewire::actingAs($admin)
+            ->test(WorkEvaluatorsManager::class, ['symposium' => $symposium, 'work' => $work])
+            ->call('removeEvaluator', $linkedEvaluated->id)
+            ->assertHasErrors(['form']);
+
+        $this->assertDatabaseHas('assignments', ['id' => $evaluatedAssignment->id]);
+        $this->assertDatabaseCount('evaluations', 1);
+
+        $symposium->forceFill(['status' => SymposiumStatus::Closed])->save();
+
+        Livewire::actingAs($admin)
+            ->test(WorkEvaluatorsManager::class, ['symposium' => $symposium->fresh(), 'work' => $work])
+            ->call('addEvaluator', $linkedPending->id)
+            ->assertHasErrors(['form']);
+
+        $this->assertDatabaseMissing('assignments', [
+            'work_id' => $work->id,
+            'evaluator_id' => $linkedPending->id,
+        ]);
     }
 }

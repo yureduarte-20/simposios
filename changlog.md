@@ -8,6 +8,12 @@ Formato inspirado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 
 ## [Não lançado] - 2026-12-11
 
+### Adicionado
+- **Gerenciamento de avaliadores na tela de detalhes do trabalho (`/admin/simposios/{symposium}/trabalhos/{work}`):**
+  - Criado o componente Livewire `App\Livewire\Admin\Works\WorkEvaluatorsManager` e sua view `resources/views/livewire/admin/works/work-evaluators-manager.blade.php`, embutidos em `resources/views/admin/works/show.blade.php` (ocultos na impressão).
+  - Permite adicionar avaliadores ativos vinculados ao simpósio (`symposium_evaluator`) e remover atribuições pendentes reutilizando `App\Actions\Assignments\SyncAssignments`, mantendo bloqueio para avaliadores já avaliados e simpósios encerrados.
+  - Adicionado teste de feature em `tests/Feature/Admin/WorkShowTest.php`.
+
 ### Alterado
   - Atualizada a listagem do avaliador em `App\Livewire\Evaluator\MyWorks` para ordenar os trabalhos por data e horário (`schedule` crescente, mantendo trabalhos sem horário ao final) e adicionado teste em `tests/Feature/Evaluator/MyWorksTest.php`.
 - **Formatação brasileira de data e horário (`Work::$casts['schedule'] = 'datetime'`):**

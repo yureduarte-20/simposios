@@ -129,6 +129,10 @@
                 </article>
             </section>
 
+            <div class="print:hidden">
+                <livewire:admin.works.work-evaluators-manager :symposium="$symposium" :work="$work" />
+            </div>
+
             <section class="space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <h2 class="font-display text-xl font-semibold text-ink">Avaliações detalhadas</h2>
