@@ -15,6 +15,11 @@
                 <div class="space-y-4">
                     <div>
                         <p class="text-sm font-medium text-ink-muted">{{ $symposium->name }} · {{ $symposium->edition }}</p>
+                        <div class="mt-2 flex flex-wrap items-center gap-2">
+                            <x-badge :variant="$work->normalizedPresentationType() ? 'brand' : 'neutral'">
+                                {{ $work->normalizedPresentationType() ?? 'Não informada' }}
+                            </x-badge>
+                        </div>
                         <h2 class="mt-2 font-display text-2xl font-semibold leading-tight text-ink">{{ $work->title }}</h2>
                         <p class="mt-2 text-sm text-ink-muted">{{ $work->code ?: 'Sem código' }} · {{ $work->mainPresenter?->name }}</p>
                     </div>

@@ -30,7 +30,7 @@ class RankingTable extends Component
     public function render(SymposiumResults $results): View
     {
         return view('livewire.admin.results.ranking-table', [
-            'ranking' => $results->ranking($this->symposium),
+            'rankingGroups' => $results->rankingByPresentationType($this->symposium),
             'formatScore' => fn ($score): string => Decimal::format($score),
         ]);
     }

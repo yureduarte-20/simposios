@@ -17,6 +17,23 @@
             <x-input wire:model="location" id="work-location" name="location" label="Local (opcional)" placeholder="Ex.: Auditório Central, Sala B-12" maxlength="150" :disabled="$readOnly" />
             <x-input wire:model="schedule" id="work-schedule" name="schedule" type="datetime-local" label="Data e horário (opcional)" :disabled="$readOnly" />
             <div class="sm:col-span-2">
+                <x-input
+                    wire:model="type_presentation"
+                    id="work-type-presentation"
+                    name="type_presentation"
+                    list="work-presentation-types"
+                    label="Modalidade de Apresentação (opcional)"
+                    placeholder="Ex.: Comunicação Oral, Banner / Pôster"
+                    maxlength="255"
+                    :disabled="$readOnly"
+                />
+                <datalist id="work-presentation-types">
+                    @foreach ($presentationTypes as $presentationType)
+                        <option value="{{ $presentationType }}"></option>
+                    @endforeach
+                </datalist>
+            </div>
+            <div class="sm:col-span-2">
                 <div class="mb-2 flex min-h-11 items-center justify-between gap-4">
                     <label for="work-area" class="block text-sm font-medium text-ink">Área temática</label>
                     @if (! $readOnly)

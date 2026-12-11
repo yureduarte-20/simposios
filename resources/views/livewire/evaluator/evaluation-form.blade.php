@@ -1,6 +1,11 @@
 <div class="mt-4 space-y-6">
     <header class="border-b border-line pb-5">
         <p class="text-sm font-medium text-ink-muted">{{ $work->symposium->name }} · {{ $work->symposium->edition }}</p>
+        <div class="mt-2 flex flex-wrap items-center gap-2">
+            <x-badge :variant="$work->normalizedPresentationType() ? 'brand' : 'neutral'">
+                {{ $work->normalizedPresentationType() ?? 'Não informada' }}
+            </x-badge>
+        </div>
         <h1 class="mt-2 font-display text-2xl font-semibold leading-tight tracking-tight text-ink sm:text-3xl">{{ $work->title }}</h1>
         <p class="mt-1 text-sm text-ink-muted">{{ $work->code ?: 'Trabalho acadêmico' }}</p>
         <p class="mt-3 text-sm leading-relaxed text-ink-muted">{{ $work->presenter_names }}</p>

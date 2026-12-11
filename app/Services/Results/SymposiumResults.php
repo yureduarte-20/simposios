@@ -13,6 +13,7 @@ use App\Models\Criterion;
 use App\Models\Symposium;
 use App\Models\Work;
 use App\Support\Decimal;
+use Brick\Math\BigDecimal;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
@@ -20,7 +21,7 @@ class SymposiumResults
 {
     public function summary(Symposium $symposium): ProgressSummary
     {
-        $totalWorks = $symposium->works()->active()->count();
+        $totalWorks = $symposium->works()->count();
         $absentWorks = $symposium->works()->absent()->count();
         $totalAssignments = Assignment::query()
             ->whereHas('work', fn ($query) => $query->where('symposium_id', $symposium->id)->active())
@@ -47,6 +48,65 @@ class SymposiumResults
     /** @return Collection<int, WorkResult> */
     public function ranking(Symposium $symposium): Collection
     {
+        return $this->rankResults($this->buildRawResults($symposium));
+    }
+
+    /**
+     * @return Collection<int, array{
+     *     key: string,
+     *     label: string,
+     *     isEmptyType: bool,
+     *     results: Collection<int, WorkResult>
+     * }>
+     */
+    public function rankingByPresentationType(Symposium $symposium): Collection
+    {
+        $rawResults = $this->buildRawResults($symposium);
+        if ($rawResults->isEmpty()) {
+            return collect();
+        }
+
+        return $rawResults
+            ->groupBy(function (array $item): string {
+                $normalized = $item['work']->normalizedPresentationType();
+
+                return $normalized !== null ? Str::lower($normalized) : '__none__';
+            })
+            ->map(function (Collection $items, string $key): array {
+                $isNone = $key === '__none__';
+                $label = $isNone
+                    ? 'Sem modalidade informada'
+                    : ($items->first()['work']->normalizedPresentationType() ?? 'Sem modalidade informada');
+
+                return [
+                    'key' => $key,
+                    'label' => $label,
+                    'isEmptyType' => $isNone,
+                    'results' => $this->rankResults($items),
+                ];
+            })
+            ->sort(function (array $left, array $right): int {
+                if ($left['isEmptyType'] !== $right['isEmptyType']) {
+                    return $left['isEmptyType'] ? 1 : -1;
+                }
+
+                return Str::lower($left['label']) <=> Str::lower($right['label']);
+            })
+            ->values();
+    }
+
+    /**
+     * @return Collection<int, array{
+     *     work: Work,
+     *     presenterNames: string,
+     *     receivedCount: int,
+     *     expectedCount: int,
+     *     finalScore: ?BigDecimal,
+     *     evaluations: array<int, array<string, mixed>>
+     * }>
+     */
+    private function buildRawResults(Symposium $symposium): Collection
+    {
         $works = $symposium->works()
             ->active()
             ->with([
@@ -56,7 +116,7 @@ class SymposiumResults
             ])
             ->get();
 
-        $results = $works->map(function (Work $work): array {
+        return $works->map(function (Work $work): array {
             $evaluations = $work->assignments
                 ->filter(fn (Assignment $assignment): bool => $assignment->evaluation !== null)
                 ->map(fn (Assignment $assignment): array => [
@@ -86,7 +146,21 @@ class SymposiumResults
                 'evaluations' => $evaluations->all(),
             ];
         });
+    }
 
+    /**
+     * @param  Collection<int, array{
+     *     work: Work,
+     *     presenterNames: string,
+     *     receivedCount: int,
+     *     expectedCount: int,
+     *     finalScore: ?BigDecimal,
+     *     evaluations: array<int, array<string, mixed>>
+     * }>  $results
+     * @return Collection<int, WorkResult>
+     */
+    private function rankResults(Collection $results): Collection
+    {
         $sorted = $results->sort(function (array $left, array $right): int {
             if ($left['finalScore'] === null && $right['finalScore'] !== null) {
                 return 1;

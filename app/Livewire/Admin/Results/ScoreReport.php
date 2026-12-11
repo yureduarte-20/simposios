@@ -15,7 +15,7 @@ class ScoreReport extends Component
     public function render(SymposiumResults $results): View
     {
         return view('livewire.admin.results.score-report', [
-            'ranking' => $results->ranking($this->symposium),
+            'rankingGroups' => $results->rankingByPresentationType($this->symposium),
             'formatScore' => fn ($score): string => Decimal::format($score),
         ]);
     }

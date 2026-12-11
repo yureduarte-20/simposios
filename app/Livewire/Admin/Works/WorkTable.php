@@ -21,12 +21,19 @@ class WorkTable extends Component
 
     public string $area = '';
 
+    public string $presentationType = '';
+
     public function updatedSearch(): void
     {
         $this->resetPage();
     }
 
     public function updatedArea(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatedPresentationType(): void
     {
         $this->resetPage();
     }
@@ -57,16 +64,36 @@ class WorkTable extends Component
                 $query->where(function (Builder $sub) use ($like): void {
                     $sub->whereRaw('LOWER(title) LIKE ?', [$like])
                         ->orWhereRaw('LOWER(code) LIKE ?', [$like])
+                        ->orWhereRaw('LOWER(type_presentation) LIKE ?', [$like])
                         ->orWhereHas('presenters', fn (Builder $presenters) => $presenters->whereRaw('LOWER(name) LIKE ?', [$like]))
                         ->orWhereHas('thematicArea', fn (Builder $areas) => $areas->whereRaw('LOWER(name) LIKE ?', [$like]));
                 });
             })
             ->when($this->area !== '', fn (Builder $query) => $query->where('thematic_area_id', $this->area))
+            ->when($this->presentationType !== '', function (Builder $query): void {
+                if ($this->presentationType === '__none__') {
+                    $query->where(fn (Builder $sub) => $sub->whereNull('type_presentation')->orWhereRaw("TRIM(type_presentation) = ''"));
+
+                    return;
+                }
+
+                $query->where('type_presentation', $this->presentationType);
+            })
             ->orderBy('code')->orderBy('title')->paginate(10);
+
+        $presentationTypes = $this->symposium->works()
+            ->whereNotNull('type_presentation')
+            ->pluck('type_presentation')
+            ->map(fn (string $type): string => trim(preg_replace('/\s+/u', ' ', $type) ?? ''))
+            ->filter()
+            ->unique()
+            ->sort()
+            ->values();
 
         return view('livewire.admin.works.work-table', [
             'works' => $works,
             'areas' => $this->symposium->thematicAreas()->get(),
+            'presentationTypes' => $presentationTypes,
             'readOnly' => $this->symposium->fresh()->status->isReadOnly(),
         ]);
     }

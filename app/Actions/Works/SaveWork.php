@@ -11,7 +11,7 @@ class SaveWork
 {
     /**
      * @param  array<int, array{name: string, email?: ?string, institution?: ?string, is_main: bool}>  $presenters
-     * @param  array{code?: ?string, title: string, thematic_area_id?: ?int|string, location?: ?string, schedule?: ?string}  $attributes
+     * @param  array{code?: ?string, title: string, thematic_area_id?: ?int|string, location?: ?string, schedule?: ?string, type_presentation?: ?string}  $attributes
      */
     public function handle(Symposium $symposium, array $attributes, array $presenters, ?Work $work = null): Work
     {
@@ -42,6 +42,7 @@ class SaveWork
                 'thematic_area_id' => $thematicAreaId ?: null,
                 'location' => trim((string) ($attributes['location'] ?? '')) ?: null,
                 'schedule' => trim((string) ($attributes['schedule'] ?? '')) ?: null,
+                'type_presentation' => trim(preg_replace('/\s+/u', ' ', (string) ($attributes['type_presentation'] ?? '')) ?? '') ?: null,
             ]);
             $lockedSymposium->works()->save($work);
 

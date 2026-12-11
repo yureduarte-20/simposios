@@ -175,6 +175,7 @@ class WorkManagementTest extends TestCase
 
         Livewire::test(WorkForm::class, ['symposium' => $symposium])
             ->assertSeeHtml('type="datetime-local"')
+            ->assertSeeHtml('list="work-presentation-types"')
             ->set('title', 'Trabalho inválido')
             ->set('schedule', '14:00 - 15:30')
             ->set('presenters.0.name', 'Maria Silva')
@@ -186,6 +187,7 @@ class WorkManagementTest extends TestCase
             ->set('code', 'TRB-20')
             ->set('location', 'Auditório Central')
             ->set('schedule', '2026-12-10T14:00')
+            ->set('type_presentation', 'Comunicação Oral')
             ->set('presenters.0.name', 'Maria Silva')
             ->call('save')
             ->assertHasNoErrors()
@@ -194,12 +196,15 @@ class WorkManagementTest extends TestCase
         $work = $symposium->works()->where('code', 'TRB-20')->firstOrFail();
         $this->assertSame('Auditório Central', $work->location);
         $this->assertSame('2026-12-10 14:00:00', $work->schedule?->format('Y-m-d H:i:s'));
+        $this->assertSame('Comunicação Oral', $work->type_presentation);
 
         Livewire::test(WorkForm::class, ['symposium' => $symposium, 'work' => $work])
             ->assertSet('location', 'Auditório Central')
             ->assertSet('schedule', '2026-12-10T14:00')
+            ->assertSet('type_presentation', 'Comunicação Oral')
             ->set('location', 'Sala B-12')
             ->set('schedule', '')
+            ->set('type_presentation', '')
             ->call('save')
             ->assertHasNoErrors()
             ->assertRedirect(route('admin.symposia.works.index', $symposium));
@@ -207,6 +212,30 @@ class WorkManagementTest extends TestCase
         $work->refresh();
         $this->assertSame('Sala B-12', $work->location);
         $this->assertNull($work->schedule);
+        $this->assertNull($work->type_presentation);
+    }
+
+    public function test_work_table_displays_and_filters_presentation_type_including_null(): void
+    {
+        $symposium = Symposium::factory()->create();
+        Work::factory()->for($symposium)->create([
+            'title' => 'Pesquisa Oral',
+            'type_presentation' => 'Comunicação Oral',
+        ]);
+        Work::factory()->for($symposium)->create([
+            'title' => 'Pesquisa Sem Modalidade',
+            'type_presentation' => null,
+        ]);
+
+        Livewire::test(WorkTable::class, ['symposium' => $symposium])
+            ->assertSee('Comunicação Oral')
+            ->assertSee('Não informada')
+            ->set('presentationType', 'Comunicação Oral')
+            ->assertSee('Pesquisa Oral')
+            ->assertDontSee('Pesquisa Sem Modalidade')
+            ->set('presentationType', '__none__')
+            ->assertSee('Pesquisa Sem Modalidade')
+            ->assertDontSee('Pesquisa Oral');
     }
 
     public function test_scoped_work_edit_route_returns_not_found_for_another_symposium(): void

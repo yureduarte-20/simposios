@@ -115,17 +115,21 @@ class MyWorksTest extends TestCase
             'title' => 'Trabalho com local',
             'location' => 'Auditório Central',
             'schedule' => '2026-12-10 14:00:00',
+            'type_presentation' => 'Comunicação Oral',
         ]);
         $withoutDetails = Work::factory()->for($symposium)->create([
             'code' => 'LOC-02',
             'title' => 'Trabalho sem local',
             'location' => null,
             'schedule' => null,
+            'type_presentation' => null,
         ]);
         Assignment::create(['work_id' => $withDetails->id, 'evaluator_id' => $evaluator->id]);
         Assignment::create(['work_id' => $withoutDetails->id, 'evaluator_id' => $evaluator->id]);
 
         Livewire::actingAs($evaluator)->test(MyWorks::class)
+            ->assertSee('Comunicação Oral')
+            ->assertSee('Não informada')
             ->assertSee('Local: Auditório Central')
             ->assertSee('Horário: 10/12/2026 14:00')
             ->assertSee('Trabalho sem local')

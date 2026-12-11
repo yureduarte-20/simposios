@@ -116,6 +116,7 @@ entity "works" as works {
   thematic_area_id : BIGINT <<FK, nullable>>
   location : VARCHAR(150)
   schedule : VARCHAR(100)
+  type_presentation : VARCHAR(255)
   * status : VARCHAR(20) = 'active' <<IDX>>
   created_at : TIMESTAMP
   updated_at : TIMESTAMP

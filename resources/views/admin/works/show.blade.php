@@ -6,6 +6,9 @@
                     <div class="flex flex-wrap items-center gap-2.5">
                         <x-badge variant="neutral">{{ $work->code ?: 'Sem código' }}</x-badge>
                         <x-badge :variant="$symposium->status->badgeVariant()">{{ $symposium->status->label() }}</x-badge>
+                        <x-badge :variant="$work->normalizedPresentationType() ? 'brand' : 'neutral'">
+                            {{ $work->normalizedPresentationType() ?? 'Não informada' }}
+                        </x-badge>
                         @if ($work->isAbsent())
                             <x-badge variant="danger">Ausente</x-badge>
                         @endif
@@ -136,6 +139,14 @@
                         <div class="flex items-start justify-between gap-4 py-2.5">
                             <dt class="text-ink-muted">Código</dt>
                             <dd class="text-right font-medium text-ink">{{ $work->code ?: 'Não informado' }}</dd>
+                        </div>
+                        <div class="flex items-start justify-between gap-4 py-2.5">
+                            <dt class="text-ink-muted">Modalidade</dt>
+                            <dd class="text-right font-medium text-ink">
+                                <x-badge :variant="$work->normalizedPresentationType() ? 'brand' : 'neutral'">
+                                    {{ $work->normalizedPresentationType() ?? 'Não informada' }}
+                                </x-badge>
+                            </dd>
                         </div>
                         <div class="flex items-start justify-between gap-4 py-2.5">
                             <dt class="text-ink-muted">Área temática</dt>

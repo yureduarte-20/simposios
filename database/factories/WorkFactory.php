@@ -29,6 +29,7 @@ class WorkFactory extends Factory
             'title' => fake()->sentence(6),
             'location' => null,
             'schedule' => null,
+            'type_presentation' => null,
             'status' => WorkStatus::Active->value,
         ];
     }

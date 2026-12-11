@@ -142,8 +142,11 @@
                                             ])
                                         >
                                             <span class="min-w-0">
-                                                <span class="block text-xs font-medium text-ink-muted">
-                                                    {{ $work->code ?: 'Trabalho' }}
+                                                <span class="flex flex-wrap items-center gap-2 text-xs font-medium text-ink-muted">
+                                                    <span>{{ $work->code ?: 'Trabalho' }}</span>
+                                                    <x-badge :variant="$work->normalizedPresentationType() ? 'brand' : 'neutral'">
+                                                        {{ $work->normalizedPresentationType() ?? 'Não informada' }}
+                                                    </x-badge>
                                                 </span>
                                                 <span class="mt-0.5 block font-medium leading-snug text-ink">{{ $work->title }}</span>
                                                 <span class="mt-0.5 block text-sm text-ink-muted">{{ $work->presenter_names }}</span>

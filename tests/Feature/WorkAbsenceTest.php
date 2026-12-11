@@ -197,7 +197,7 @@ class WorkAbsenceTest extends TestCase
         $results = app(SymposiumResults::class);
         $summary = $results->summary($symposium);
 
-        $this->assertSame(2, $summary->totalWorks);
+        $this->assertSame(3, $summary->totalWorks);
         $this->assertSame(2, $summary->totalAssignments);
         $this->assertSame(1, $summary->completedEvaluations);
         $this->assertSame(1, $summary->pendingEvaluations);

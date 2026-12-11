@@ -28,6 +28,8 @@ class WorkForm extends Component
 
     public string $schedule = '';
 
+    public string $type_presentation = '';
+
     public string $thematicAreaName = '';
 
     public bool $thematicAreaModalOpen = false;
@@ -44,6 +46,7 @@ class WorkForm extends Component
             $this->thematic_area_id = (string) ($work->thematic_area_id ?? '');
             $this->location = $work->location ?? '';
             $this->schedule = $work->schedule?->format('Y-m-d\TH:i') ?? '';
+            $this->type_presentation = $work->type_presentation ?? '';
             $this->presenters = $work->presenters->map(fn ($presenter): array => [
                 'name' => $presenter->name,
                 'email' => $presenter->email ?? '',
@@ -152,6 +155,7 @@ class WorkForm extends Component
             'thematic_area_id' => ['nullable', 'integer', Rule::exists('thematic_areas', 'id')->where('symposium_id', $this->symposium->id)],
             'location' => ['nullable', 'string', 'max:150'],
             'schedule' => ['nullable', 'date_format:Y-m-d\TH:i'],
+            'type_presentation' => ['nullable', 'string', 'max:255'],
             'presenters' => ['required', 'array', 'min:1'],
             'presenters.*.name' => ['required', 'string', 'max:255'],
             'presenters.*.email' => ['nullable', 'email', 'max:255'],
@@ -162,6 +166,7 @@ class WorkForm extends Component
             'title.required' => 'Informe o título do trabalho.',
             'location.max' => 'O local deve ter no máximo 150 caracteres.',
             'schedule.date_format' => 'Informe uma data e horário válidos.',
+            'type_presentation.max' => 'A modalidade de apresentação deve ter no máximo 255 caracteres.',
             'presenters.min' => 'Cadastre ao menos um apresentador.',
             'presenters.*.name.required' => 'Informe o nome de cada apresentador.',
             'presenters.*.email.email' => 'Informe um e-mail válido para o apresentador.',
@@ -181,9 +186,27 @@ class WorkForm extends Component
 
     public function render(): View
     {
+        $existingTypes = $this->symposium->works()
+            ->whereNotNull('type_presentation')
+            ->pluck('type_presentation')
+            ->map(fn (string $value): string => trim(preg_replace('/\s+/u', ' ', $value) ?? ''))
+            ->filter();
+
+        $presentationTypes = collect([
+            'Banner / Pôster',
+            'Comunicação Oral',
+            'Resumo Expandido',
+            'Mesa-Redonda',
+        ])
+            ->merge($existingTypes)
+            ->unique()
+            ->sort()
+            ->values();
+
         return view('livewire.admin.works.work-form', [
             'readOnly' => $this->symposium->fresh()->status->isReadOnly(),
             'thematicAreas' => $this->symposium->thematicAreas()->get(),
+            'presentationTypes' => $presentationTypes,
         ]);
     }
 }

@@ -184,4 +184,38 @@ class RankingPageTest extends TestCase
         Livewire::actingAs($admin)->test(WorkDistributionCharts::class, ['symposium' => $symposium])
             ->assertSee('Nenhum trabalho cadastrado neste simpósio.');
     }
+
+    public function test_ranking_page_groups_works_by_presentation_type_and_restarts_positions(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+        $symposium = Symposium::factory()->active()->create();
+        $criterion = Criterion::factory()->for($symposium)->create(['max_score' => '10.00']);
+        $evaluator = User::factory()->evaluator()->create();
+
+        $oralTop = Work::factory()->for($symposium)->create(['code' => 'O-1', 'title' => 'Oral Nota Alta', 'type_presentation' => 'Comunicação Oral']);
+        $bannerTop = Work::factory()->for($symposium)->create(['code' => 'B-1', 'title' => 'Banner Nota Alta', 'type_presentation' => 'Banner / Pôster']);
+        $nullWork = Work::factory()->for($symposium)->create(['code' => 'S-1', 'title' => 'Trabalho Sem Modalidade', 'type_presentation' => null]);
+        $absentWork = Work::factory()->for($symposium)->absent()->create(['code' => 'A-1', 'title' => 'Trabalho Ausente', 'type_presentation' => 'Comunicação Oral']);
+
+        foreach ([[$oralTop, '9.50'], [$bannerTop, '8.00'], [$nullWork, '7.00'], [$absentWork, '10.00']] as [$work, $score]) {
+            $assignment = Assignment::factory()->create(['work_id' => $work->id, 'evaluator_id' => $evaluator->id]);
+            $evaluation = Evaluation::factory()->for($assignment)->create(['total_score' => $score]);
+            EvaluationScore::factory()->create(['evaluation_id' => $evaluation->id, 'criterion_id' => $criterion->id, 'score' => $score]);
+        }
+
+        Livewire::actingAs($admin)->test(RankingTable::class, ['symposium' => $symposium])
+            ->assertSeeInOrder([
+                'Banner / Pôster',
+                '1º',
+                'Banner Nota Alta',
+                'Comunicação Oral',
+                '1º',
+                'Oral Nota Alta',
+                'Sem modalidade informada',
+                '1º',
+                'Trabalho Sem Modalidade',
+            ])
+            ->assertDontSee('Trabalho Ausente');
+    }
 }

@@ -111,4 +111,59 @@ class ScoreReportTest extends TestCase
         Livewire::actingAs($admin)->test(ScoreReport::class, ['symposium' => $symposium])
             ->assertSeeInOrder(['Com nota', '6,25', 'Sem nota', 'Aguardando avaliação']);
     }
+
+    public function test_score_report_groups_works_by_presentation_type_and_restarts_positions(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+        $symposium = Symposium::factory()->active()->create();
+        $criterion = Criterion::factory()->for($symposium)->create(['name' => 'Domínio', 'max_score' => '10.00']);
+        $evaluator = User::factory()->evaluator()->create(['name' => 'Avaliador Único']);
+
+        $bannerFirst = Work::factory()->for($symposium)->create([
+            'code' => 'B-1',
+            'title' => 'Banner Campeão',
+            'type_presentation' => 'Banner / Pôster',
+        ]);
+        $oralFirst = Work::factory()->for($symposium)->create([
+            'code' => 'O-1',
+            'title' => 'Oral Campeão',
+            'type_presentation' => 'Comunicação Oral',
+        ]);
+        $nullWork = Work::factory()->for($symposium)->create([
+            'code' => 'N-1',
+            'title' => 'Trabalho Sem Modalidade',
+            'type_presentation' => null,
+        ]);
+        $absentWork = Work::factory()->for($symposium)->absent()->create([
+            'code' => 'A-1',
+            'title' => 'Trabalho Ausente',
+            'type_presentation' => 'Comunicação Oral',
+        ]);
+
+        foreach ([[$bannerFirst, '8.50'], [$oralFirst, '9.50'], [$nullWork, '7.00'], [$absentWork, '10.00']] as [$work, $score]) {
+            $assignment = Assignment::factory()->create(['work_id' => $work->id, 'evaluator_id' => $evaluator->id]);
+            $evaluation = Evaluation::factory()->for($assignment)->create(['total_score' => $score]);
+            EvaluationScore::factory()->create(['evaluation_id' => $evaluation->id, 'criterion_id' => $criterion->id, 'score' => $score]);
+        }
+
+        $this->actingAs($admin)
+            ->get(route('admin.symposia.score-report', $symposium))
+            ->assertOk()
+            ->assertSeeInOrder([
+                'Modalidade de apresentação',
+                'Banner / Pôster',
+                'Posição 1º',
+                'Banner Campeão',
+                'Modalidade de apresentação',
+                'Comunicação Oral',
+                'Posição 1º',
+                'Oral Campeão',
+                'Modalidade de apresentação',
+                'Sem modalidade informada',
+                'Posição 1º',
+                'Trabalho Sem Modalidade',
+            ])
+            ->assertDontSee('Trabalho Ausente');
+    }
 }

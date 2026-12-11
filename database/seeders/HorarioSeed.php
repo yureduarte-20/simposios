@@ -27,14 +27,9 @@ class HorarioSeed extends Seeder
         $sim = Symposium::first();
         foreach ($collections as $row) {
             $code = $row['numero'];
-            $date = Carbon::parse($row['Data'])->format('Y-m-d');
-            $time = $row['Horário'] instanceof DateTimeInterface
-                ? $row['Horário']->format('H:i:s')
-                : trim((string) ($row['Horário'] ?? ''));
-
-            $newDate = trim("{$date} {$time}");
+            $type_presentation = $row['Modalidade'];
             Work::where('code', $code)->where('symposium_id', $sim->id)->update([
-               'schedule' => $newDate,
+               'type_presentation' => $type_presentation
             ]);
         }
     }

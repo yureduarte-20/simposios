@@ -29,6 +29,7 @@ class Work extends Model
         'location',
         'schedule',
         'uuid',
+        'type_presentation',
     ];
 
     protected $attributes = [
@@ -135,6 +136,13 @@ class Work extends Model
     public function scopeAbsent(Builder $query): Builder
     {
         return $query->where('status', WorkStatus::Absent->value);
+    }
+
+    public function normalizedPresentationType(): ?string
+    {
+        $normalized = trim(preg_replace('/\s+/u', ' ', (string) $this->type_presentation) ?? '');
+
+        return $normalized !== '' ? $normalized : null;
     }
 
     /**

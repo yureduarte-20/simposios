@@ -2,6 +2,7 @@
 
 namespace Tests\Unit\Services;
 
+use App\Enums\WorkStatus;
 use App\Models\Assignment;
 use App\Models\Criterion;
 use App\Models\Evaluation;
@@ -336,6 +337,48 @@ class SymposiumResultsTest extends TestCase
         $largeCount = $this->countWorkDetailsQueries($symposium, $work->id);
 
         $this->assertSame($smallCount, $largeCount);
+    }
+
+    public function test_ranking_by_presentation_type_groups_restarts_positions_places_nulls_last_and_excludes_absent(): void
+    {
+        $symposium = Symposium::factory()->active()->create();
+        [$works, $evaluators, $criteria] = $this->createWorksAndEvaluators($symposium, 6, 1);
+
+        $works[0]->update(['code' => 'OR-1', 'title' => 'Oral Segundo', 'type_presentation' => 'Comunicação Oral']);
+        $works[1]->update(['code' => 'OR-2', 'title' => 'Oral Primeiro', 'type_presentation' => 'Comunicação Oral']);
+        $works[2]->update(['code' => 'BN-1', 'title' => 'Banner Único', 'type_presentation' => 'Banner / Pôster']);
+        $works[3]->update(['code' => 'NN-1', 'title' => 'Sem Modalidade Avaliado', 'type_presentation' => null]);
+        $works[4]->update(['code' => 'NN-2', 'title' => 'Vazio Pendente', 'type_presentation' => '   ']);
+        $works[5]->update(['code' => 'AB-1', 'title' => 'Oral Ausente', 'type_presentation' => 'Comunicação Oral']);
+        $works[5]->forceFill(['status' => WorkStatus::Absent])->save();
+
+        $this->assign($works[0], $evaluators[0], '7.50', $criteria[0]);
+        $this->assign($works[1], $evaluators[0], '9.20', $criteria[0]);
+        $this->assign($works[2], $evaluators[0], '8.10', $criteria[0]);
+        $this->assign($works[3], $evaluators[0], '6.50', $criteria[0]);
+        $this->assign($works[4], $evaluators[0]);
+        $this->assign($works[5], $evaluators[0], '10.00', $criteria[0]);
+
+        $groups = app(SymposiumResults::class)->rankingByPresentationType($symposium);
+
+        $this->assertSame(
+            ['Banner / Pôster', 'Comunicação Oral', 'Sem modalidade informada'],
+            $groups->pluck('label')->all(),
+        );
+
+        $bannerGroup = $groups[0]['results'];
+        $this->assertSame([1], $bannerGroup->pluck('position')->all());
+        $this->assertSame(['Banner Único'], $bannerGroup->pluck('work.title')->all());
+
+        $oralGroup = $groups[1]['results'];
+        $this->assertSame([1, 2], $oralGroup->pluck('position')->all());
+        $this->assertSame(['Oral Primeiro', 'Oral Segundo'], $oralGroup->pluck('work.title')->all());
+        $this->assertNotContains('Oral Ausente', $oralGroup->pluck('work.title')->all());
+
+        $noneGroup = $groups[2]['results'];
+        $this->assertTrue($groups[2]['isEmptyType']);
+        $this->assertSame([1, null], $noneGroup->pluck('position')->all());
+        $this->assertSame(['Sem Modalidade Avaliado', 'Vazio Pendente'], $noneGroup->pluck('work.title')->all());
     }
 
     /** @return array{array<int, Work>, array<int, User>, array<int, Criterion>} */

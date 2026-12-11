@@ -22,7 +22,12 @@
                         <div class="mb-3 text-sm font-medium text-ink">{{ $symposium->name }} · {{ $symposium->edition }}</div>
                         <div class="w-40 [&_svg]:h-auto [&_svg]:w-full print:w-36" role="img" aria-label="QR Code para avaliar {{ $item['work']->title }}">{!! $item['svg'] !!}</div>
                         <div class="mt-3 space-y-1">
-                            <p class="text-xs font-semibold text-ink-muted">{{ $item['work']->code ?: 'Trabalho acadêmico' }}</p>
+                            <div class="flex flex-wrap items-center justify-center gap-1.5">
+                                <p class="text-xs font-semibold text-ink-muted">{{ $item['work']->code ?: 'Trabalho acadêmico' }}</p>
+                                <x-badge :variant="$item['work']->normalizedPresentationType() ? 'brand' : 'neutral'">
+                                    {{ $item['work']->normalizedPresentationType() ?? 'Não informada' }}
+                                </x-badge>
+                            </div>
                             <h2 class="text-sm font-semibold leading-snug text-ink">{{ $item['work']->title }}</h2>
                             <p class="text-xs text-ink-muted">{{ $item['work']->mainPresenter?->name }}</p>
                         </div>

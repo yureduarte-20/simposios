@@ -71,7 +71,7 @@ Para garantir a entrega em 48 horas, as seguintes funcionalidades estão explici
 
 ### RF03 — Gestão de Trabalhos e Apresentadores
 *   O Administrador deve poder criar, listar, editar e remover trabalhos vinculados a um simpósio.
-*   Campos do Trabalho: `symposium_id`, `uuid` (gerado automaticamente), `code` (código identificador opcional, ex: `TRB-014`), `title` (título do trabalho), `presenter_name` (nome do apresentador principal ou lista de apresentadores), `presenter_email` (opcional), `presenter_institution` (opcional), `thematic_area_id` (opcional, relacionado ao catálogo de áreas temáticas do simpósio), `location` (opcional), `schedule` (opcional) e `status` (`active` / `absent`, padrão `active`). O administrador seleciona uma área existente ou cria uma nova sem sair do formulário do trabalho.
+*   Campos do Trabalho: `symposium_id`, `uuid` (gerado automaticamente), `code` (código identificador opcional, ex: `TRB-014`), `title` (título do trabalho), `presenter_name` (nome do apresentador principal ou lista de apresentadores), `presenter_email` (opcional), `presenter_institution` (opcional), `thematic_area_id` (opcional, relacionado ao catálogo de áreas temáticas do simpósio), `location` (opcional), `schedule` (opcional), `type_presentation` (modalidade de apresentação opcional, ex: *Comunicação Oral*, *Banner / Pôster*) e `status` (`active` / `absent`, padrão `active`). O administrador seleciona uma área existente ou cria uma nova sem sair do formulário do trabalho.
 *   O Administrador pode declarar um trabalho como **Ausente** (`absent`) ou reativá-lo (`active`) diretamente na página de detalhes do trabalho (exceto em simpósios encerrados).
 
 ### RF04 — Gestão de Avaliadores
@@ -268,7 +268,7 @@ Para garantir a entrega em 48 horas, as seguintes funcionalidades estão explici
     1. O Administrador acessa o painel do simpósio.
     2. O sistema exibe cards de resumo: total de trabalhos, total de alocações, avaliações concluídas, avaliações pendentes e percentual de conclusão.
     3. O Administrador acessa a aba "Resultados / Ranking".
-    4. O sistema lista os trabalhos ordenados de forma decrescente pela média final consolidada, exibindo: posição, título, apresentador, quantidade de avaliações recebidas vs. esperadas (ex: `2/3`) e média final.
+    4. O sistema exibe o **Ranking de Trabalhos** agrupado por modalidade (`type_presentation`) em seções distintas — com registros `null`/vazios reunidos ao final em **"Sem modalidade informada"** —, ordenando os trabalhos de forma decrescente pela média final consolidada e reiniciando a numeração de posição (`1º`, `2º`, `3º`...) em cada modalidade (com posição, título, apresentador, quantidade de avaliações recebidas vs. esperadas e média final, ou *"Aguardando avaliação"*). Trabalhos `absent` permanecem excluídos do ranking.
     5. Ao clicar em um trabalho, o Administrador visualiza o detalhamento das notas atribuídas por cada avaliador em cada critério, bem como eventuais observações.
     6. Ao final do evento, o Administrador altera o status do simpósio para `closed` (Encerrado), travando todas as avaliações para edição.
 
