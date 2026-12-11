@@ -150,7 +150,7 @@
                                                             <span>Local: {{ $work->location }}</span>
                                                         @endif
                                                         @if ($work->schedule)
-                                                            <span class="tabular-nums">Horário: {{ $work->schedule }}</span>
+                                                            <span class="tabular-nums">Horário: {{ $work->schedule->format('d/m/Y H:i') }}</span>
                                                         @endif
                                                     </span>
                                                 @endif

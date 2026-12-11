@@ -43,7 +43,7 @@ class WorkForm extends Component
             $this->title = $work->title;
             $this->thematic_area_id = (string) ($work->thematic_area_id ?? '');
             $this->location = $work->location ?? '';
-            $this->schedule = $work->schedule ?? '';
+            $this->schedule = $work->schedule?->format('Y-m-d\TH:i') ?? '';
             $this->presenters = $work->presenters->map(fn ($presenter): array => [
                 'name' => $presenter->name,
                 'email' => $presenter->email ?? '',
@@ -151,7 +151,7 @@ class WorkForm extends Component
             'title' => ['required', 'string', 'max:500'],
             'thematic_area_id' => ['nullable', 'integer', Rule::exists('thematic_areas', 'id')->where('symposium_id', $this->symposium->id)],
             'location' => ['nullable', 'string', 'max:150'],
-            'schedule' => ['nullable', 'string', 'max:100'],
+            'schedule' => ['nullable', 'date'],
             'presenters' => ['required', 'array', 'min:1'],
             'presenters.*.name' => ['required', 'string', 'max:255'],
             'presenters.*.email' => ['nullable', 'email', 'max:255'],
@@ -161,7 +161,7 @@ class WorkForm extends Component
             'code.unique' => 'Este código já está cadastrado neste simpósio.',
             'title.required' => 'Informe o título do trabalho.',
             'location.max' => 'O local deve ter no máximo 150 caracteres.',
-            'schedule.max' => 'O horário deve ter no máximo 100 caracteres.',
+            'schedule.date' => 'Informe uma data e horário válidos.',
             'presenters.min' => 'Cadastre ao menos um apresentador.',
             'presenters.*.name.required' => 'Informe o nome de cada apresentador.',
             'presenters.*.email.email' => 'Informe um e-mail válido para o apresentador.',

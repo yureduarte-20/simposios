@@ -15,7 +15,7 @@
             <x-input wire:model="title" id="work-title" name="title" label="Título do trabalho" required :disabled="$readOnly" />
             <x-input wire:model="code" id="work-code" name="code" label="Código (opcional)" :disabled="$readOnly" />
             <x-input wire:model="location" id="work-location" name="location" label="Local (opcional)" placeholder="Ex.: Auditório Central, Sala B-12" maxlength="150" :disabled="$readOnly" />
-            <x-input wire:model="schedule" id="work-schedule" name="schedule" label="Horário (opcional)" placeholder="Ex.: 14:00 - 15:30" maxlength="100" :disabled="$readOnly" />
+            <x-input wire:model="schedule" id="work-schedule" name="schedule" type="datetime-local" label="Data e horário (opcional)" :disabled="$readOnly" />
             <div class="sm:col-span-2">
                 <div class="mb-2 flex min-h-11 items-center justify-between gap-4">
                     <label for="work-area" class="block text-sm font-medium text-ink">Área temática</label>

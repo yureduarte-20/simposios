@@ -6,6 +6,18 @@ Formato inspirado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 
 ---
 
+## [Não lançado] - 2026-12-11
+
+### Alterado
+- **Formatação brasileira de data e horário (`Work::$casts['schedule'] = 'datetime'`):**
+  - Atualizadas as listagens de trabalhos em `resources/views/livewire/evaluator/my-works.blade.php`, `resources/views/livewire/admin/works/work-table.blade.php` e detalhes em `resources/views/admin/works/show.blade.php` para exibir `$work->schedule` no formato `d/m/Y H:i`.
+  - Atualizados `App\Livewire\Admin\Works\WorkForm` e `resources/views/livewire/admin/works/work-form.blade.php` para editar `schedule` com `type="datetime-local"` (`Y-m-d\TH:i`) e validação `nullable|date`.
+  - Atualizados os testes em `tests/Feature/Evaluator/MyWorksTest.php`, `tests/Feature/Admin/WorkManagementTest.php` e `tests/Feature/Admin/WorkShowTest.php`.
+
+### Corrigido
+- **`Database\Seeders\HorarioSeed`:**
+  - Tratada a conversão de objetos `DateTimeInterface` (`DateTimeImmutable`) retornados pelo `FastExcel` na coluna `Horário`.
+
 ## [Não lançado] - 2026-12-10
 
 ### Alterado

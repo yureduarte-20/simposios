@@ -169,7 +169,7 @@ class WorkManagementTest extends TestCase
             ->set('title', 'Trabalho com local e horário')
             ->set('code', 'TRB-20')
             ->set('location', 'Auditório Central')
-            ->set('schedule', '14:00 - 15:30')
+            ->set('schedule', '2026-12-10T14:00')
             ->set('presenters.0.name', 'Maria Silva')
             ->call('save')
             ->assertHasNoErrors()
@@ -177,11 +177,11 @@ class WorkManagementTest extends TestCase
 
         $work = $symposium->works()->where('code', 'TRB-20')->firstOrFail();
         $this->assertSame('Auditório Central', $work->location);
-        $this->assertSame('14:00 - 15:30', $work->schedule);
+        $this->assertSame('2026-12-10 14:00:00', $work->schedule?->format('Y-m-d H:i:s'));
 
         Livewire::test(WorkForm::class, ['symposium' => $symposium, 'work' => $work])
             ->assertSet('location', 'Auditório Central')
-            ->assertSet('schedule', '14:00 - 15:30')
+            ->assertSet('schedule', '2026-12-10T14:00')
             ->set('location', 'Sala B-12')
             ->set('schedule', '')
             ->call('save')

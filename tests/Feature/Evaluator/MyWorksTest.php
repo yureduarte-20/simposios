@@ -114,7 +114,7 @@ class MyWorksTest extends TestCase
             'code' => 'LOC-01',
             'title' => 'Trabalho com local',
             'location' => 'Auditório Central',
-            'schedule' => '14:00 - 15:30',
+            'schedule' => '2026-12-10 14:00:00',
         ]);
         $withoutDetails = Work::factory()->for($symposium)->create([
             'code' => 'LOC-02',
@@ -127,7 +127,7 @@ class MyWorksTest extends TestCase
 
         Livewire::actingAs($evaluator)->test(MyWorks::class)
             ->assertSee('Local: Auditório Central')
-            ->assertSee('Horário: 14:00 - 15:30')
+            ->assertSee('Horário: 10/12/2026 14:00')
             ->assertSee('Trabalho sem local')
             ->set('search', 'Auditório')
             ->assertSee('Trabalho com local')

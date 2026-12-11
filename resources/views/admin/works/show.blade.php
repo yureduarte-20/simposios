@@ -96,7 +96,7 @@
                         </div>
                         <div class="flex items-start justify-between gap-4 py-2.5">
                             <dt class="text-ink-muted">Horário</dt>
-                            <dd class="text-right font-medium text-ink">{{ $work->schedule ?: 'Não informado' }}</dd>
+                            <dd class="text-right font-medium tabular-nums text-ink">{{ $work->schedule?->format('d/m/Y H:i') ?: 'Não informado' }}</dd>
                         </div>
                     </dl>
                 </article>

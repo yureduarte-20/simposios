@@ -66,7 +66,7 @@ class WorkShowTest extends TestCase
             'title' => 'Manejo Sustentável na Amazônia',
             'thematic_area_id' => $area->id,
             'location' => 'Auditório Central',
-            'schedule' => '10/12 · 14h',
+            'schedule' => '2026-12-10 14:00:00',
         ]);
         $work->presenters()->delete();
         Presenter::factory()->main()->for($work)->create([
@@ -118,7 +118,7 @@ class WorkShowTest extends TestCase
             ->assertSee('Manejo Sustentável na Amazônia')
             ->assertSee('Ciências Agrárias')
             ->assertSee('Auditório Central')
-            ->assertSee('10/12 · 14h')
+            ->assertSee('10/12/2026 14:00')
             ->assertSee('Ana Principal')
             ->assertSee('Principal')
             ->assertSee('Bruno Coautor')

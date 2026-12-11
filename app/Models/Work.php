@@ -28,6 +28,7 @@ class Work extends Model
         'schedule',
         'uuid',
     ];
+    protected $casts =['schedule' => 'datetime'];
 
     protected static function booted(): void
     {
