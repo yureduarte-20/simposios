@@ -134,6 +134,40 @@ class MyWorksTest extends TestCase
             ->assertDontSee('Trabalho sem local');
     }
 
+    public function test_orders_works_by_schedule_ascending_with_null_schedules_last(): void
+    {
+        $evaluator = User::factory()->evaluator()->create();
+        $symposium = Symposium::factory()->active()->create();
+        $symposium->evaluators()->attach($evaluator->id);
+
+        $noSchedule = Work::factory()->for($symposium)->create([
+            'code' => 'ORD-01',
+            'title' => 'Trabalho Sem Horário',
+            'schedule' => null,
+        ]);
+        $later = Work::factory()->for($symposium)->create([
+            'code' => 'ORD-02',
+            'title' => 'Trabalho Mais Tarde',
+            'schedule' => '2026-12-11 16:00:00',
+        ]);
+        $earlier = Work::factory()->for($symposium)->create([
+            'code' => 'ORD-03',
+            'title' => 'Trabalho Mais Cedo',
+            'schedule' => '2026-12-10 09:00:00',
+        ]);
+
+        Assignment::create(['work_id' => $noSchedule->id, 'evaluator_id' => $evaluator->id]);
+        Assignment::create(['work_id' => $later->id, 'evaluator_id' => $evaluator->id]);
+        Assignment::create(['work_id' => $earlier->id, 'evaluator_id' => $evaluator->id]);
+
+        Livewire::actingAs($evaluator)->test(MyWorks::class)
+            ->assertSeeInOrder([
+                'Trabalho Mais Cedo',
+                'Trabalho Mais Tarde',
+                'Trabalho Sem Horário',
+            ]);
+    }
+
     public function test_shows_empty_states_for_unlinked_evaluator_and_for_linked_evaluator_without_assignments(): void
     {
         $unlinkedEvaluator = User::factory()->evaluator()->create();

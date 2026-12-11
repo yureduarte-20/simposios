@@ -60,7 +60,12 @@ class MyWorks extends Component
             })
             ->with(['symposium', 'presenters', 'mainPresenter'])
             ->get()
-            ->sortBy(fn (Work $work): string => ($work->code ?? $work->title).' '.$work->title);
+            ->sortBy(fn (Work $work): array => [
+                $work->schedule === null ? 1 : 0,
+                $work->schedule?->timestamp ?? 0,
+                $work->code ?? $work->title,
+                $work->title,
+            ]);
 
         $assignmentsByWorkId = $works->isEmpty()
             ? collect()

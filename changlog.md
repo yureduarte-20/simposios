@@ -9,6 +9,7 @@ Formato inspirado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 ## [Não lançado] - 2026-12-11
 
 ### Alterado
+  - Atualizada a listagem do avaliador em `App\Livewire\Evaluator\MyWorks` para ordenar os trabalhos por data e horário (`schedule` crescente, mantendo trabalhos sem horário ao final) e adicionado teste em `tests/Feature/Evaluator/MyWorksTest.php`.
 - **Formatação brasileira de data e horário (`Work::$casts['schedule'] = 'datetime'`):**
   - Atualizadas as listagens de trabalhos em `resources/views/livewire/evaluator/my-works.blade.php`, `resources/views/livewire/admin/works/work-table.blade.php` e detalhes em `resources/views/admin/works/show.blade.php` para exibir `$work->schedule` no formato `d/m/Y H:i`.
   - Atualizados `App\Livewire\Admin\Works\WorkForm` e `resources/views/livewire/admin/works/work-form.blade.php` para editar `schedule` exclusivamente com `type="datetime-local"` (`Y-m-d\TH:i`) e validação `nullable|date_format:Y-m-d\TH:i`.
