@@ -86,6 +86,14 @@ class WorkManagementTest extends TestCase
         $symposium = Symposium::factory()->create();
 
         Livewire::test(WorkForm::class, ['symposium' => $symposium])
+            ->assertSeeHtml('type="datetime-local"')
+            ->set('title', 'Trabalho inválido')
+            ->set('schedule', '14:00 - 15:30')
+            ->set('presenters.0.name', 'Maria Silva')
+            ->call('save')
+            ->assertHasErrors(['schedule']);
+
+        Livewire::test(WorkForm::class, ['symposium' => $symposium])
             ->call('openThematicAreaModal')
             ->assertSet('thematicAreaModalOpen', true)
             ->set('thematicAreaName', 'Engenharia')
@@ -164,6 +172,14 @@ class WorkManagementTest extends TestCase
     public function test_work_form_creates_and_edits_optional_location_and_schedule(): void
     {
         $symposium = Symposium::factory()->create();
+
+        Livewire::test(WorkForm::class, ['symposium' => $symposium])
+            ->assertSeeHtml('type="datetime-local"')
+            ->set('title', 'Trabalho inválido')
+            ->set('schedule', '14:00 - 15:30')
+            ->set('presenters.0.name', 'Maria Silva')
+            ->call('save')
+            ->assertHasErrors(['schedule']);
 
         Livewire::test(WorkForm::class, ['symposium' => $symposium])
             ->set('title', 'Trabalho com local e horário')
