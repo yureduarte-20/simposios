@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Evaluator;
 
 use App\Actions\Assignments\SelfAssignEvaluator;
+use App\Actions\Works\ChangeWorkStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Work;
 use Illuminate\Http\RedirectResponse;
@@ -19,6 +20,15 @@ class EvaluationController extends Controller
             return view('evaluator.evaluations.show', [
                 'work' => $work,
                 'requiresSelfAssignment' => false,
+                'workAbsent' => $work->isAbsent(),
+            ]);
+        }
+
+        if ($work->isAbsent() && Gate::allows('evaluation.mark-absent', $work)) {
+            return view('evaluator.evaluations.show', [
+                'work' => $work,
+                'requiresSelfAssignment' => false,
+                'workAbsent' => true,
             ]);
         }
 
@@ -26,6 +36,7 @@ class EvaluationController extends Controller
             return view('evaluator.evaluations.show', [
                 'work' => $work,
                 'requiresSelfAssignment' => true,
+                'workAbsent' => false,
             ]);
         }
 
@@ -34,6 +45,7 @@ class EvaluationController extends Controller
         return view('evaluator.evaluations.show', [
             'work' => $work,
             'requiresSelfAssignment' => false,
+            'workAbsent' => false,
         ]);
     }
 
@@ -43,5 +55,15 @@ class EvaluationController extends Controller
         $selfAssign->handle($work, auth()->user());
 
         return redirect()->route('evaluation.show', $work);
+    }
+
+    public function markAbsent(Work $work, ChangeWorkStatus $changeStatus): RedirectResponse
+    {
+        Gate::authorize('evaluation.mark-absent', $work);
+        $changeStatus->markAbsent($work, auth()->user());
+
+        return redirect()
+            ->route('evaluation.show', $work)
+            ->with('success', 'Trabalho declarado como ausente.');
     }
 }

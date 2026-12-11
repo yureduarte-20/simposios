@@ -3,6 +3,7 @@
         ['Trabalhos', $summary->totalWorks, null],
         ['Trabalhos avaliados', $summary->evaluatedWorks, 'Sem avaliador pendente'],
         ['Trabalhos pendentes', $summary->pendingWorks, 'Com avaliador pendente'],
+        ['Trabalhos ausentes', $summary->absentWorks, 'Fora do cálculo de progresso'],
         ['Conclusão', $summary->completionPercent.'%', null],
         ['Atribuições', $summary->totalAssignments, null],
         ['Concluídas', $summary->completedEvaluations, null],

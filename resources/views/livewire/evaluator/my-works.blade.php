@@ -136,7 +136,10 @@
                                     <li wire:key="work-{{ $tab }}-{{ $work->id }}">
                                         <a
                                             href="{{ route('evaluation.show', $work) }}"
-                                            class="flex min-h-16 flex-col justify-center gap-2 py-3 focus-visible:rounded-md sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+                                            @class([
+                                                'flex min-h-16 flex-col justify-center gap-2 py-3 focus-visible:rounded-md sm:flex-row sm:items-center sm:justify-between sm:gap-4',
+                                                'opacity-75' => $work->isAbsent(),
+                                            ])
                                         >
                                             <span class="min-w-0">
                                                 <span class="block text-xs font-medium text-ink-muted">
@@ -157,7 +160,9 @@
                                                 </span>
                                             </span>
                                             <span class="shrink-0">
-                                                @if ($assignment === null)
+                                                @if ($work->isAbsent())
+                                                    <x-badge variant="danger">Ausente</x-badge>
+                                                @elseif ($assignment === null)
                                                     <x-badge variant="neutral">Não atribuído</x-badge>
                                                 @elseif ($assignment->evaluation)
                                                     <x-badge variant="success">Avaliado — Nota {{ \App\Support\Decimal::format($assignment->evaluation->total_score) }}</x-badge>

@@ -42,6 +42,8 @@ Route::middleware(['auth', 'active', 'role:admin'])
         Route::get('/simposios/{symposium}/trabalhos/novo', [WorkController::class, 'create'])->name('symposia.works.create');
         Route::get('/simposios/{symposium}/trabalhos/{work}', [WorkController::class, 'show'])->scopeBindings()->name('symposia.works.show');
         Route::get('/simposios/{symposium}/trabalhos/{work}/editar', [WorkController::class, 'edit'])->scopeBindings()->name('symposia.works.edit');
+        Route::patch('/simposios/{symposium}/trabalhos/{work}/ausente', [WorkController::class, 'markAbsent'])->scopeBindings()->name('symposia.works.mark-absent');
+        Route::patch('/simposios/{symposium}/trabalhos/{work}/reativar', [WorkController::class, 'reactivate'])->scopeBindings()->name('symposia.works.reactivate');
         Route::get('/simposios/{symposium}/trabalhos/{work}/qrcode', [WorkQrCodeController::class, 'show'])->scopeBindings()->name('symposia.works.qrcode');
         Route::get('/simposios/{symposium}/trabalhos/{work}/qrcode.svg', [WorkQrCodeController::class, 'download'])->scopeBindings()->name('symposia.works.qrcode.download');
         Route::get('/simposios/{symposium}/avaliadores', [SymposiumEvaluatorController::class, 'index'])->name('symposia.evaluators.index');
@@ -62,6 +64,10 @@ Route::get('/avaliar/{work:uuid}', [EvaluationController::class, 'show'])
 Route::post('/avaliar/{work:uuid}/auto-atribuir', [EvaluationController::class, 'selfAssign'])
     ->middleware(['auth', 'active', 'role:evaluator'])
     ->name('evaluation.self-assign');
+
+Route::post('/avaliar/{work:uuid}/ausente', [EvaluationController::class, 'markAbsent'])
+    ->middleware(['auth', 'active', 'role:evaluator'])
+    ->name('evaluation.mark-absent');
 
 Route::middleware(['auth', 'active', 'role:evaluator'])
     ->prefix('avaliador')

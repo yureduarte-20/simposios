@@ -6,6 +6,9 @@
                     <div class="flex flex-wrap items-center gap-2.5">
                         <x-badge variant="neutral">{{ $work->code ?: 'Sem código' }}</x-badge>
                         <x-badge :variant="$symposium->status->badgeVariant()">{{ $symposium->status->label() }}</x-badge>
+                        @if ($work->isAbsent())
+                            <x-badge variant="danger">Ausente</x-badge>
+                        @endif
                     </div>
 
                     <h1 class="font-display text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
@@ -39,6 +42,44 @@
                         >
                             Editar trabalho
                         </a>
+
+                        @if ($work->isAbsent())
+                            <form id="work-reactivate-form" method="POST" action="{{ route('admin.symposia.works.reactivate', [$symposium, $work]) }}" class="hidden">
+                                @csrf
+                                @method('PATCH')
+                            </form>
+                            <button
+                                type="button"
+                                x-data
+                                x-on:click="window.confirmDialog({
+                                    title: 'Reativar trabalho',
+                                    description: @js('Deseja reativar '.$work->title.' para que volte a aceitar avaliações e constar nos resultados?'),
+                                    acceptLabel: 'Reativar Trabalho',
+                                    accept: () => document.getElementById('work-reactivate-form').submit()
+                                })"
+                                class="inline-flex min-h-11 items-center justify-center rounded-lg border border-brand-200 bg-brand-50 px-4 py-2.5 text-sm font-medium text-brand-800 transition-colors hover:bg-brand-100"
+                            >
+                                Reativar Trabalho
+                            </button>
+                        @else
+                            <form id="work-mark-absent-form" method="POST" action="{{ route('admin.symposia.works.mark-absent', [$symposium, $work]) }}" class="hidden">
+                                @csrf
+                                @method('PATCH')
+                            </form>
+                            <button
+                                type="button"
+                                x-data
+                                x-on:click="window.confirmDialog({
+                                    title: 'Declarar trabalho ausente',
+                                    description: @js('Deseja declarar '.$work->title.' como ausente? O trabalho será bloqueado para notas e excluído das métricas e do ranking.'),
+                                    acceptLabel: 'Declarar Ausente',
+                                    accept: () => document.getElementById('work-mark-absent-form').submit()
+                                })"
+                                class="inline-flex min-h-11 items-center justify-center rounded-lg border border-danger/30 bg-surface px-4 py-2.5 text-sm font-medium text-danger transition-colors hover:bg-danger-soft"
+                            >
+                                Declarar Ausente
+                            </button>
+                        @endif
                     @endif
 
                     <button
@@ -54,6 +95,16 @@
             <div class="print:hidden">
                 <x-symposium-tabs :symposium="$symposium" active="works" />
             </div>
+
+            @error('form')
+                <x-alert type="danger" title="Ação não permitida" :dismissible="false">{{ $message }}</x-alert>
+            @enderror
+
+            @if ($work->isAbsent())
+                <x-alert type="danger" title="Trabalho declarado como ausente" :dismissible="false">
+                    Este trabalho está marcado como ausente. Ele não aceita lançamento de notas e está excluído das métricas de progresso e do ranking final.
+                </x-alert>
+            @endif
 
             <section aria-label="Resumo das avaliações" class="grid gap-3 sm:grid-cols-3">
                 <article class="rounded-xl border border-card-line bg-card p-4 shadow-xs">

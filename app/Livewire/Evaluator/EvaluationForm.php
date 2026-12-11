@@ -80,6 +80,7 @@ class EvaluationForm extends Component
         return view('livewire.evaluator.evaluation-form', [
             'work' => $work,
             'evaluation' => $evaluation,
+            'absent' => $work->isAbsent(),
             'readOnly' => $work->symposium->status === SymposiumStatus::Closed,
             'draft' => $work->symposium->status === SymposiumStatus::Draft,
             'totalCents' => $this->totalCents(),

@@ -22,12 +22,17 @@ class SubmitEvaluation
      */
     public function handle(Assignment $assignment, array $scores, ?string $comments = null): Evaluation
     {
-        $symposium = $assignment->work()->with('symposium')->firstOrFail()->symposium;
+        $work = $assignment->work()->with('symposium')->firstOrFail();
+        $symposium = $work->symposium;
 
         if (! $symposium->status->acceptsEvaluations()) {
             throw $symposium->status === SymposiumStatus::Draft
                 ? EvaluationNotAllowedException::symposiumDraft()
                 : EvaluationNotAllowedException::symposiumClosed();
+        }
+
+        if ($work->isAbsent()) {
+            throw EvaluationNotAllowedException::workAbsent();
         }
 
         $criteria = $symposium->criteria()->get()->keyBy('id');

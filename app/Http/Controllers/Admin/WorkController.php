@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\Works\ChangeWorkStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Symposium;
 use App\Models\Work;
 use App\Services\Results\SymposiumResults;
 use App\Support\Decimal;
 use Brick\Math\BigDecimal;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class WorkController extends Controller
@@ -37,5 +40,35 @@ class WorkController extends Controller
     public function edit(Symposium $symposium, Work $work): View
     {
         return view('admin.works.edit', compact('symposium', 'work'));
+    }
+
+    public function markAbsent(Symposium $symposium, Work $work, ChangeWorkStatus $changeStatus): RedirectResponse
+    {
+        try {
+            $changeStatus->markAbsent($work, auth()->user());
+        } catch (ValidationException $exception) {
+            return redirect()
+                ->route('admin.symposia.works.show', [$symposium, $work])
+                ->withErrors($exception->errors());
+        }
+
+        return redirect()
+            ->route('admin.symposia.works.show', [$symposium, $work])
+            ->with('success', 'Trabalho declarado como ausente.');
+    }
+
+    public function reactivate(Symposium $symposium, Work $work, ChangeWorkStatus $changeStatus): RedirectResponse
+    {
+        try {
+            $changeStatus->reactivate($work, auth()->user());
+        } catch (ValidationException $exception) {
+            return redirect()
+                ->route('admin.symposia.works.show', [$symposium, $work])
+                ->withErrors($exception->errors());
+        }
+
+        return redirect()
+            ->route('admin.symposia.works.show', [$symposium, $work])
+            ->with('success', 'Trabalho reativado com sucesso.');
     }
 }

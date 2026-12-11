@@ -71,7 +71,8 @@ Para garantir a entrega em 48 horas, as seguintes funcionalidades estão explici
 
 ### RF03 — Gestão de Trabalhos e Apresentadores
 *   O Administrador deve poder criar, listar, editar e remover trabalhos vinculados a um simpósio.
-*   Campos do Trabalho: `symposium_id`, `uuid` (gerado automaticamente), `code` (código identificador opcional, ex: `TRB-014`), `title` (título do trabalho), `presenter_name` (nome do apresentador principal ou lista de apresentadores), `presenter_email` (opcional), `presenter_institution` (opcional) e `thematic_area_id` (opcional, relacionado ao catálogo de áreas temáticas do simpósio). O administrador seleciona uma área existente ou cria uma nova sem sair do formulário do trabalho.
+*   Campos do Trabalho: `symposium_id`, `uuid` (gerado automaticamente), `code` (código identificador opcional, ex: `TRB-014`), `title` (título do trabalho), `presenter_name` (nome do apresentador principal ou lista de apresentadores), `presenter_email` (opcional), `presenter_institution` (opcional), `thematic_area_id` (opcional, relacionado ao catálogo de áreas temáticas do simpósio), `location` (opcional), `schedule` (opcional) e `status` (`active` / `absent`, padrão `active`). O administrador seleciona uma área existente ou cria uma nova sem sair do formulário do trabalho.
+*   O Administrador pode declarar um trabalho como **Ausente** (`absent`) ou reativá-lo (`active`) diretamente na página de detalhes do trabalho (exceto em simpósios encerrados).
 
 ### RF04 — Gestão de Avaliadores
 *   O Administrador deve poder cadastrar, listar, editar e desativar usuários com perfil `evaluator`.
@@ -96,14 +97,15 @@ Para garantir a entrega em 48 horas, as seguintes funcionalidades estão explici
     *   Lista ordenada de critérios do simpósio, indicando explicitamente a faixa permitida de cada um (ex: `Coerência (0,00 a 2,00)`).
     *   Campo opcional de observações gerais (`comments`).
     *   Indicador em tempo real da soma parcial/final das notas digitadas (ex: `Total: 8,50 / 10,00`).
-*   O Avaliador também deve possuir uma tela inicial ("Meus Trabalhos") listando todos os trabalhos atribuídos a ele, com indicação visual de status (`Pendente` ou `Avaliado`) e atalho para abrir o formulário caso a câmera falhe.
+*   Enquanto o simpósio e o trabalho estiverem com status `active`, o Avaliador autenticado e vinculado ao simpósio pode declarar o trabalho como **Ausente** (`Apresentador Ausente`) mediante confirmação em modal, bloqueando imediatamente o lançamento de notas para aquele trabalho.
+*   O Avaliador também deve possuir uma tela inicial ("Meus Trabalhos") listando todos os trabalhos atribuídos a ele, com indicação visual de status (`Pendente`, `Avaliado` ou `Ausente`) e atalho para abrir o formulário caso a câmera falhe.
 
 ### RF08 — Acompanhamento e Ranking Final
 *   O Administrador deve visualizar um painel de acompanhamento por simpósio contendo:
     *   Total de trabalhos cadastrados.
     *   Total de avaliações distribuídas vs. avaliações concluídas (percentual de progresso).
     *   Lista de avaliadores com quantidade de avaliações pendentes e concluídas.
-*   O sistema deve exibir o **Ranking de Trabalhos** do simpósio ordenado pela maior nota final consolidada, permitindo expandir ou visualizar as notas individuais atribuídas por cada avaliador.
+*   Trabalhos declarados como **Ausente** (`status = absent`) são excluídos dos cálculos de progresso (total de trabalhos ativos, atribuições esperadas, avaliações pendentes e percentual de conclusão) e não aparecem no **Ranking de Trabalhos**, evitando distorção nas métricas e na classificação final (exibindo-se apenas um contador informativo de trabalhos ausentes).
 *   A listagem de trabalhos, os detalhes do trabalho, o ranking expandido e o relatório imprimível de notas devem destacar visualmente vínculos e avaliações com `is_self_assigned = true` (**Auto-atribuído**).
 
 ---
@@ -242,7 +244,7 @@ Para garantir a entrega em 48 horas, as seguintes funcionalidades estão explici
     *   **FA03 (Nota acima do máximo do critério):** No passo 6, se o avaliador digitar `2.5` em um critério cujo `max_score` é `2.0`, o sistema bloqueia o salvamento e destaca o campo com erro de validação.
     *   **FA04 (Reavaliação / Edição):** Se o avaliador acessar novamente `/avaliar/{uuid}` de um trabalho já avaliado enquanto o simpósio estiver `active`, o formulário carrega preenchido com as notas anteriores permitindo atualização.
     *   **FA05 (Simpósio encerrado):** Se o simpósio estiver `closed`, o sistema exibe as notas lançadas em modo somente leitura, sem botão de salvar.
-    *   **FA06 (Simpósio em rascunho):** Se o simpósio estiver `draft`, o sistema exibe aviso de que o evento ainda não foi aberto para avaliações.
+    *   **FA07 (Trabalho declarado como ausente):** Enquanto o simpósio e o trabalho estiverem `active`, o avaliador vinculado ao simpósio pode acionar **"Apresentador Ausente"** com confirmação em modal. Trabalhos com `status = absent` exibem aviso explícito e bloqueiam o lançamento ou edição de notas no formulário e no backend (podendo ser reativados apenas pelo Administrador em simpósio não encerrado).
 
 ---
 
@@ -279,12 +281,15 @@ Para garantir a entrega em 48 horas, as seguintes funcionalidades estão explici
 | `GET/POST` | `/login` | `guest` | Autenticação (suporte a `redirect()->intended()`) |
 | `GET` | `/avaliar/{work:uuid}` | `auth`, `role:evaluator` | Formulário mobile de avaliação via QR Code |
 | `POST` | `/avaliar/{work:uuid}/auto-atribuir` | `auth`, `active`, `role:evaluator` | Confirmação de auto-atribuição consciente em simpósio ativo |
+| `POST` | `/avaliar/{work:uuid}/ausente` | `auth`, `active`, `role:evaluator` | Declaração de ausência do apresentador por avaliador vinculado |
 | `POST` | `/avaliar/{work:uuid}` | `auth`, `role:evaluator` | Persistência/atualização da avaliação |
 | `GET` | `/avaliador/trabalhos` | `auth`, `role:evaluator` | Lista pessoal de trabalhos atribuídos |
 | `GET` | `/admin/dashboard` | `auth`, `role:admin` | Visão geral dos simpósios |
 | `RESOURCE` | `/admin/simposios` | `auth`, `role:admin` | CRUD de simpósios + ação de alterar status |
 | `RESOURCE` | `/admin/simposios/{symposium}/criterios` | `auth`, `role:admin` | CRUD de critérios com trava de soma `<= 10.00` |
 | `RESOURCE` | `/admin/simposios/{symposium}/trabalhos` | `auth`, `role:admin` | CRUD de trabalhos e visualização de QR Code |
+| `PATCH` | `/admin/simposios/{symposium}/trabalhos/{work}/ausente` | `auth`, `role:admin` | Declara trabalho como ausente |
+| `PATCH` | `/admin/simposios/{symposium}/trabalhos/{work}/reativar` | `auth`, `role:admin` | Reativa trabalho marcado como ausente |
 | `GET` | `/admin/simposios/{symposium}/qrcodes/imprimir` | `auth`, `role:admin` | Página de impressão em lote de QR Codes |
 | `GET` | `/admin/simposios/{symposium}/avaliadores` | `auth`, `role:admin` | Gerenciamento de avaliadores vinculados ao simpósio |
 | `GET/POST` | `/admin/simposios/{symposium}/distribuicao` | `auth`, `role:admin` | Matriz/formulário de alocação de avaliadores |

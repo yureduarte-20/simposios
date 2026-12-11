@@ -96,8 +96,9 @@ class MyWorks extends Component
             }
         }
 
-        $totalWorks = $assignedWorks->count();
-        $completedWorks = $assignedWorks->filter(fn (array $item): bool => $item['assignment']->evaluation !== null)->count();
+        $activeAssigned = $assignedWorks->reject(fn (array $item): bool => $item['work']->isAbsent());
+        $totalWorks = $activeAssigned->count();
+        $completedWorks = $activeAssigned->filter(fn (array $item): bool => $item['assignment']->evaluation !== null)->count();
 
         return view('livewire.evaluator.my-works', [
             'hasLinkedSymposia' => true,

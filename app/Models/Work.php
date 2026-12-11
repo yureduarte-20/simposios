@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Enums\WorkStatus;
 use Database\Factories\WorkFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -28,7 +30,21 @@ class Work extends Model
         'schedule',
         'uuid',
     ];
-    protected $casts =['schedule' => 'datetime'];
+
+    protected $attributes = [
+        'status' => WorkStatus::Active->value,
+    ];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'schedule' => 'datetime',
+            'status' => WorkStatus::class,
+        ];
+    }
 
     protected static function booted(): void
     {
@@ -96,6 +112,29 @@ class Work extends Model
         return $this->belongsToMany(User::class, 'assignments', 'work_id', 'evaluator_id')
             ->withPivot('is_self_assigned')
             ->withTimestamps();
+    }
+
+    public function isAbsent(): bool
+    {
+        return $this->status === WorkStatus::Absent;
+    }
+
+    /**
+     * @param  Builder<Work>  $query
+     * @return Builder<Work>
+     */
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->where('status', WorkStatus::Active->value);
+    }
+
+    /**
+     * @param  Builder<Work>  $query
+     * @return Builder<Work>
+     */
+    public function scopeAbsent(Builder $query): Builder
+    {
+        return $query->where('status', WorkStatus::Absent->value);
     }
 
     /**

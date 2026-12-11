@@ -15,4 +15,9 @@ class EvaluationNotAllowedException extends RuntimeException
     {
         return new self('Este simpósio está encerrado e não aceita alterações.');
     }
+
+    public static function workAbsent(): self
+    {
+        return new self('Este trabalho foi declarado como ausente e não aceita lançamento de notas.');
+    }
 }

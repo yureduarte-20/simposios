@@ -9,6 +9,13 @@ Formato inspirado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 ## [Não lançado] - 2026-12-11
 
 ### Adicionado
+- **Status `active` / `absent` em Trabalhos (Declaração de Ausência):**
+  - Criado o enum `App\Enums\WorkStatus`, a migration `database/migrations/2026_12_11_163000_add_status_to_works_table.php` (`status` padrão `'active'` com índice), os scopes `active()`/`absent()` e o helper `isAbsent()` em `App\Models\Work`, além do estado `absent()` em `Database\Factories\WorkFactory`.
+  - Criada a action `App\Actions\Works\ChangeWorkStatus` (`markAbsent()` e `reactivate()`), a exceção `EvaluationNotAllowedException::workAbsent()`, as rotas `admin.symposia.works.mark-absent`, `admin.symposia.works.reactivate` e `evaluation.mark-absent`, e os métodos em `WorkController`, `EvaluationController`, `EvaluationPolicy` e `SubmitEvaluation`.
+  - Adicionados botões com confirmação para **Declarar Ausente** / **Reativar Trabalho** em `resources/views/admin/works/show.blade.php` e **Apresentador Ausente** em `resources/views/livewire/evaluator/evaluation-form.blade.php` e `resources/views/evaluator/evaluations/show.blade.php`.
+  - Bloqueado o lançamento de notas em trabalhos ausentes no formulário e no backend; exibido badge **Ausente** na tabela administrativa e em `resources/views/livewire/evaluator/my-works.blade.php` (desconsiderando ausentes do contador de progresso do avaliador).
+  - Atualizado `App\Services\Results\SymposiumResults` e `App\Data\Results\ProgressSummary` para excluir trabalhos `absent` dos cálculos de progresso, distribuição e ranking final, adicionando card informativo **Trabalhos ausentes** em `resources/views/livewire/admin/results/progress-cards.blade.php`.
+  - Atualizados `docs/01-visao-e-casos-de-uso.md`, `docs/der_simposios.puml`, `docs/der_simposios.png` e adicionada suíte de testes em `tests/Feature/WorkAbsenceTest.php`.
 - **Contadores de trabalhos avaliados e pendentes nos Resultados:**
   - Adicionados `evaluatedWorks` (sem avaliador pendente) e `pendingWorks` (com avaliador pendente) em `App\Data\Results\ProgressSummary` e `App\Services\Results\SymposiumResults::summary()`.
   - Exibidos os cards **Trabalhos avaliados** e **Trabalhos pendentes** em `resources/views/livewire/admin/results/progress-cards.blade.php`, com cobertura em `tests/Unit/Services/SymposiumResultsTest.php` e `tests/Feature/Admin/RankingPageTest.php`.

@@ -6,11 +6,35 @@
         <p class="mt-3 text-sm leading-relaxed text-ink-muted">{{ $work->presenter_names }}</p>
     </header>
 
-    @if ($draft)
+    @if ($absent)
+        <x-alert type="danger" title="Trabalho declarado como ausente" :dismissible="false">
+            Este trabalho foi declarado como ausente e não aceita lançamento ou edição de notas.
+        </x-alert>
+    @elseif ($draft)
         <x-alert type="warning" title="Simpósio ainda não aberto" :dismissible="false">Este simpósio ainda não foi aberto para avaliações.</x-alert>
     @else
         @if ($readOnly)
             <x-alert type="warning" title="Avaliação somente leitura" :dismissible="false">Este simpósio está encerrado. As notas registradas podem ser consultadas, mas não alteradas.</x-alert>
+        @else
+            <form id="evaluator-mark-absent-form" method="POST" action="{{ route('evaluation.mark-absent', $work) }}" class="hidden">
+                @csrf
+            </form>
+            <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-surface px-4 py-3">
+                <p class="text-xs leading-relaxed text-ink-muted">O apresentador não compareceu à apresentação?</p>
+                <button
+                    type="button"
+                    x-data
+                    x-on:click="window.confirmDialog({
+                        title: 'Declarar apresentador ausente',
+                        description: @js('Confirma que o(a) apresentador(a) de '.$work->title.' está ausente? O trabalho será bloqueado para avaliações.'),
+                        acceptLabel: 'Confirmar ausência',
+                        accept: () => document.getElementById('evaluator-mark-absent-form').submit()
+                    })"
+                    class="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg border border-danger/30 px-3 py-2 text-xs font-medium text-danger transition-colors hover:bg-danger-soft"
+                >
+                    Apresentador Ausente
+                </button>
+            </div>
         @endif
 
         <form

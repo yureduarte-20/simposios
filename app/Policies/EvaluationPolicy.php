@@ -48,6 +48,33 @@ class EvaluationPolicy
                 : Response::deny('Este simpósio está encerrado e não aceita alterações.');
         }
 
+        if ($work->isAbsent()) {
+            return Response::deny('Este trabalho foi declarado como ausente e não aceita auto-atribuição.');
+        }
+
+        return Response::allow();
+    }
+
+    public function markAbsent(User $user, Work $work): Response
+    {
+        if (! $user->is_active || ! $user->hasRole('evaluator')) {
+            return Response::deny('Este trabalho não está na sua lista de avaliação.');
+        }
+
+        if (! $this->isLinkedToSymposium($user, $work)) {
+            return Response::deny('Você não está vinculado a este simpósio.');
+        }
+
+        $symposium = $work->relationLoaded('symposium')
+            ? $work->symposium
+            : $work->symposium()->first();
+
+        if (! $symposium || ! $symposium->status->acceptsEvaluations()) {
+            return $symposium?->status === SymposiumStatus::Draft
+                ? Response::deny('Este simpósio ainda não foi aberto para avaliações.')
+                : Response::deny('Este simpósio está encerrado e não aceita alterações.');
+        }
+
         return Response::allow();
     }
 
@@ -67,6 +94,10 @@ class EvaluationPolicy
             return $symposium?->status === SymposiumStatus::Draft
                 ? Response::deny('Este simpósio ainda não foi aberto para avaliações.')
                 : Response::deny('Este simpósio está encerrado e não aceita alterações.');
+        }
+
+        if ($work->isAbsent()) {
+            return Response::deny('Este trabalho foi declarado como ausente e não aceita lançamento de notas.');
         }
 
         return Response::allow();

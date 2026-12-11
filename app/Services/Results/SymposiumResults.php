@@ -20,29 +20,35 @@ class SymposiumResults
 {
     public function summary(Symposium $symposium): ProgressSummary
     {
-        $totalWorks = $symposium->works()->count();
-        $totalAssignments = Assignment::query()->whereHas('work', fn ($query) => $query->where('symposium_id', $symposium->id))->count();
+        $totalWorks = $symposium->works()->active()->count();
+        $absentWorks = $symposium->works()->absent()->count();
+        $totalAssignments = Assignment::query()
+            ->whereHas('work', fn ($query) => $query->where('symposium_id', $symposium->id)->active())
+            ->count();
         $completed = Assignment::query()
-            ->whereHas('work', fn ($query) => $query->where('symposium_id', $symposium->id))
+            ->whereHas('work', fn ($query) => $query->where('symposium_id', $symposium->id)->active())
             ->whereHas('evaluation')
             ->count();
         $pending = $totalAssignments - $completed;
         $percent = $totalAssignments === 0 ? 0 : intdiv($completed * 100, $totalAssignments);
         $evaluatedWorks = $symposium->works()
+            ->active()
             ->whereHas('assignments')
             ->whereDoesntHave('assignments', fn ($query) => $query->whereDoesntHave('evaluation'))
             ->count();
         $pendingWorks = $symposium->works()
+            ->active()
             ->whereHas('assignments', fn ($query) => $query->whereDoesntHave('evaluation'))
             ->count();
 
-        return new ProgressSummary($totalWorks, $totalAssignments, $completed, $pending, $percent, $evaluatedWorks, $pendingWorks);
+        return new ProgressSummary($totalWorks, $totalAssignments, $completed, $pending, $percent, $evaluatedWorks, $pendingWorks, $absentWorks);
     }
 
     /** @return Collection<int, WorkResult> */
     public function ranking(Symposium $symposium): Collection
     {
         $works = $symposium->works()
+            ->active()
             ->with([
                 'presenters',
                 'assignments.evaluator',
@@ -131,7 +137,7 @@ class SymposiumResults
     public function evaluatorProgress(Symposium $symposium): Collection
     {
         $assignments = Assignment::query()
-            ->whereHas('work', fn ($query) => $query->where('symposium_id', $symposium->id))
+            ->whereHas('work', fn ($query) => $query->where('symposium_id', $symposium->id)->active())
             ->with(['evaluator', 'evaluation'])
             ->get()
             ->groupBy('evaluator_id');
@@ -150,6 +156,7 @@ class SymposiumResults
     public function distributions(Symposium $symposium): WorkDistributions
     {
         $works = $symposium->works()
+            ->active()
             ->with('thematicArea:id,name')
             ->get(['id', 'thematic_area_id', 'location']);
 

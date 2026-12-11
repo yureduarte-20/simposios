@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\WorkStatus;
 use App\Models\Presenter;
 use App\Models\Symposium;
 use App\Models\ThematicArea;
@@ -28,7 +29,13 @@ class WorkFactory extends Factory
             'title' => fake()->sentence(6),
             'location' => null,
             'schedule' => null,
+            'status' => WorkStatus::Active->value,
         ];
+    }
+
+    public function absent(): static
+    {
+        return $this->state(['status' => WorkStatus::Absent->value]);
     }
 
     public function configure(): static

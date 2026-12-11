@@ -5,7 +5,24 @@
             Meus Trabalhos
         </a>
 
-        @if ($requiresSelfAssignment)
+        @if ($workAbsent)
+            <div class="mt-4 space-y-6">
+                <header class="border-b border-line pb-5">
+                    <p class="text-sm font-medium text-ink-muted">{{ $work->symposium->name }} · {{ $work->symposium->edition }}</p>
+                    <h1 class="mt-2 font-display text-2xl font-semibold leading-tight tracking-tight text-ink sm:text-3xl">{{ $work->title }}</h1>
+                    <p class="mt-1 text-sm text-ink-muted">{{ $work->code ?: 'Trabalho acadêmico' }}</p>
+                    <p class="mt-3 text-sm leading-relaxed text-ink-muted">{{ $work->presenter_names }}</p>
+                </header>
+
+                <x-alert type="danger" title="Trabalho declarado como ausente" :dismissible="false">
+                    Este trabalho foi declarado como ausente e não aceita lançamento ou edição de notas.
+                </x-alert>
+
+                <a href="{{ route('evaluator.works.index') }}" class="inline-flex min-h-11 items-center text-sm font-medium text-brand-700">
+                    Voltar para Meus Trabalhos
+                </a>
+            </div>
+        @elseif ($requiresSelfAssignment)
             <section role="alertdialog" aria-modal="true" aria-labelledby="self-assign-title"
                 aria-describedby="self-assign-description"
                 class="mt-4 rounded-xl border border-card-line bg-card p-5 shadow-sm sm:p-6">
@@ -80,6 +97,26 @@
                             (5s)</span>
                     </button>
                 </form>
+
+                <form id="self-assign-mark-absent-form" method="POST" action="{{ route('evaluation.mark-absent', $work) }}" class="hidden">
+                    @csrf
+                </form>
+                <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+                    <p class="text-xs leading-relaxed text-ink-muted">O apresentador não compareceu à apresentação?</p>
+                    <button
+                        type="button"
+                        x-data
+                        x-on:click="window.confirmDialog({
+                            title: 'Declarar apresentador ausente',
+                            description: @js('Confirma que o(a) apresentador(a) de '.$work->title.' está ausente? O trabalho será bloqueado para avaliações.'),
+                            acceptLabel: 'Confirmar ausência',
+                            accept: () => document.getElementById('self-assign-mark-absent-form').submit()
+                        })"
+                        class="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg border border-danger/30 px-3 py-2 text-xs font-medium text-danger transition-colors hover:bg-danger-soft"
+                    >
+                        Apresentador Ausente
+                    </button>
+                </div>
             </section>
         @else
             <livewire:evaluator.evaluation-form :work="$work" />
