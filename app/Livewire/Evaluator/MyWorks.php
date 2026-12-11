@@ -59,6 +59,9 @@ class MyWorks extends Component
                     ->orWhereRaw('LOWER(location) LIKE ?', [$like]));
             })
             ->with(['symposium', 'presenters', 'mainPresenter'])
+            ->withCount([
+                'assignments as completed_evaluations_count' => fn (Builder $query) => $query->whereHas('evaluation'),
+            ])
             ->get()
             ->sortBy(fn (Work $work): array => [
                 $work->schedule === null ? 1 : 0,

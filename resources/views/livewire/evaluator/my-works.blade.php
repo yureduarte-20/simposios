@@ -144,16 +144,17 @@
                                                 </span>
                                                 <span class="mt-0.5 block font-medium leading-snug text-ink">{{ $work->title }}</span>
                                                 <span class="mt-0.5 block text-sm text-ink-muted">{{ $work->presenter_names }}</span>
-                                                @if ($work->location || $work->schedule)
-                                                    <span class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-muted">
-                                                        @if ($work->location)
-                                                            <span>Local: {{ $work->location }}</span>
-                                                        @endif
-                                                        @if ($work->schedule)
-                                                            <span class="tabular-nums">Horário: {{ $work->schedule->format('d/m/Y H:i') }}</span>
-                                                        @endif
+                                                <span class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-muted">
+                                                    @if ($work->location)
+                                                        <span>Local: {{ $work->location }}</span>
+                                                    @endif
+                                                    @if ($work->schedule)
+                                                        <span class="tabular-nums">Horário: {{ $work->schedule->format('d/m/Y H:i') }}</span>
+                                                    @endif
+                                                    <span class="font-bold text-ink tabular-nums">
+                                                        {{ $work->completed_evaluations_count }} {{ $work->completed_evaluations_count === 1 ? 'avaliação realizada' : 'avaliações realizadas' }}
                                                     </span>
-                                                @endif
+                                                </span>
                                             </span>
                                             <span class="shrink-0">
                                                 @if ($assignment === null)

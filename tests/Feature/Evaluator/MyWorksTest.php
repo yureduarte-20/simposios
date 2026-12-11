@@ -168,6 +168,35 @@ class MyWorksTest extends TestCase
             ]);
     }
 
+    public function test_displays_completed_evaluations_count_per_work_for_evaluators(): void
+    {
+        $evaluator = User::factory()->evaluator()->create();
+        $otherEvaluator = User::factory()->evaluator()->create();
+        $symposium = Symposium::factory()->active()->create();
+        $symposium->evaluators()->attach([$evaluator->id, $otherEvaluator->id]);
+        $criterion = Criterion::factory()->for($symposium)->create(['max_score' => '10.00']);
+
+        $zeroEvaluationsWork = Work::factory()->for($symposium)->create(['code' => 'CNT-00', 'title' => 'Sem Avaliações']);
+        $oneEvaluationWork = Work::factory()->for($symposium)->create(['code' => 'CNT-01', 'title' => 'Com Uma Avaliação']);
+        $twoEvaluationsWork = Work::factory()->for($symposium)->create(['code' => 'CNT-02', 'title' => 'Com Duas Avaliações']);
+
+        Assignment::create(['work_id' => $zeroEvaluationsWork->id, 'evaluator_id' => $evaluator->id]);
+
+        $oneMine = Assignment::create(['work_id' => $oneEvaluationWork->id, 'evaluator_id' => $otherEvaluator->id]);
+        app(SubmitEvaluation::class)->handle($oneMine, [$criterion->id => '8.00']);
+
+        $twoMine = Assignment::create(['work_id' => $twoEvaluationsWork->id, 'evaluator_id' => $evaluator->id]);
+        $twoOther = Assignment::create(['work_id' => $twoEvaluationsWork->id, 'evaluator_id' => $otherEvaluator->id]);
+        app(SubmitEvaluation::class)->handle($twoMine, [$criterion->id => '9.00']);
+        app(SubmitEvaluation::class)->handle($twoOther, [$criterion->id => '7.50']);
+
+        Livewire::actingAs($evaluator)->test(MyWorks::class)
+            ->assertSee('0 avaliações realizadas')
+            ->assertSee('2 avaliações realizadas')
+            ->call('setTab', 'unassigned')
+            ->assertSee('1 avaliação realizada');
+    }
+
     public function test_shows_empty_states_for_unlinked_evaluator_and_for_linked_evaluator_without_assignments(): void
     {
         $unlinkedEvaluator = User::factory()->evaluator()->create();
