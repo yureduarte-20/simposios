@@ -34,7 +34,12 @@
                             @foreach ($group['results'] as $result)
                                 <tr wire:key="ranking-work-{{ $result->work->id }}" class="break-inside-avoid">
                                     <td class="px-4 py-4 font-semibold tabular-nums">
-                                        {{ $result->position !== null ? $result->position.'º' : '—' }}
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <span>{{ $result->position !== null ? $result->position.'º' : '—' }}</span>
+                                            @if ($result->isTied)
+                                                <x-badge variant="accent">Empate</x-badge>
+                                            @endif
+                                        </div>
                                     </td>
                                     <th scope="row" class="px-4 py-4 font-medium text-ink">
                                         <a href="{{ route('admin.symposia.works.show', [$symposium, $result->work]) }}" class="hover:text-brand-700 hover:underline">{{ $result->work->title }}</a>

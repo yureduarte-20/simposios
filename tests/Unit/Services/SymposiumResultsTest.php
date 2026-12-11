@@ -72,7 +72,8 @@ class SymposiumResultsTest extends TestCase
         $ranking = app(SymposiumResults::class)->ranking($symposium);
 
         $this->assertSame(['Empate 8 A', 'Empate 8 B', 'Média 7,67', 'Sem nota'], $ranking->pluck('work.title')->all());
-        $this->assertSame([1, 1, 3, null], $ranking->pluck('position')->all());
+        $this->assertSame([1, 1, 2, null], $ranking->pluck('position')->all());
+        $this->assertSame([true, true, false, false], $ranking->pluck('isTied')->all());
         $this->assertSame('8.00', $ranking[0]->finalScore->toString());
         $this->assertSame('7.67', $ranking[2]->finalScore->toString());
         $this->assertNull($ranking[3]->finalScore);

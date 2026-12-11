@@ -5,8 +5,8 @@
         <p class="mt-1 text-sm text-ink-muted">Edição {{ $symposium->edition }}</p>
     </div>
 
-    @if ($rankingGroups->isEmpty())
-        <x-empty-state title="Nenhum trabalho cadastrado" description="Este simpósio ainda não possui trabalhos ativos para incluir no relatório." />
+    @if ($rankingGroups->isEmpty() && $absentWorks->isEmpty())
+        <x-empty-state title="Nenhum trabalho cadastrado" description="Este simpósio ainda não possui trabalhos para incluir no relatório." />
     @else
         @foreach ($rankingGroups as $groupIndex => $group)
             <section
@@ -34,10 +34,15 @@
                         <article wire:key="score-report-work-{{ $result->work->id }}" class="break-inside-avoid border-b border-line pb-6 print:pb-4">
                             <header class="flex flex-wrap items-start justify-between gap-4">
                                 <div class="min-w-0">
-                                    <p class="text-xs font-semibold uppercase tracking-wide text-ink-muted">
-                                        Posição {{ $result->position !== null ? $result->position.'º' : '—' }}
-                                        @if ($result->work->code) · {{ $result->work->code }} @endif
-                                    </p>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <p class="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+                                            Posição {{ $result->position !== null ? $result->position.'º' : '—' }}
+                                            @if ($result->work->code) · {{ $result->work->code }} @endif
+                                        </p>
+                                        @if ($result->isTied)
+                                            <x-badge variant="accent">Empate</x-badge>
+                                        @endif
+                                    </div>
                                     <h3 class="mt-1 font-display text-xl font-semibold leading-snug text-ink">{{ $result->work->title }}</h3>
                                     <p class="mt-2 text-sm leading-relaxed text-ink-muted"><span class="font-semibold text-ink">Autores:</span> {{ $result->work->presenters->pluck('name')->implode(', ') ?: 'Não informados' }}</p>
                                 </div>
@@ -91,5 +96,51 @@
                 </div>
             </section>
         @endforeach
+
+        @if ($absentWorks->isNotEmpty())
+            <section
+                aria-labelledby="score-report-absent-title"
+                @class([
+                    'space-y-4 print:space-y-3',
+                    'print:break-before-page' => $rankingGroups->isNotEmpty(),
+                ])
+            >
+                <header class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-card-line border-s-4 border-s-danger bg-canvas px-4 py-3 print:rounded-none print:border-0 print:border-b-2 print:border-ink print:bg-transparent print:px-0 print:pb-2">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wide text-ink-muted">Ocorrências</p>
+                        <h2 id="score-report-absent-title" class="mt-0.5 font-display text-xl font-semibold text-ink">
+                            Trabalhos ausentes
+                        </h2>
+                        <p class="text-xs text-ink-muted">Fora do ranking e do cálculo de progresso</p>
+                    </div>
+                    <x-badge variant="danger" class="tabular-nums">
+                        {{ $absentWorks->count() }} {{ $absentWorks->count() === 1 ? 'ausente' : 'ausentes' }}
+                    </x-badge>
+                </header>
+
+                <div class="divide-y divide-line">
+                    @foreach ($absentWorks as $absentWork)
+                        <article wire:key="score-report-absent-{{ $absentWork->id }}" class="break-inside-avoid flex flex-wrap items-start justify-between gap-4 py-4">
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <p class="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+                                        {{ $absentWork->code ?: 'Sem código' }}
+                                    </p>
+                                    <x-badge :variant="$absentWork->normalizedPresentationType() ? 'brand' : 'neutral'">
+                                        {{ $absentWork->normalizedPresentationType() ?? 'Não informada' }}
+                                    </x-badge>
+                                </div>
+                                <h3 class="mt-1 font-display text-lg font-semibold leading-snug text-ink">{{ $absentWork->title }}</h3>
+                                <p class="mt-1 text-sm leading-relaxed text-ink-muted">
+                                    <span class="font-semibold text-ink">Autores:</span>
+                                    {{ $absentWork->presenters->pluck('name')->implode(', ') ?: 'Não informados' }}
+                                </p>
+                            </div>
+                            <x-badge variant="danger" class="shrink-0">Ausente</x-badge>
+                        </article>
+                    @endforeach
+                </div>
+            </section>
+        @endif
     @endif
 </div>

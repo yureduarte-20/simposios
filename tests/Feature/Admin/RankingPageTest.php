@@ -3,6 +3,7 @@
 namespace Tests\Feature\Admin;
 
 use App\Enums\SymposiumStatus;
+use App\Livewire\Admin\Results\AbsentWorksTable;
 use App\Livewire\Admin\Results\EvaluatorProgressTable;
 use App\Livewire\Admin\Results\ProgressCards;
 use App\Livewire\Admin\Results\RankingTable;
@@ -79,6 +80,7 @@ class RankingPageTest extends TestCase
             ->assertSeeLivewire(WorkDistributionCharts::class)
             ->assertSeeLivewire(EvaluatorProgressTable::class)
             ->assertSeeLivewire(RankingTable::class)
+            ->assertSeeLivewire(AbsentWorksTable::class)
             ->assertSeeLivewire(StatusActions::class);
 
         Livewire::actingAs($admin)->test(WorkDistributionCharts::class, ['symposium' => $symposium])
@@ -217,5 +219,49 @@ class RankingPageTest extends TestCase
                 'Trabalho Sem Modalidade',
             ])
             ->assertDontSee('Trabalho Ausente');
+
+        Livewire::actingAs($admin)->test(AbsentWorksTable::class, ['symposium' => $symposium])
+            ->assertSee('Trabalhos ausentes')
+            ->assertSee('1 ausente')
+            ->assertSee('A-1')
+            ->assertSee('Trabalho Ausente')
+            ->assertSee('Comunicação Oral')
+            ->assertSee(route('admin.symposia.works.show', [$symposium, $absentWork]), false);
+    }
+
+    public function test_ranking_uses_dense_positions_and_marks_tied_works(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+        $symposium = Symposium::factory()->active()->create();
+        $criterion = Criterion::factory()->for($symposium)->create(['max_score' => '10.00']);
+        $evaluator = User::factory()->evaluator()->create();
+
+        $tiedA = Work::factory()->for($symposium)->create(['code' => 'E-1', 'title' => 'Empatado Alpha', 'type_presentation' => 'Comunicação Oral']);
+        $tiedB = Work::factory()->for($symposium)->create(['code' => 'E-2', 'title' => 'Empatado Beta', 'type_presentation' => 'Comunicação Oral']);
+        $tiedC = Work::factory()->for($symposium)->create(['code' => 'E-3', 'title' => 'Empatado Gama', 'type_presentation' => 'Comunicação Oral']);
+        $second = Work::factory()->for($symposium)->create(['code' => 'S-1', 'title' => 'Segundo Lugar Real', 'type_presentation' => 'Comunicação Oral']);
+
+        foreach ([[$tiedA, '9.50'], [$tiedB, '9.50'], [$tiedC, '9.50'], [$second, '9.00']] as [$work, $score]) {
+            $assignment = Assignment::factory()->create(['work_id' => $work->id, 'evaluator_id' => $evaluator->id]);
+            $evaluation = Evaluation::factory()->for($assignment)->create(['total_score' => $score]);
+            EvaluationScore::factory()->create(['evaluation_id' => $evaluation->id, 'criterion_id' => $criterion->id, 'score' => $score]);
+        }
+
+        Livewire::actingAs($admin)->test(RankingTable::class, ['symposium' => $symposium])
+            ->assertSeeInOrder([
+                '1º',
+                'Empate',
+                'Empatado Alpha',
+                '1º',
+                'Empate',
+                'Empatado Beta',
+                '1º',
+                'Empate',
+                'Empatado Gama',
+                '2º',
+                'Segundo Lugar Real',
+            ])
+            ->assertDontSee('4º');
     }
 }

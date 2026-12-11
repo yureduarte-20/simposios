@@ -28,6 +28,7 @@
             <livewire:admin.results.work-distribution-charts :symposium="$symposium" />
             <livewire:admin.results.evaluator-progress-table :symposium="$symposium" />
             <livewire:admin.results.ranking-table :symposium="$symposium" />
+            <livewire:admin.results.absent-works-table :symposium="$symposium" />
         </main>
     </x-sidebar>
 </x-app-layout>

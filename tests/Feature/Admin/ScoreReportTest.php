@@ -163,7 +163,44 @@ class ScoreReportTest extends TestCase
                 'Sem modalidade informada',
                 'Posição 1º',
                 'Trabalho Sem Modalidade',
+                'Trabalhos ausentes',
+                'A-1',
+                'Trabalho Ausente',
+                'Ausente',
+            ]);
+    }
+
+    public function test_score_report_uses_dense_positions_and_displays_tie_badge(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+        $symposium = Symposium::factory()->active()->create();
+        $criterion = Criterion::factory()->for($symposium)->create(['name' => 'Clareza', 'max_score' => '10.00']);
+        $evaluator = User::factory()->evaluator()->create(['name' => 'Avaliador Empate']);
+
+        $firstA = Work::factory()->for($symposium)->create(['code' => 'T-1', 'title' => 'Primeiro Empate A', 'type_presentation' => 'Oral']);
+        $firstB = Work::factory()->for($symposium)->create(['code' => 'T-2', 'title' => 'Primeiro Empate B', 'type_presentation' => 'Oral']);
+        $second = Work::factory()->for($symposium)->create(['code' => 'T-3', 'title' => 'Segundo Lugar Denso', 'type_presentation' => 'Oral']);
+
+        foreach ([[$firstA, '10.00'], [$firstB, '10.00'], [$second, '9.50']] as [$work, $score]) {
+            $assignment = Assignment::factory()->create(['work_id' => $work->id, 'evaluator_id' => $evaluator->id]);
+            $evaluation = Evaluation::factory()->for($assignment)->create(['total_score' => $score]);
+            EvaluationScore::factory()->create(['evaluation_id' => $evaluation->id, 'criterion_id' => $criterion->id, 'score' => $score]);
+        }
+
+        $this->actingAs($admin)
+            ->get(route('admin.symposia.score-report', $symposium))
+            ->assertOk()
+            ->assertSeeInOrder([
+                'Posição 1º',
+                'Empate',
+                'Primeiro Empate A',
+                'Posição 1º',
+                'Empate',
+                'Primeiro Empate B',
+                'Posição 2º',
+                'Segundo Lugar Denso',
             ])
-            ->assertDontSee('Trabalho Ausente');
+            ->assertDontSee('Posição 3º');
     }
 }

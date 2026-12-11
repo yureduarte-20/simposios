@@ -95,6 +95,17 @@ class SymposiumResults
             ->values();
     }
 
+    /** @return Collection<int, Work> */
+    public function absentWorks(Symposium $symposium): Collection
+    {
+        return $symposium->works()
+            ->absent()
+            ->with(['presenters', 'mainPresenter'])
+            ->orderBy('code')
+            ->orderBy('title')
+            ->get();
+    }
+
     /**
      * @return Collection<int, array{
      *     work: Work,
@@ -179,18 +190,24 @@ class SymposiumResults
                 <=> [$right['work']->code ?? '', $right['work']->title];
         })->values();
 
+        $scoreCounts = $sorted
+            ->filter(fn (array $result): bool => $result['finalScore'] !== null)
+            ->countBy(fn (array $result): string => $result['finalScore']->toString());
+
         $position = 0;
         $previousScore = null;
         $ranked = [];
 
-        foreach ($sorted as $index => $result) {
+        foreach ($sorted as $result) {
             if ($result['finalScore'] !== null) {
                 if ($previousScore === null || ! $result['finalScore']->isEqualTo($previousScore)) {
-                    $position = $index + 1;
+                    $position++;
                 }
                 $previousScore = $result['finalScore'];
+                $isTied = ($scoreCounts[$result['finalScore']->toString()] ?? 0) > 1;
             } else {
                 $position = 0;
+                $isTied = false;
             }
 
             $ranked[] = new WorkResult(
@@ -201,6 +218,7 @@ class SymposiumResults
                 $result['expectedCount'],
                 $result['finalScore'],
                 $result['evaluations'],
+                $isTied,
             );
         }
 

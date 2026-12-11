@@ -18,5 +18,6 @@ readonly class WorkResult
         public int $expectedCount,
         public ?BigDecimal $finalScore,
         public array $evaluations,
+        public bool $isTied = false,
     ) {}
 }

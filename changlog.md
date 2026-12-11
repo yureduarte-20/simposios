@@ -8,7 +8,17 @@ Formato inspirado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 
 ## [Não lançado] - 2026-12-11
 
+### Alterado
+- **Classificação densa e indicador de empate no Ranking e Relatório de Notas:**
+  - Atualizado `App\Services\Results\SymposiumResults::rankResults()` para usar numeração densa contínua (`1º, 1º, 2º...` sem pular posições após empates) e preencher `WorkResult::$isTied`.
+  - Exibido o badge **Empate** ao lado da posição empatada em `resources/views/livewire/admin/results/ranking-table.blade.php` e `resources/views/livewire/admin/results/score-report.blade.php`, com testes em `SymposiumResultsTest.php`, `RankingPageTest.php` e `ScoreReportTest.php`.
+
 ### Adicionado
+- **Seção dedicada de Trabalhos Ausentes no painel de resultados e no relatório de notas:**
+  - Adicionado `App\Services\Results\SymposiumResults::absentWorks()` listando trabalhos com `status = absent` ordenados por código/título.
+  - Criado o componente `App\Livewire\Admin\Results\AbsentWorksTable` (`resources/views/livewire/admin/results/absent-works-table.blade.php`) embutido em `resources/views/admin/ranking/show.blade.php` para listar os trabalhos ausentes no painel administrativo (sem reinseri-los no ranking principal).
+  - Atualizado `App\Livewire\Admin\Results\ScoreReport` (`resources/views/livewire/admin/results/score-report.blade.php`) para exibir a seção dedicada **Trabalhos ausentes** ao final do relatório de notas.
+  - Atualizados os testes em `tests/Feature/Admin/ScoreReportTest.php` e `tests/Feature/Admin/RankingPageTest.php`.
 - **Modalidade de apresentação (`type_presentation`) e ranking agrupado por modalidade:**
   - Adicionada `type_presentation` em `$fillable` de `App\Models\Work` com o helper `normalizedPresentationType()`, normalização em `App\Actions\Works\SaveWork`, estado padrão em `Database\Factories\WorkFactory` e campo com sugestões (`<datalist>`) em `App\Livewire\Admin\Works\WorkForm` e `resources/views/livewire/admin/works/work-form.blade.php`.
   - Exibida a modalidade via badge Preline (ou `Não informada` quando `null`/vazio) na listagem administrativa de trabalhos (`WorkTable` com filtro por modalidade), nos detalhes do trabalho (`admin/works/show`), nos QR Codes (`admin/works/qrcode` e `admin/qrcodes/print`), na lista `/avaliador/trabalhos` e no cabeçalho de `/avaliar/{work:uuid}`.
