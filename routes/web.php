@@ -15,6 +15,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Evaluator\EvaluationController;
 use App\Http\Controllers\Evaluator\WorkController as EvaluatorWorkController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\ImpersonationController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
@@ -55,7 +56,12 @@ Route::middleware(['auth', 'active', 'role:admin'])
         Route::get('/avaliadores', [EvaluatorController::class, 'index'])->name('evaluators.index');
         Route::get('/avaliadores/novo', [EvaluatorController::class, 'create'])->name('evaluators.create');
         Route::get('/avaliadores/{evaluator}/editar', [EvaluatorController::class, 'edit'])->name('evaluators.edit');
+        Route::post('/avaliadores/{evaluator}/impersonar', [ImpersonationController::class, 'start'])->name('evaluators.impersonate');
     });
+
+Route::post('/impersonate/sair', [ImpersonationController::class, 'leave'])
+    ->middleware('auth')
+    ->name('impersonate.leave');
 
 Route::get('/avaliar/{work:uuid}', [EvaluationController::class, 'show'])
     ->middleware(['auth', 'active', 'role:evaluator'])

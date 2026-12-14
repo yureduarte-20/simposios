@@ -28,9 +28,7 @@
                             <th scope="col" class="px-5 py-3 font-medium">Status da conta</th>
                             <th scope="col" class="px-5 py-3 text-right font-medium">Atribuições</th>
                             <th scope="col" class="px-5 py-3 text-right font-medium">Avaliações concluídas</th>
-                            @if (! $readOnly)
-                                <th scope="col" class="px-5 py-3 text-right font-medium">Ações</th>
-                            @endif
+                            <th scope="col" class="px-5 py-3 text-right font-medium">Ações</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-line">
@@ -47,22 +45,36 @@
                                 </td>
                                 <td class="px-5 py-4 text-right tabular-nums">{{ $evaluator->symposium_assignments_count }}</td>
                                 <td class="px-5 py-4 text-right tabular-nums">{{ $evaluator->symposium_completed_count }}</td>
-                                @if (! $readOnly)
-                                    <td class="px-5 py-4 text-right">
-                                        <button
-                                            type="button"
-                                            x-on:click="window.confirmDialog({
-                                                title: 'Remover avaliador do simpósio',
-                                                description: @js('Deseja desvincular '.$evaluator->name.' deste simpósio? Atribuições pendentes sem avaliação serão removidas.'),
-                                                acceptLabel: 'Remover',
-                                                accept: () => $wire.removeEvaluator({{ $evaluator->id }})
-                                            })"
-                                            class="inline-flex min-h-11 items-center rounded-lg border border-danger/30 px-3 py-2 text-xs font-medium text-danger hover:bg-danger-soft"
-                                        >
-                                            Remover
-                                        </button>
-                                    </td>
-                                @endif
+                                <td class="px-5 py-4 text-right">
+                                    <div class="inline-flex flex-wrap justify-end gap-2">
+                                        @if ($evaluator->is_active)
+                                            <form method="POST" action="{{ route('admin.evaluators.impersonate', $evaluator->id) }}">
+                                                @csrf
+                                                <input type="hidden" name="return_url" value="{{ route('admin.symposia.evaluators.index', $symposium) }}">
+                                                <button
+                                                    type="submit"
+                                                    class="inline-flex min-h-11 items-center rounded-lg border border-brand-200 bg-brand-50 px-3 py-2 text-xs font-medium text-brand-700 transition-colors hover:bg-brand-100"
+                                                >
+                                                    Acessar como
+                                                </button>
+                                            </form>
+                                        @endif
+                                        @if (! $readOnly)
+                                            <button
+                                                type="button"
+                                                x-on:click="window.confirmDialog({
+                                                    title: 'Remover avaliador do simpósio',
+                                                    description: @js('Deseja desvincular '.$evaluator->name.' deste simpósio? Atribuições pendentes sem avaliação serão removidas.'),
+                                                    acceptLabel: 'Remover',
+                                                    accept: () => $wire.removeEvaluator({{ $evaluator->id }})
+                                                })"
+                                                class="inline-flex min-h-11 items-center rounded-lg border border-danger/30 px-3 py-2 text-xs font-medium text-danger hover:bg-danger-soft"
+                                            >
+                                                Remover
+                                            </button>
+                                        @endif
+                                    </div>
+                                </td>
                             </tr>
                         @endforeach
                     </tbody>

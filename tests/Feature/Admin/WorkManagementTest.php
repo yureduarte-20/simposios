@@ -5,6 +5,7 @@ namespace Tests\Feature\Admin;
 use App\Actions\ThematicAreas\CreateThematicArea;
 use App\Actions\Works\DeleteWork;
 use App\Actions\Works\SaveWork;
+use App\Enums\WorkTypePresentation;
 use App\Livewire\Admin\Works\WorkForm;
 use App\Livewire\Admin\Works\WorkTable;
 use App\Models\Assignment;
@@ -175,19 +176,23 @@ class WorkManagementTest extends TestCase
 
         Livewire::test(WorkForm::class, ['symposium' => $symposium])
             ->assertSeeHtml('type="datetime-local"')
-            ->assertSeeHtml('list="work-presentation-types"')
+            ->assertSeeHtml('id="work-type-presentation"')
+            ->assertSee(WorkTypePresentation::ORAL_PRESENCIAL->label())
+            ->assertSee(WorkTypePresentation::ORAL_REMOTO->label())
+            ->assertSee(WorkTypePresentation::BANNER->label())
             ->set('title', 'Trabalho inválido')
             ->set('schedule', '14:00 - 15:30')
+            ->set('type_presentation', 'Modalidade Inexistente')
             ->set('presenters.0.name', 'Maria Silva')
             ->call('save')
-            ->assertHasErrors(['schedule']);
+            ->assertHasErrors(['schedule', 'type_presentation']);
 
         Livewire::test(WorkForm::class, ['symposium' => $symposium])
             ->set('title', 'Trabalho com local e horário')
             ->set('code', 'TRB-20')
             ->set('location', 'Auditório Central')
             ->set('schedule', '2026-12-10T14:00')
-            ->set('type_presentation', 'Comunicação Oral')
+            ->set('type_presentation', WorkTypePresentation::ORAL_PRESENCIAL->value)
             ->set('presenters.0.name', 'Maria Silva')
             ->call('save')
             ->assertHasNoErrors()
@@ -196,12 +201,12 @@ class WorkManagementTest extends TestCase
         $work = $symposium->works()->where('code', 'TRB-20')->firstOrFail();
         $this->assertSame('Auditório Central', $work->location);
         $this->assertSame('2026-12-10 14:00:00', $work->schedule?->format('Y-m-d H:i:s'));
-        $this->assertSame('Comunicação Oral', $work->type_presentation);
+        $this->assertSame(WorkTypePresentation::ORAL_PRESENCIAL, $work->type_presentation);
 
         Livewire::test(WorkForm::class, ['symposium' => $symposium, 'work' => $work])
             ->assertSet('location', 'Auditório Central')
             ->assertSet('schedule', '2026-12-10T14:00')
-            ->assertSet('type_presentation', 'Comunicação Oral')
+            ->assertSet('type_presentation', WorkTypePresentation::ORAL_PRESENCIAL->value)
             ->set('location', 'Sala B-12')
             ->set('schedule', '')
             ->set('type_presentation', '')
@@ -220,7 +225,7 @@ class WorkManagementTest extends TestCase
         $symposium = Symposium::factory()->create();
         Work::factory()->for($symposium)->create([
             'title' => 'Pesquisa Oral',
-            'type_presentation' => 'Comunicação Oral',
+            'type_presentation' => WorkTypePresentation::ORAL_PRESENCIAL,
         ]);
         Work::factory()->for($symposium)->create([
             'title' => 'Pesquisa Sem Modalidade',
@@ -228,9 +233,9 @@ class WorkManagementTest extends TestCase
         ]);
 
         Livewire::test(WorkTable::class, ['symposium' => $symposium])
-            ->assertSee('Comunicação Oral')
+            ->assertSee(WorkTypePresentation::ORAL_PRESENCIAL->label())
             ->assertSee('Não informada')
-            ->set('presentationType', 'Comunicação Oral')
+            ->set('presentationType', WorkTypePresentation::ORAL_PRESENCIAL->value)
             ->assertSee('Pesquisa Oral')
             ->assertDontSee('Pesquisa Sem Modalidade')
             ->set('presentationType', '__none__')

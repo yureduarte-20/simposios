@@ -3,6 +3,7 @@
 namespace Tests\Feature\Evaluator;
 
 use App\Enums\SymposiumStatus;
+use App\Enums\WorkTypePresentation;
 use App\Livewire\Evaluator\EvaluationForm;
 use App\Models\Assignment;
 use App\Models\Criterion;
@@ -153,7 +154,7 @@ class EvaluationFormTest extends TestCase
         $work = Work::factory()->for($symposium)->create([
             'title' => 'Manejo Florestal Sustentável',
             'code' => 'TRB-099',
-            'type_presentation' => 'Banner / Pôster',
+            'type_presentation' => WorkTypePresentation::BANNER,
         ]);
         $evaluator = User::factory()->evaluator()->create();
         $symposium->evaluators()->attach($evaluator->id);
@@ -161,7 +162,7 @@ class EvaluationFormTest extends TestCase
         $this->actingAs($evaluator)->get(route('evaluation.show', $work))
             ->assertOk()
             ->assertSee('Manejo Florestal Sustentável')
-            ->assertSee('Banner / Pôster')
+            ->assertSee(WorkTypePresentation::BANNER->label())
             ->assertSee($work->presenter_names)
             ->assertSee('Você não foi atribuído para avaliar este trabalho. Tem certeza que deseja continuar?')
             ->assertSee('Atenção: só escolha um trabalho no qual você não foi atribuído se o organizador autorizar.')

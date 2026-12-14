@@ -3,7 +3,7 @@
     <div class="grid grid-cols-1 gap-4 rounded-xl border border-card-line bg-card p-4 sm:grid-cols-3">
         <x-input wire:model.live.debounce.300ms="search" id="works-search" type="search" label="Buscar trabalho" placeholder="Título, código, modalidade ou apresentador" />
         <x-select.native wire:model.live="area" id="works-area" label="Área temática"><option value="">Todas as áreas</option>@foreach ($areas as $item)<option value="{{ $item->id }}">{{ $item->name }}</option>@endforeach</x-select.native>
-        <x-select.native wire:model.live="presentationType" id="works-presentation-type" label="Modalidade"><option value="">Todas as modalidades</option>@foreach ($presentationTypes as $type)<option value="{{ $type }}">{{ $type }}</option>@endforeach<option value="__none__">Não informada</option></x-select.native>
+        <x-select.native wire:model.live="presentationType" id="works-presentation-type" label="Modalidade"><option value="">Todas as modalidades</option>@foreach ($presentationTypes as $type)<option value="{{ $type->value }}">{{ $type->label() }}</option>@endforeach<option value="__none__">Não informada</option></x-select.native>
     </div>
     @if ($works->isEmpty())
         <x-empty-state title="Nenhum trabalho encontrado" description="Cadastre trabalhos ou ajuste os filtros." />

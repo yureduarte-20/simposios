@@ -6,6 +6,25 @@ Formato inspirado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 
 ---
 
+## [Não lançado] - 2026-12-14
+
+### Adicionado
+- **Impersonate reversível de avaliadores pelo administrador:**
+  - Criado `App\Services\Auth\ImpersonationManager` para gerenciar início, verificação e reversão da sessão de impersonação (`impersonator_id`, `impersonation_return_url`), impedindo auto-impersonação, impersonação de administradores, impersonação aninhada, impersonação de contas desativadas e open redirect na URL de retorno.
+  - Criado `App\Http\Controllers\ImpersonationController` e registradas as rotas `admin.evaluators.impersonate` (`POST /admin/avaliadores/{evaluator}/impersonar`) e `impersonate.leave` (`POST /impersonate/sair`) em `routes/web.php`.
+  - Criado o componente `resources/views/components/impersonation-banner.blade.php` e incluído em `resources/views/layouts/app.blade.php` para exibir em todas as telas autenticadas o avaliador atual, o administrador de origem e o botão **Voltar para Admin**.
+  - Adicionado o botão **Acessar como** para avaliadores ativos em `resources/views/livewire/admin/evaluators/evaluator-table.blade.php` e `resources/views/livewire/admin/symposia/symposium-evaluators-manager.blade.php`.
+  - Adicionada a suíte de testes em `tests/Feature/Auth/ImpersonationTest.php`.
+
+### Alterado
+- **Enum `WorkTypePresentation` no atributo `type_presentation` de `Work`:**
+  - Adicionado o método auxiliar `label()` em `App\Enums\WorkTypePresentation` e aplicado o cast `'type_presentation' => WorkTypePresentation::class` em `App\Models\Work`, atualizando `normalizedPresentationType()` para retornar `$this->type_presentation?->label()`.
+  - Atualizado `App\Actions\Works\SaveWork` para aceitar `WorkTypePresentation|string|null`, normalizar string vazia para `null` e validar os valores permitidos do enum.
+  - Atualizado `App\Livewire\Admin\Works\WorkForm` e `resources/views/livewire/admin/works/work-form.blade.php` para validar com `Rule::enum(WorkTypePresentation::class)` e renderizar `<x-select.native>` com as opções do enum (além de `Não informada`).
+  - Atualizado `App\Livewire\Admin\Works\WorkTable` e `resources/views/livewire/admin/works/work-table.blade.php` para popular o filtro de modalidade diretamente com `WorkTypePresentation::cases()`.
+  - Atualizado `Database\Seeders\HorarioSeed` para mapear a coluna `Modalidade` com `WorkTypePresentation::tryFrom(...)` antes de gravar em `works.type_presentation`.
+  - Atualizados os testes em `WorkManagementTest.php`, `SymposiumResultsTest.php`, `RankingPageTest.php`, `ScoreReportTest.php`, `MyWorksTest.php`, `EvaluationFormTest.php` e `WorkModelTest.php`.
+
 ## [Não lançado] - 2026-12-11
 
 ### Alterado

@@ -23,6 +23,7 @@ class Symposium extends Model
         'start_date',
         'end_date',
         'description',
+        'max_evaluations_per_work'
     ];
 
     protected $attributes = [

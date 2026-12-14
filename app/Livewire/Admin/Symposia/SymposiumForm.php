@@ -23,6 +23,8 @@ class SymposiumForm extends Component
     public string $description = '';
 
     public bool $readOnly = false;
+    public bool $has_restrictions = false;
+    public ?int $max_evaluations_per_work = null;
 
     public function mount(?Symposium $symposium = null): void
     {
@@ -34,6 +36,8 @@ class SymposiumForm extends Component
             $this->end_date = $symposium->end_date->toDateString();
             $this->description = $symposium->description ?? '';
             $this->readOnly = $symposium->status->isReadOnly();
+            $this->has_restrictions = is_null($symposium->max_evaluations_per_work) ? false : true;
+            $this->max_evaluations_per_work = $symposium->max_evaluations_per_work;
         }
     }
 
@@ -52,6 +56,14 @@ class SymposiumForm extends Component
                 'start_date' => ['required', 'date'],
                 'end_date' => ['required', 'date', 'after_or_equal:start_date'],
                 'description' => ['nullable', 'string'],
+                'has_restrictions' => ['required', 'boolean'],
+                'max_evaluations_per_work' => [
+                    'required_if:has_restrictions,true',
+                    'prohibited_if:has_restrictions,false',
+                    'nullable',
+                    'integer',
+                    'min:1',
+                ],
             ],
             messages: [
                 'name.required' => 'Informe o nome do simpósio.',
@@ -63,6 +75,9 @@ class SymposiumForm extends Component
                 'end_date.required' => 'Informe a data de término.',
                 'end_date.date' => 'Informe uma data de término válida.',
                 'end_date.after_or_equal' => 'A data de término deve ser igual ou posterior à data de início.',
+                'max_evaluations_per_work.prohibited_if' => 'Não é permitido definir uma quantidade de avaliações por trabalho enquanto a opção "Há restrições de avaliações" estiver desabilitada.',
+                'max_evaluations_per_work.required_if' => 'Informe a quantidade de avaliações por trabalho.',
+                'max_evaluations_per_work.min' => 'A quantidade de avaliações por trabalho deve ser maior ou igual a 1.',
             ],
         );
 
@@ -74,6 +89,7 @@ class SymposiumForm extends Component
             'start_date' => $validated['start_date'],
             'end_date' => $validated['end_date'],
             'description' => $trimmedDescription === '' ? null : $trimmedDescription,
+            'max_evaluations_per_work' => $validated['max_evaluations_per_work'],
         ];
 
         if ($this->symposium?->exists) {

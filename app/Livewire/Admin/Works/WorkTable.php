@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\Works;
 
 use App\Actions\Works\DeleteWork;
+use App\Enums\WorkTypePresentation;
 use App\Models\Symposium;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
@@ -81,19 +82,10 @@ class WorkTable extends Component
             })
             ->orderBy('code')->orderBy('title')->paginate(10);
 
-        $presentationTypes = $this->symposium->works()
-            ->whereNotNull('type_presentation')
-            ->pluck('type_presentation')
-            ->map(fn (string $type): string => trim(preg_replace('/\s+/u', ' ', $type) ?? ''))
-            ->filter()
-            ->unique()
-            ->sort()
-            ->values();
-
         return view('livewire.admin.works.work-table', [
             'works' => $works,
             'areas' => $this->symposium->thematicAreas()->get(),
-            'presentationTypes' => $presentationTypes,
+            'presentationTypes' => WorkTypePresentation::cases(),
             'readOnly' => $this->symposium->fresh()->status->isReadOnly(),
         ]);
     }

@@ -2,6 +2,7 @@
 
 namespace App\Actions\Works;
 
+use App\Enums\WorkTypePresentation;
 use App\Models\Symposium;
 use App\Models\Work;
 use Illuminate\Support\Facades\DB;
@@ -11,7 +12,7 @@ class SaveWork
 {
     /**
      * @param  array<int, array{name: string, email?: ?string, institution?: ?string, is_main: bool}>  $presenters
-     * @param  array{code?: ?string, title: string, thematic_area_id?: ?int|string, location?: ?string, schedule?: ?string, type_presentation?: ?string}  $attributes
+     * @param  array{code?: ?string, title: string, thematic_area_id?: ?int|string, location?: ?string, schedule?: ?string, type_presentation?: WorkTypePresentation|string|null}  $attributes
      */
     public function handle(Symposium $symposium, array $attributes, array $presenters, ?Work $work = null): Work
     {
@@ -35,6 +36,23 @@ class SaveWork
                 throw ValidationException::withMessages(['thematic_area_id' => 'Selecione uma área temática deste simpósio.']);
             }
 
+            $rawPresentationType = $attributes['type_presentation'] ?? null;
+            if ($rawPresentationType instanceof WorkTypePresentation) {
+                $presentationType = $rawPresentationType;
+            } else {
+                $normalizedPresentationType = trim((string) $rawPresentationType);
+                if ($normalizedPresentationType === '') {
+                    $presentationType = null;
+                } else {
+                    $presentationType = WorkTypePresentation::tryFrom($normalizedPresentationType);
+                    if ($presentationType === null) {
+                        throw ValidationException::withMessages([
+                            'type_presentation' => 'Selecione uma modalidade de apresentação válida.',
+                        ]);
+                    }
+                }
+            }
+
             $work ??= new Work;
             $work->fill([
                 'code' => trim((string) ($attributes['code'] ?? '')) ?: null,
@@ -42,7 +60,7 @@ class SaveWork
                 'thematic_area_id' => $thematicAreaId ?: null,
                 'location' => trim((string) ($attributes['location'] ?? '')) ?: null,
                 'schedule' => trim((string) ($attributes['schedule'] ?? '')) ?: null,
-                'type_presentation' => trim(preg_replace('/\s+/u', ' ', (string) ($attributes['type_presentation'] ?? '')) ?? '') ?: null,
+                'type_presentation' => $presentationType,
             ]);
             $lockedSymposium->works()->save($work);
 

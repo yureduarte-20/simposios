@@ -36,6 +36,7 @@ class EvaluationController extends Controller
             return view('evaluator.evaluations.show', [
                 'work' => $work,
                 'requiresSelfAssignment' => true,
+                'hasReachedMaxEvalutation' => $work->hasReachedMaxEvaluations(),
                 'workAbsent' => false,
             ]);
         }

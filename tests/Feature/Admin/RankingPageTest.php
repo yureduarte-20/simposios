@@ -3,6 +3,7 @@
 namespace Tests\Feature\Admin;
 
 use App\Enums\SymposiumStatus;
+use App\Enums\WorkTypePresentation;
 use App\Livewire\Admin\Results\AbsentWorksTable;
 use App\Livewire\Admin\Results\EvaluatorProgressTable;
 use App\Livewire\Admin\Results\ProgressCards;
@@ -195,10 +196,10 @@ class RankingPageTest extends TestCase
         $criterion = Criterion::factory()->for($symposium)->create(['max_score' => '10.00']);
         $evaluator = User::factory()->evaluator()->create();
 
-        $oralTop = Work::factory()->for($symposium)->create(['code' => 'O-1', 'title' => 'Oral Nota Alta', 'type_presentation' => 'Comunicação Oral']);
-        $bannerTop = Work::factory()->for($symposium)->create(['code' => 'B-1', 'title' => 'Banner Nota Alta', 'type_presentation' => 'Banner / Pôster']);
+        $oralTop = Work::factory()->for($symposium)->create(['code' => 'O-1', 'title' => 'Oral Nota Alta', 'type_presentation' => WorkTypePresentation::ORAL_PRESENCIAL]);
+        $bannerTop = Work::factory()->for($symposium)->create(['code' => 'B-1', 'title' => 'Banner Nota Alta', 'type_presentation' => WorkTypePresentation::BANNER]);
         $nullWork = Work::factory()->for($symposium)->create(['code' => 'S-1', 'title' => 'Trabalho Sem Modalidade', 'type_presentation' => null]);
-        $absentWork = Work::factory()->for($symposium)->absent()->create(['code' => 'A-1', 'title' => 'Trabalho Ausente', 'type_presentation' => 'Comunicação Oral']);
+        $absentWork = Work::factory()->for($symposium)->absent()->create(['code' => 'A-1', 'title' => 'Trabalho Ausente', 'type_presentation' => WorkTypePresentation::ORAL_PRESENCIAL]);
 
         foreach ([[$oralTop, '9.50'], [$bannerTop, '8.00'], [$nullWork, '7.00'], [$absentWork, '10.00']] as [$work, $score]) {
             $assignment = Assignment::factory()->create(['work_id' => $work->id, 'evaluator_id' => $evaluator->id]);
@@ -208,12 +209,12 @@ class RankingPageTest extends TestCase
 
         Livewire::actingAs($admin)->test(RankingTable::class, ['symposium' => $symposium])
             ->assertSeeInOrder([
-                'Banner / Pôster',
-                '1º',
-                'Banner Nota Alta',
-                'Comunicação Oral',
+                WorkTypePresentation::ORAL_PRESENCIAL->label(),
                 '1º',
                 'Oral Nota Alta',
+                WorkTypePresentation::BANNER->label(),
+                '1º',
+                'Banner Nota Alta',
                 'Sem modalidade informada',
                 '1º',
                 'Trabalho Sem Modalidade',
@@ -225,7 +226,7 @@ class RankingPageTest extends TestCase
             ->assertSee('1 ausente')
             ->assertSee('A-1')
             ->assertSee('Trabalho Ausente')
-            ->assertSee('Comunicação Oral')
+            ->assertSee(WorkTypePresentation::ORAL_PRESENCIAL->label())
             ->assertSee(route('admin.symposia.works.show', [$symposium, $absentWork]), false);
     }
 
@@ -237,10 +238,10 @@ class RankingPageTest extends TestCase
         $criterion = Criterion::factory()->for($symposium)->create(['max_score' => '10.00']);
         $evaluator = User::factory()->evaluator()->create();
 
-        $tiedA = Work::factory()->for($symposium)->create(['code' => 'E-1', 'title' => 'Empatado Alpha', 'type_presentation' => 'Comunicação Oral']);
-        $tiedB = Work::factory()->for($symposium)->create(['code' => 'E-2', 'title' => 'Empatado Beta', 'type_presentation' => 'Comunicação Oral']);
-        $tiedC = Work::factory()->for($symposium)->create(['code' => 'E-3', 'title' => 'Empatado Gama', 'type_presentation' => 'Comunicação Oral']);
-        $second = Work::factory()->for($symposium)->create(['code' => 'S-1', 'title' => 'Segundo Lugar Real', 'type_presentation' => 'Comunicação Oral']);
+        $tiedA = Work::factory()->for($symposium)->create(['code' => 'E-1', 'title' => 'Empatado Alpha', 'type_presentation' => WorkTypePresentation::ORAL_PRESENCIAL]);
+        $tiedB = Work::factory()->for($symposium)->create(['code' => 'E-2', 'title' => 'Empatado Beta', 'type_presentation' => WorkTypePresentation::ORAL_PRESENCIAL]);
+        $tiedC = Work::factory()->for($symposium)->create(['code' => 'E-3', 'title' => 'Empatado Gama', 'type_presentation' => WorkTypePresentation::ORAL_PRESENCIAL]);
+        $second = Work::factory()->for($symposium)->create(['code' => 'S-1', 'title' => 'Segundo Lugar Real', 'type_presentation' => WorkTypePresentation::ORAL_PRESENCIAL]);
 
         foreach ([[$tiedA, '9.50'], [$tiedB, '9.50'], [$tiedC, '9.50'], [$second, '9.00']] as [$work, $score]) {
             $assignment = Assignment::factory()->create(['work_id' => $work->id, 'evaluator_id' => $evaluator->id]);

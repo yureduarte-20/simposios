@@ -10,7 +10,7 @@
         <p class="mt-1 text-sm text-ink-muted">{{ $work->code ?: 'Trabalho acadêmico' }}</p>
         <p class="mt-3 text-sm leading-relaxed text-ink-muted">{{ $work->presenter_names }}</p>
     </header>
-
+    <x-errors />
     @if ($absent)
         <x-alert type="danger" title="Trabalho declarado como ausente" :dismissible="false">
             Este trabalho foi declarado como ausente e não aceita lançamento ou edição de notas.

@@ -8,6 +8,7 @@ use App\Models\Assignment;
 use App\Models\Criterion;
 use App\Models\Evaluation;
 use App\Models\EvaluationScore;
+use App\Models\Work;
 use App\Support\Decimal;
 use Brick\Math\BigDecimal;
 use Brick\Math\Exception\MathException;
@@ -39,7 +40,12 @@ class SubmitEvaluation
 
         if ($criteria->isEmpty()) {
             throw ValidationException::withMessages([
-                'scores' => 'Este simpósio não possui critérios configurados.',
+                'scores' => 'Este trabalho não possui critérios configurados.',
+            ]);
+        }
+        if($this->hasReachedMaxEvaluations($assignment->work)){
+            throw ValidationException::withMessages([
+                'scores' => 'Este trabalho já atingiu o número máximo de avaliações',
             ]);
         }
 
@@ -47,7 +53,7 @@ class SubmitEvaluation
 
         foreach (array_keys($scores) as $criterionId) {
             if (! $criteria->has((int) $criterionId)) {
-                $errors["scores.{$criterionId}"] = 'Critério inválido para este simpósio.';
+                $errors["scores.{$criterionId}"] = 'Critério inválido para este trabalho.';
             }
         }
 
@@ -148,5 +154,13 @@ class SubmitEvaluation
         }
 
         return Decimal::parse($stringValue);
+    }
+    public function hasReachedMaxEvaluations(Work $work):bool
+    {
+        $symposium = $work->symposium;
+        if(is_null($symposium->max_evaluations_per_work)){
+            return false;
+        }
+        return $work->evaluations()->count() >= $symposium->max_evaluations_per_work;
     }
 }

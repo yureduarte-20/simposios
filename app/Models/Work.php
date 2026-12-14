@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\WorkStatus;
+use App\Enums\WorkTypePresentation;
 use Database\Factories\WorkFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -44,6 +45,7 @@ class Work extends Model
         return [
             'schedule' => 'datetime',
             'status' => WorkStatus::class,
+            'type_presentation' => WorkTypePresentation::class,
         ];
     }
 
@@ -51,7 +53,7 @@ class Work extends Model
     {
         static::creating(function (Work $work): void {
             if (empty($work->uuid)) {
-                $work->uuid = (string) Str::uuid();
+                $work->uuid = (string) Str::uuid7();
             }
         });
 
@@ -114,6 +116,18 @@ class Work extends Model
             ->withPivot('is_self_assigned')
             ->withTimestamps();
     }
+    public function evaluations()
+    {
+        return $this->hasManyThrough(Evaluation::class, Assignment::class);
+    }
+
+    public function hasReachedMaxEvaluations(): bool {
+        if(is_null($this->symposium->max_evaluations_per_work)){
+            return false;
+        }
+        return $this->evaluations()->count() >= $this->symposium->max_evaluations_per_work;
+    }
+    
 
     public function isAbsent(): bool
     {
@@ -140,9 +154,7 @@ class Work extends Model
 
     public function normalizedPresentationType(): ?string
     {
-        $normalized = trim(preg_replace('/\s+/u', ' ', (string) $this->type_presentation) ?? '');
-
-        return $normalized !== '' ? $normalized : null;
+        return $this->type_presentation?->label();
     }
 
     /**

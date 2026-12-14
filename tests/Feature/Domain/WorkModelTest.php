@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Domain;
 
+use App\Enums\WorkTypePresentation;
 use App\Models\Presenter;
 use App\Models\Symposium;
 use App\Models\ThematicArea;
@@ -143,5 +144,22 @@ class WorkModelTest extends TestCase
 
         $this->assertDatabaseCount('works', 0);
         $this->assertDatabaseCount('presenters', 0);
+    }
+
+    public function test_type_presentation_is_cast_to_enum_and_allows_null(): void
+    {
+        $work = Work::factory()->create([
+            'type_presentation' => WorkTypePresentation::ORAL_REMOTO,
+        ]);
+
+        $fresh = $work->fresh();
+
+        $this->assertSame(WorkTypePresentation::ORAL_REMOTO, $fresh->type_presentation);
+        $this->assertSame('Apresentação oral remota', $fresh->normalizedPresentationType());
+
+        $workWithoutType = Work::factory()->create(['type_presentation' => null]);
+
+        $this->assertNull($workWithoutType->fresh()->type_presentation);
+        $this->assertNull($workWithoutType->fresh()->normalizedPresentationType());
     }
 }

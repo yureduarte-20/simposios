@@ -3,6 +3,7 @@
 namespace Tests\Feature\Evaluator;
 
 use App\Actions\Evaluations\SubmitEvaluation;
+use App\Enums\WorkTypePresentation;
 use App\Livewire\Evaluator\MyWorks;
 use App\Models\Assignment;
 use App\Models\Criterion;
@@ -115,7 +116,7 @@ class MyWorksTest extends TestCase
             'title' => 'Trabalho com local',
             'location' => 'Auditório Central',
             'schedule' => '2026-12-10 14:00:00',
-            'type_presentation' => 'Comunicação Oral',
+            'type_presentation' => WorkTypePresentation::ORAL_PRESENCIAL,
         ]);
         $withoutDetails = Work::factory()->for($symposium)->create([
             'code' => 'LOC-02',
@@ -128,7 +129,7 @@ class MyWorksTest extends TestCase
         Assignment::create(['work_id' => $withoutDetails->id, 'evaluator_id' => $evaluator->id]);
 
         Livewire::actingAs($evaluator)->test(MyWorks::class)
-            ->assertSee('Comunicação Oral')
+            ->assertSee(WorkTypePresentation::ORAL_PRESENCIAL->label())
             ->assertSee('Não informada')
             ->assertSee('Local: Auditório Central')
             ->assertSee('Horário: 10/12/2026 14:00')

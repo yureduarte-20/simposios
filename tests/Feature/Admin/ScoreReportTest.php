@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Enums\WorkTypePresentation;
 use App\Livewire\Admin\Results\ScoreReport;
 use App\Models\Assignment;
 use App\Models\Criterion;
@@ -123,12 +124,12 @@ class ScoreReportTest extends TestCase
         $bannerFirst = Work::factory()->for($symposium)->create([
             'code' => 'B-1',
             'title' => 'Banner Campeão',
-            'type_presentation' => 'Banner / Pôster',
+            'type_presentation' => WorkTypePresentation::BANNER,
         ]);
         $oralFirst = Work::factory()->for($symposium)->create([
             'code' => 'O-1',
             'title' => 'Oral Campeão',
-            'type_presentation' => 'Comunicação Oral',
+            'type_presentation' => WorkTypePresentation::ORAL_PRESENCIAL,
         ]);
         $nullWork = Work::factory()->for($symposium)->create([
             'code' => 'N-1',
@@ -138,7 +139,7 @@ class ScoreReportTest extends TestCase
         $absentWork = Work::factory()->for($symposium)->absent()->create([
             'code' => 'A-1',
             'title' => 'Trabalho Ausente',
-            'type_presentation' => 'Comunicação Oral',
+            'type_presentation' => WorkTypePresentation::ORAL_PRESENCIAL,
         ]);
 
         foreach ([[$bannerFirst, '8.50'], [$oralFirst, '9.50'], [$nullWork, '7.00'], [$absentWork, '10.00']] as [$work, $score]) {
@@ -152,13 +153,13 @@ class ScoreReportTest extends TestCase
             ->assertOk()
             ->assertSeeInOrder([
                 'Modalidade de apresentação',
-                'Banner / Pôster',
-                'Posição 1º',
-                'Banner Campeão',
-                'Modalidade de apresentação',
-                'Comunicação Oral',
+                WorkTypePresentation::ORAL_PRESENCIAL->label(),
                 'Posição 1º',
                 'Oral Campeão',
+                'Modalidade de apresentação',
+                WorkTypePresentation::BANNER->label(),
+                'Posição 1º',
+                'Banner Campeão',
                 'Modalidade de apresentação',
                 'Sem modalidade informada',
                 'Posição 1º',
@@ -178,9 +179,9 @@ class ScoreReportTest extends TestCase
         $criterion = Criterion::factory()->for($symposium)->create(['name' => 'Clareza', 'max_score' => '10.00']);
         $evaluator = User::factory()->evaluator()->create(['name' => 'Avaliador Empate']);
 
-        $firstA = Work::factory()->for($symposium)->create(['code' => 'T-1', 'title' => 'Primeiro Empate A', 'type_presentation' => 'Oral']);
-        $firstB = Work::factory()->for($symposium)->create(['code' => 'T-2', 'title' => 'Primeiro Empate B', 'type_presentation' => 'Oral']);
-        $second = Work::factory()->for($symposium)->create(['code' => 'T-3', 'title' => 'Segundo Lugar Denso', 'type_presentation' => 'Oral']);
+        $firstA = Work::factory()->for($symposium)->create(['code' => 'T-1', 'title' => 'Primeiro Empate A', 'type_presentation' => WorkTypePresentation::ORAL_REMOTO]);
+        $firstB = Work::factory()->for($symposium)->create(['code' => 'T-2', 'title' => 'Primeiro Empate B', 'type_presentation' => WorkTypePresentation::ORAL_REMOTO]);
+        $second = Work::factory()->for($symposium)->create(['code' => 'T-3', 'title' => 'Segundo Lugar Denso', 'type_presentation' => WorkTypePresentation::ORAL_REMOTO]);
 
         foreach ([[$firstA, '10.00'], [$firstB, '10.00'], [$second, '9.50']] as [$work, $score]) {
             $assignment = Assignment::factory()->create(['work_id' => $work->id, 'evaluator_id' => $evaluator->id]);

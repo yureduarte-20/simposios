@@ -3,6 +3,7 @@
 namespace Tests\Unit\Services;
 
 use App\Enums\WorkStatus;
+use App\Enums\WorkTypePresentation;
 use App\Models\Assignment;
 use App\Models\Criterion;
 use App\Models\Evaluation;
@@ -345,12 +346,12 @@ class SymposiumResultsTest extends TestCase
         $symposium = Symposium::factory()->active()->create();
         [$works, $evaluators, $criteria] = $this->createWorksAndEvaluators($symposium, 6, 1);
 
-        $works[0]->update(['code' => 'OR-1', 'title' => 'Oral Segundo', 'type_presentation' => 'Comunicação Oral']);
-        $works[1]->update(['code' => 'OR-2', 'title' => 'Oral Primeiro', 'type_presentation' => 'Comunicação Oral']);
-        $works[2]->update(['code' => 'BN-1', 'title' => 'Banner Único', 'type_presentation' => 'Banner / Pôster']);
+        $works[0]->update(['code' => 'OR-1', 'title' => 'Oral Segundo', 'type_presentation' => WorkTypePresentation::ORAL_PRESENCIAL]);
+        $works[1]->update(['code' => 'OR-2', 'title' => 'Oral Primeiro', 'type_presentation' => WorkTypePresentation::ORAL_PRESENCIAL]);
+        $works[2]->update(['code' => 'BN-1', 'title' => 'Banner Único', 'type_presentation' => WorkTypePresentation::BANNER]);
         $works[3]->update(['code' => 'NN-1', 'title' => 'Sem Modalidade Avaliado', 'type_presentation' => null]);
-        $works[4]->update(['code' => 'NN-2', 'title' => 'Vazio Pendente', 'type_presentation' => '   ']);
-        $works[5]->update(['code' => 'AB-1', 'title' => 'Oral Ausente', 'type_presentation' => 'Comunicação Oral']);
+        $works[4]->update(['code' => 'NN-2', 'title' => 'Vazio Pendente', 'type_presentation' => null]);
+        $works[5]->update(['code' => 'AB-1', 'title' => 'Oral Ausente', 'type_presentation' => WorkTypePresentation::ORAL_PRESENCIAL]);
         $works[5]->forceFill(['status' => WorkStatus::Absent])->save();
 
         $this->assign($works[0], $evaluators[0], '7.50', $criteria[0]);
@@ -363,18 +364,22 @@ class SymposiumResultsTest extends TestCase
         $groups = app(SymposiumResults::class)->rankingByPresentationType($symposium);
 
         $this->assertSame(
-            ['Banner / Pôster', 'Comunicação Oral', 'Sem modalidade informada'],
+            [
+                WorkTypePresentation::ORAL_PRESENCIAL->label(),
+                WorkTypePresentation::BANNER->label(),
+                'Sem modalidade informada',
+            ],
             $groups->pluck('label')->all(),
         );
 
-        $bannerGroup = $groups[0]['results'];
-        $this->assertSame([1], $bannerGroup->pluck('position')->all());
-        $this->assertSame(['Banner Único'], $bannerGroup->pluck('work.title')->all());
-
-        $oralGroup = $groups[1]['results'];
+        $oralGroup = $groups[0]['results'];
         $this->assertSame([1, 2], $oralGroup->pluck('position')->all());
         $this->assertSame(['Oral Primeiro', 'Oral Segundo'], $oralGroup->pluck('work.title')->all());
         $this->assertNotContains('Oral Ausente', $oralGroup->pluck('work.title')->all());
+
+        $bannerGroup = $groups[1]['results'];
+        $this->assertSame([1], $bannerGroup->pluck('position')->all());
+        $this->assertSame(['Banner Único'], $bannerGroup->pluck('work.title')->all());
 
         $noneGroup = $groups[2]['results'];
         $this->assertTrue($groups[2]['isEmptyType']);
